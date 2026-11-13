@@ -1,0 +1,6123 @@
+/* NG_ANA_Dashboard */
+
+position: absolute;
+width: 1440px;
+height: 1239px;
+
+
+
+/* Group 14 */
+
+position: absolute;
+width: 1440px;
+height: 1239px;
+
+
+
+/* NG_ANA Dashboard */
+
+position: absolute;
+width: 1440px;
+height: 1239px;
+
+background: url(Pastel Medical Waves Background.png);
+
+
+/* Group 10 */
+
+position: absolute;
+width: 1440px;
+height: 77.65px;
+
+
+
+/* Group 8 */
+
+position: absolute;
+width: 1440px;
+height: 77.65px;
+
+
+
+/* Group 7 */
+
+position: absolute;
+width: 1440px;
+height: 77.65px;
+
+
+
+/* Header */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 1440px;
+height: 77.65px;
+
+background: rgba(255, 255, 255, 0.97);
+border-bottom: 0.740741px solid #DCEBEF;
+box-shadow: 0px 8px 30px rgba(24, 60, 84, 0.08);
+backdrop-filter: blur(18px);
+/* Note: backdrop-filter has minimal browser support */
+
+
+/* Link - NeogenAnesthesia home */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+
+position: absolute;
+width: 249px;
+height: 65px;
+left: 49.81px;
+top: 7.12px;
+
+
+
+/* Image (NeogenAnesthesia) */
+
+width: 225px;
+height: 59px;
+
+background: url(NeoGenAna_Logo_600x160.png);
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Group 6 */
+
+position: absolute;
+width: 191px;
+height: 49.99px;
+
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 10px;
+
+position: absolute;
+width: 191px;
+height: 49.99px;
+
+
+
+/* Group 9 */
+
+width: 263.45px;
+height: 49.99px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Group 8 */
+
+position: absolute;
+width: 263.45px;
+height: 49.99px;
+left: 0px;
+top: 0px;
+
+
+
+/* Button - Search */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 42px;
+height: 42px;
+left: 0px;
+top: 4px;
+
+background: #FFFFFF;
+border: 0.740741px solid #52CAEF;
+border-radius: 20.9954px;
+
+
+/* Icon */
+
+position: absolute;
+width: 18.99px;
+height: 18.99px;
+left: 11.5px;
+top: 11.5px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 16.67%;
+right: 25%;
+top: 16.67%;
+bottom: 25%;
+
+border: 2px solid #536078;
+
+
+/* Vector */
+
+position: absolute;
+left: 66.67%;
+right: 16.67%;
+top: 66.67%;
+bottom: 16.67%;
+
+border: 2px solid #536078;
+
+
+/* Button - Notifications */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 42px;
+height: 42px;
+left: 47px;
+top: 4px;
+
+background: #FFFFFF;
+border: 0.740741px solid #52CAEF;
+border-radius: 20.9954px;
+
+
+/* Icon */
+
+position: absolute;
+width: 18.99px;
+height: 18.99px;
+left: 11.5px;
+top: 11.5px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 12.5%;
+right: 12.5%;
+top: 8.33%;
+bottom: 29.17%;
+
+border: 2px solid #536078;
+
+
+/* Vector */
+
+position: absolute;
+left: 41.67%;
+right: 41.67%;
+top: 87.5%;
+bottom: 12.5%;
+
+border: 2px solid #536078;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 8px;
+height: 8px;
+left: 25.25px;
+top: 8.74px;
+
+background: #7FBE4A;
+border: 1.48148px solid #FFFFFF;
+border-radius: 3.99884px;
+
+
+/* Group 7 */
+
+position: absolute;
+width: 168.98px;
+height: 49.99px;
+left: 94.47px;
+top: 0px;
+
+
+
+/* Button - Open user menu:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: flex-start;
+padding: 0px 0px 0px 2px;
+
+position: absolute;
+width: 168.98px;
+height: 49.99px;
+left: 94.47px;
+top: 0px;
+
+
+
+/* Button - Open user menu */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 4px 8px 4px 4px;
+gap: 10px;
+
+width: 166.98px;
+height: 49.99px;
+
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+width: 41.99px;
+height: 41.99px;
+
+background: #E9F8FD;
+border: 2.96296px solid #D7EFF8;
+border-radius: 20.9954px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* AR */
+
+position: absolute;
+width: 17px;
+height: 18px;
+left: 12.5px;
+top: 12px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 700;
+font-size: 12px;
+line-height: 18px;
+/* identical to box height, or 150% */
+text-align: center;
+
+color: #087CAE;
+
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+width: 76px;
+height: 29px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Bold Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 0px;
+
+width: 52px;
+height: 15px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Dr. Ana */
+
+width: 52px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+text-align: center;
+
+color: #142249;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Small */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 2px 0px 0px;
+
+width: 62px;
+height: 14px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Icon:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px 0px 0px 2px;
+isolation: isolate;
+
+width: 16.99px;
+height: 14.99px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+
+/* Icon */
+
+position: absolute;
+width: 14.99px;
+height: 14.99px;
+left: 2px;
+top: 0px;
+
+transform: rotate(90deg);
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Vector */
+
+position: absolute;
+left: 25%;
+right: 50%;
+top: 37.5%;
+bottom: 12.5%;
+
+border: 1.12413px solid #142249;
+transform: rotate(90deg);
+
+
+/* Administrator */
+
+position: absolute;
+width: 82px;
+height: 11.09px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 12px;
+line-height: 11px;
+/* identical to box height, or 94% */
+text-align: center;
+
+color: #8A93A3;
+
+
+
+/* Group 11 */
+
+position: absolute;
+width: 1413.99px;
+height: 1077.09px;
+
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 24px 0px 48px;
+
+position: absolute;
+width: 1413.99px;
+height: 1077.09px;
+
+
+
+/* Section */
+
+box-sizing: border-box;
+
+width: 1413px;
+height: 248px;
+min-height: 220px;
+
+background: radial-gradient(50% 50% at 50% 50%, #FFFFFF 0%, #FFFFFF 37.03%, #F6FDFF 100%);
+border: 0.740741px solid #52CAEF;
+box-shadow: 0px 4px 0px #D2D7DD, 0px 22px 48px rgba(69, 151, 184, 0.15);
+border-radius: 30px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 310px;
+height: 310px;
+left: 763.13px;
+top: -117.49px;
+
+border: 57.7778px solid rgba(255, 255, 255, 0.5);
+border-radius: 155px;
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+position: absolute;
+width: 433px;
+max-width: 610px;
+height: 175.48px;
+left: 42.78px;
+top: 36.5px;
+
+
+
+/* Text */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 7px 11px;
+gap: 9px;
+
+width: 369px;
+height: 32.48px;
+
+background: rgba(255, 255, 255, 0.62);
+border: 0.740741px solid #7FBE4A;
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+width: 8px;
+height: 8px;
+
+background: #7FBE4A;
+border: 1.48148px solid #FFFFFF;
+box-shadow: 0px 0px 0px 4px rgba(127, 190, 74, 0.25);
+border-radius: 4px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Live practice overview · Tuesday, June 18 */
+
+width: 326px;
+height: 17px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 700;
+font-size: 12px;
+line-height: 16px;
+/* identical to box height, or 138% */
+letter-spacing: 1.43px;
+text-transform: uppercase;
+
+color: #4F8B2F;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Heading 1 */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 16px 0px 0px;
+
+width: 433px;
+height: 63px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Good morning, Dr. Ana. */
+
+width: 435px;
+height: 47px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 40.483px;
+line-height: 47px;
+/* identical to box height, or 115% */
+letter-spacing: -1.4169px;
+
+color: #15345B;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Paragraph */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 7px 0px 0px;
+
+width: 433px;
+height: 28px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+
+/* Your care team is ready. Here is today's anesthesi */
+
+width: 547px;
+height: 21px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 21px;
+/* identical to box height, or 117% */
+
+color: #5C7187;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: flex-start;
+padding: 20px 0px 0px;
+gap: 10px;
+
+width: 433px;
+height: 52px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 3;
+flex-grow: 0;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 8px 12px;
+gap: 7px;
+
+width: 187.48px;
+height: 32px;
+
+background: rgba(255, 255, 255, 0.72);
+border: 0.740741px solid #C5E4EF;
+box-shadow: 0px 7px 18px rgba(54, 130, 160, 0.07);
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Icon */
+
+width: 18px;
+height: 18px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Vector */
+
+position: absolute;
+left: 10.6%;
+right: 10.79%;
+top: 14.4%;
+bottom: 6.99%;
+
+border: 2px solid #199DCE;
+
+
+/* Vector */
+
+position: absolute;
+left: 50%;
+right: 37.5%;
+top: 34.72%;
+bottom: 36.11%;
+
+border: 2px solid #199DCE;
+
+
+/* Next case in 38 min */
+
+width: 137px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #34566F;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 8px 12px;
+gap: 7px;
+
+width: 175.48px;
+height: 32px;
+
+background: rgba(255, 255, 255, 0.72);
+border: 0.740741px solid #C5E4EF;
+box-shadow: 0px 7px 18px rgba(54, 130, 160, 0.07);
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Icon */
+
+width: 16px;
+height: 16px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Vector */
+
+position: absolute;
+left: 25%;
+right: 50%;
+top: 20.83%;
+bottom: 54.17%;
+
+border: 2px solid #199DCE;
+
+
+/* Vector */
+
+position: absolute;
+left: 12.5%;
+right: 37.5%;
+top: 58.33%;
+bottom: 16.67%;
+
+border: 2px solid #199DCE;
+
+
+/* Vector */
+
+position: absolute;
+left: 66.67%;
+right: 12.5%;
+top: 22.92%;
+bottom: 16.67%;
+
+border: 2px solid #199DCE;
+
+
+/* 11 clinicians online */
+
+width: 127px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #34566F;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 209.91px;
+height: 239.75px;
+left: 828.18px;
+top: 4.12px;
+
+opacity: 0.99;
+border: 1.52443px solid rgba(21, 159, 216, 0.24);
+border-radius: 112.169px;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 152.92px;
+height: 182.09px;
+left: 856.68px;
+top: 32.96px;
+
+opacity: 0.85;
+border: 0.7452px solid rgba(21, 159, 216, 0.24);
+border-radius: 83.433px;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 10px;
+height: 10px;
+left: 993.12px;
+top: 38.27px;
+
+background: #A7DF79;
+border: 1.48148px solid #DFF4FB;
+box-shadow: 0px 0px 0px 5px rgba(167, 223, 121, 0.12);
+border-radius: 5px;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 8px;
+height: 8px;
+left: 1017.13px;
+top: 188.1px;
+
+background: #70C8EB;
+border: 1.48148px solid #DFF4FB;
+box-shadow: 0px 0px 0px 5px rgba(167, 223, 121, 0.12);
+border-radius: 4px;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 6px;
+height: 6px;
+left: 839.14px;
+top: 46.03px;
+
+background: #4CABCF;
+border: 1.48148px solid #DFF4FB;
+box-shadow: 0px 0px 0px 5px rgba(167, 223, 121, 0.12);
+border-radius: 3px;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 8px 12px;
+gap: 7px;
+
+position: absolute;
+width: 130.48px;
+height: 34.48px;
+left: 956.29px;
+top: 31.76px;
+
+background: rgba(255, 255, 255, 0.88);
+border: 0.740741px solid rgba(255, 255, 255, 0.8);
+box-shadow: 0px 12px 24px rgba(52, 126, 155, 0.14);
+backdrop-filter: blur(8px);
+/* Note: backdrop-filter has minimal browser support */
+border-radius: 14px;
+
+
+/* Bold Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+width: 23px;
+height: 17px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* 04 */
+
+width: 23px;
+height: 17px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 700;
+font-size: 17px;
+line-height: 17px;
+/* identical to box height, or 100% */
+
+color: #159FD8;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Small */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+width: 75px;
+height: 12px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* cases today */
+
+width: 75px;
+height: 12px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 12px;
+line-height: 12px;
+/* identical to box height, or 100% */
+
+color: #4F6074;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 8px 11px;
+gap: 7px;
+
+position: absolute;
+width: 113.48px;
+height: 29.48px;
+left: 797.11px;
+top: 189.25px;
+
+background: rgba(255, 255, 255, 0.88);
+border: 0.740741px solid rgba(255, 255, 255, 0.8);
+box-shadow: 0px 12px 24px rgba(52, 126, 155, 0.14);
+backdrop-filter: blur(8px);
+/* Note: backdrop-filter has minimal browser support */
+border-radius: 999px;
+
+
+/* Italic Text */
+
+width: 8px;
+height: 8px;
+
+background: #7FBE4A;
+box-shadow: 0px 0px 0px 4px rgba(127, 190, 74, 0.13);
+border-radius: 4px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Team ready */
+
+width: 75px;
+height: 12px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 700;
+font-size: 12px;
+line-height: 12px;
+/* identical to box height, or 100% */
+
+color: #46782D;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 92px;
+height: 92px;
+left: 887.13px;
+top: 77.99px;
+
+background: #4EB8E1;
+border: 7.40741px solid rgba(255, 255, 255, 0.75);
+box-shadow: 0px 0px 0px 12px rgba(85, 189, 229, 0.1), 0px 18px 35px rgba(41, 132, 169, 0.2);
+border-radius: 46px;
+
+
+/* Icon:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+position: absolute;
+width: 43px;
+height: 43px;
+left: 24.5px;
+top: 24.5px;
+
+
+
+/* Icon */
+
+position: absolute;
+width: 43.83px;
+height: 43.83px;
+left: -0.41px;
+top: -0.41px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Vector */
+
+position: absolute;
+left: 12.5%;
+right: 12.5%;
+top: 29.17%;
+bottom: 29.17%;
+
+border: 4.01753px solid #FFFFFF;
+
+
+/* Button */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+gap: 10px;
+
+position: absolute;
+width: 211px;
+min-width: 196px;
+height: 58px;
+left: 1141px;
+top: 94.92px;
+
+background: #DDF4FC;
+border: 3.7037px solid #159FD8;
+box-shadow: 0px 4px 0px #B9C1CA, 0px 12px 22px rgba(41, 171, 226, 0.22), inset 0px 0px 0px 2px rgba(255, 255, 255, 0.65);
+border-radius: 999px;
+
+
+/* Text */
+
+width: 25px;
+height: 25px;
+
+background: #FFFFFF;
+border-radius: 12.5px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Icon */
+
+position: absolute;
+width: 14.99px;
+height: 14.99px;
+left: 5px;
+top: 5px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 20.83%;
+right: 20.83%;
+top: 20.83%;
+bottom: 20.83%;
+
+border: 1.56129px solid #087EAF;
+
+
+/* New procedure */
+
+width: 140px;
+height: 20px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 18px;
+line-height: 20px;
+/* identical to box height, or 108% */
+text-align: center;
+
+color: #087EAF;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Section - Practice overview:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 20px 0px 0px;
+
+width: 1413.99px;
+height: 164.99px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Section - Practice overview */
+
+width: 1413.99px;
+height: 144.99px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Article */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 340px;
+height: 145px;
+min-height: 145px;
+left: 358px;
+top: 0px;
+
+background: radial-gradient(50% 50% at 50% 50%, #FFFFFF 0%, #EAF9FF 100%);
+border-width: 4.44445px 0.740741px 0.740741px 0.740741px;
+border-style: solid;
+border-color: #51C3EF;
+box-shadow: 0px 10px 28px rgba(35, 74, 95, 0.07);
+border-radius: 22px;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 52px;
+height: 52px;
+left: 22.74px;
+top: 48.36px;
+
+background: radial-gradient(50% 50% at 50% 50%, #FFFFFF 19.72%, #DDF6FF 100%);
+border: 0.5px solid #1A9FD8;
+border-radius: 15px;
+
+
+/* Icon */
+
+position: absolute;
+width: 29px;
+height: 29px;
+left: 12px;
+top: 12px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 6.32%;
+right: 21.26%;
+top: 12.07%;
+bottom: 43.1%;
+
+border: 3px solid #159FD8;
+
+
+/* Vector */
+
+position: absolute;
+left: 40.8%;
+right: 14.37%;
+top: 56.9%;
+bottom: 15.52%;
+
+border: 3px solid #159FD8;
+
+
+/* Vector */
+
+position: absolute;
+left: 78.74%;
+right: 7.47%;
+top: 46.55%;
+bottom: 39.66%;
+
+border: 3px solid #159FD8;
+
+
+/* Container:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px 0px 0px 16px;
+
+position: absolute;
+width: 200px;
+height: 66px;
+left: 74.73px;
+top: 41.36px;
+
+
+
+/* Container */
+
+width: 243px;
+height: 66px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+position: absolute;
+width: 243.04px;
+height: 16.49px;
+left: 0px;
+top: 0px;
+
+
+
+/* Procedures */
+
+width: 80px;
+height: 17px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 16px;
+/* identical to box height, or 118% */
+
+color: #69748A;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Bold Text:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 3px 0px 1px;
+
+position: absolute;
+width: 243.04px;
+height: 36px;
+left: 0px;
+top: 16.49px;
+
+
+
+/* Bold Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+width: 243px;
+height: 32px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* 24 */
+
+width: 40px;
+height: 32px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 32px;
+line-height: 32px;
+/* identical to box height, or 100% */
+
+color: #142249;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Small */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+position: absolute;
+width: 243.04px;
+height: 13.51px;
+left: 0px;
+top: 52.49px;
+
+
+
+/* +8% this month */
+
+width: 93px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 12px;
+line-height: 14px;
+/* identical to box height, or 112% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: flex-end;
+padding: 0px;
+gap: 4px;
+
+position: absolute;
+width: 32px;
+height: 31px;
+left: 287.54px;
+top: 90.26px;
+
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 11px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 10.84px;
+left: 0px;
+top: 0.16px;
+
+background: #51C3EF;
+border-radius: 991.711px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 21px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 19.97px;
+left: 0px;
+top: 1.03px;
+
+background: #51C3EF;
+border-radius: 974.261px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 16px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 14.37px;
+left: 0px;
+top: 1.63px;
+
+background: #51C3EF;
+border-radius: 946.656px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 28px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 3;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 23.36px;
+left: 0px;
+top: 4.64px;
+
+background: #51C3EF;
+border-radius: 912.561px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Button - View Procedures */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 32px;
+height: 32px;
+left: 292.52px;
+top: 21.44px;
+
+background: rgba(255, 255, 255, 0.75);
+border: 0.5px solid #1A9FD8;
+border-radius: 16px;
+
+
+/* Icon */
+
+position: absolute;
+width: 14.99px;
+height: 14.99px;
+left: 9px;
+top: 9px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 33.25%;
+right: 33.39%;
+top: 13.76%;
+bottom: 12.85%;
+
+border: 2px solid #7D8798;
+
+
+/* Article */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 340px;
+height: 145px;
+min-height: 145px;
+left: 0px;
+top: 0px;
+
+background: radial-gradient(50% 50% at 50% 50%, #FFFFFF 0%, #FAFDF3 100%);
+border-width: 4.44445px 0.740741px 0.740741px 0.740741px;
+border-style: solid;
+border-color: #89C05C;
+box-shadow: 0px 10px 28px rgba(35, 74, 95, 0.07);
+border-radius: 22px;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 52px;
+height: 52px;
+left: 22.74px;
+top: 48.36px;
+
+background: radial-gradient(50% 50% at 50% 50%, #FFFFFF 18.76%, #F3FFD7 100%);
+border: 0.5px solid #8DCC20;
+border-radius: 15px;
+
+
+/* Icon */
+
+position: absolute;
+width: 29px;
+height: 29px;
+left: 12px;
+top: 12px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 12.5%;
+right: 12.5%;
+top: 29.17%;
+bottom: 29.17%;
+
+border: 3px solid #76AD45;
+
+
+/* Container:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px 0px 0px 16px;
+
+position: absolute;
+width: 200px;
+height: 66px;
+left: 74.73px;
+top: 41.36px;
+
+
+
+/* Container */
+
+width: 243px;
+height: 66px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+position: absolute;
+width: 243.06px;
+height: 16.49px;
+left: 0px;
+top: 0px;
+
+
+
+/* Open cases */
+
+width: 84px;
+height: 17px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 16px;
+/* identical to box height, or 118% */
+
+color: #69748A;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Bold Text:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 3px 0px 1px;
+
+position: absolute;
+width: 243.06px;
+height: 36px;
+left: 0px;
+top: 16.49px;
+
+
+
+/* Bold Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+width: 243px;
+height: 32px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* 06 */
+
+width: 42px;
+height: 32px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 32px;
+line-height: 32px;
+/* identical to box height, or 100% */
+
+color: #142249;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Small */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+position: absolute;
+width: 243.06px;
+height: 13.51px;
+left: 0px;
+top: 52.49px;
+
+
+
+/* 2 need attention */
+
+width: 99px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 12px;
+line-height: 14px;
+/* identical to box height, or 112% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: flex-end;
+padding: 0px;
+gap: 4px;
+
+position: absolute;
+width: 32px;
+height: 31px;
+left: 291.05px;
+top: 90.26px;
+
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 11px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 10.84px;
+left: 0px;
+top: 0.16px;
+
+background: #89C05C;
+border-radius: 991.711px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 21px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 19.97px;
+left: 0px;
+top: 1.03px;
+
+background: #89C05C;
+border-radius: 974.261px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 16px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 14.37px;
+left: 0px;
+top: 1.63px;
+
+background: #89C05C;
+border-radius: 946.656px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 28px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 3;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 23.36px;
+left: 0px;
+top: 4.64px;
+
+background: #89C05C;
+border-radius: 912.561px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Button - View Open cases */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 32px;
+height: 32px;
+left: 296.02px;
+top: 21.44px;
+
+background: rgba(255, 255, 255, 0.75);
+border: 0.5px solid #8DCC20;
+border-radius: 16px;
+
+
+/* Icon */
+
+position: absolute;
+width: 20px;
+height: 19px;
+left: 6.5px;
+top: 7px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 37.5%;
+right: 37.5%;
+top: 25%;
+bottom: 25%;
+
+border: 2px solid #7D8798;
+
+
+/* Article */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 339px;
+height: 145px;
+min-height: 145px;
+left: 716px;
+top: 0px;
+
+background: radial-gradient(50% 50% at 50% 50%, #FFFFFF 0%, #FAF7FF 100%);
+border-width: 4.44445px 0.740741px 0.740741px 0.740741px;
+border-style: solid;
+border-color: #9B78E8;
+box-shadow: 0px 10px 28px rgba(35, 74, 95, 0.07);
+border-radius: 22px;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 52px;
+height: 52px;
+left: 22.74px;
+top: 48.36px;
+
+background: radial-gradient(50% 50% at 50% 50%, #FFFFFF 0%, #FFFFFF 32.22%, #E9DDFF 100%);
+border: 0.5px solid #9B78E8;
+border-radius: 15px;
+
+
+/* Icon */
+
+position: absolute;
+width: 29px;
+height: 29px;
+left: 12px;
+top: 12px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 12.5%;
+right: 12.5%;
+top: 20.83%;
+bottom: 12.5%;
+
+border: 3px solid #8E7BB8;
+
+
+/* Vector */
+
+position: absolute;
+left: 12.5%;
+right: 12.5%;
+top: 12.5%;
+bottom: 58.33%;
+
+border: 3px solid #8E7BB8;
+
+
+/* Container:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px 0px 0px 16px;
+
+position: absolute;
+width: 200px;
+height: 66px;
+left: 74.73px;
+top: 41.36px;
+
+
+
+/* Container */
+
+width: 243px;
+height: 66px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+position: absolute;
+width: 243.04px;
+height: 16.49px;
+left: 0px;
+top: 0px;
+
+
+
+/* Appointments */
+
+width: 101px;
+height: 17px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 16px;
+/* identical to box height, or 118% */
+
+color: #69748A;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Bold Text:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 3px 0px 1px;
+
+position: absolute;
+width: 243.04px;
+height: 36px;
+left: 0px;
+top: 16.49px;
+
+
+
+/* Bold Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+width: 243px;
+height: 32px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* 12 */
+
+width: 30px;
+height: 32px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 32px;
+line-height: 32px;
+/* identical to box height, or 100% */
+
+color: #142249;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Small */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+position: absolute;
+width: 243.04px;
+height: 13.51px;
+left: 0px;
+top: 52.49px;
+
+
+
+/* 4 scheduled today */
+
+width: 112px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 12px;
+line-height: 14px;
+/* identical to box height, or 112% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: flex-end;
+padding: 0px;
+gap: 4px;
+
+position: absolute;
+width: 32px;
+height: 31px;
+left: 285.54px;
+top: 90.26px;
+
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 11px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 10.84px;
+left: 0px;
+top: 0.16px;
+
+background: #9B78E8;
+border-radius: 991.711px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 21px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 19.97px;
+left: 0px;
+top: 1.03px;
+
+background: #9B78E8;
+border-radius: 974.261px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 16px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 14.37px;
+left: 0px;
+top: 1.63px;
+
+background: #9B78E8;
+border-radius: 946.656px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 28px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 3;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 23.36px;
+left: 0px;
+top: 4.64px;
+
+background: #9B78E8;
+border-radius: 912.561px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Button - View Appointments */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 32px;
+height: 32px;
+left: 290.52px;
+top: 21.44px;
+
+background: rgba(255, 255, 255, 0.75);
+border: 0.5px solid #9B78E8;
+border-radius: 16px;
+
+
+/* Icon */
+
+position: absolute;
+width: 21px;
+height: 21px;
+left: 6px;
+top: 6px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 37.5%;
+right: 37.5%;
+top: 25%;
+bottom: 25%;
+
+border: 2px solid #7D8798;
+
+
+/* Article */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 340px;
+height: 145px;
+min-height: 145px;
+left: 1074px;
+top: 0px;
+
+background: radial-gradient(50% 50% at 50% 50%, #FFFFFF 0%, #FFF7EF 100%);
+border-width: 4.44445px 0.740741px 0.740741px 0.740741px;
+border-style: solid;
+border-color: #F0A055;
+box-shadow: 0px 10px 28px rgba(35, 74, 95, 0.07);
+border-radius: 22px;
+
+
+/* Text */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 52px;
+height: 52px;
+left: 22.74px;
+top: 48.36px;
+
+background: radial-gradient(50% 50% at 50% 50%, #FFFFFF 0%, #FFFFFF 52.89%, #FFEFE0 100%);
+border: 0.5px solid #EFC092;
+border-radius: 15px;
+
+
+/* Icon */
+
+position: absolute;
+width: 31px;
+height: 31px;
+left: 11px;
+top: 11px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 6.19%;
+right: 6.36%;
+top: 12.41%;
+bottom: 12.5%;
+
+border: 3px solid #E09A5C;
+
+
+/* Container:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px 0px 0px 16px;
+
+position: absolute;
+width: 200px;
+height: 66px;
+left: 74.73px;
+top: 41.36px;
+
+
+
+/* Container */
+
+width: 243px;
+height: 66px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+position: absolute;
+width: 243.06px;
+height: 16.49px;
+left: 0px;
+top: 0px;
+
+
+
+/* Care credits */
+
+width: 87px;
+height: 17px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 16px;
+/* identical to box height, or 118% */
+
+color: #69748A;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Bold Text:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 3px 0px 1px;
+
+position: absolute;
+width: 243.06px;
+height: 36px;
+left: 0px;
+top: 16.49px;
+
+
+
+/* Bold Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+width: 243px;
+height: 32px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* 320 */
+
+width: 59px;
+height: 32px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 32px;
+line-height: 32px;
+/* identical to box height, or 100% */
+
+color: #142249;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Small */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+position: absolute;
+width: 243.06px;
+height: 13.51px;
+left: 0px;
+top: 52.49px;
+
+
+
+/* Healthy balance */
+
+width: 99px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 12px;
+line-height: 14px;
+/* identical to box height, or 112% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: flex-end;
+padding: 0px;
+gap: 4px;
+
+position: absolute;
+width: 32px;
+height: 31px;
+left: 289.05px;
+top: 90.26px;
+
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 11px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 10.84px;
+left: 0px;
+top: 0.16px;
+
+background: #F0A055;
+border-radius: 991.711px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 21px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 19.97px;
+left: 0px;
+top: 1.03px;
+
+background: #F0A055;
+border-radius: 974.261px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 16px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 14.37px;
+left: 0px;
+top: 1.63px;
+
+background: #F0A055;
+border-radius: 946.656px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Italic Text:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+width: 5px;
+height: 28px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 3;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+position: absolute;
+width: 5px;
+height: 23.36px;
+left: 0px;
+top: 4.64px;
+
+background: #F0A055;
+border-radius: 912.561px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Button - View Care credits */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 32px;
+height: 32px;
+left: 294.02px;
+top: 21.44px;
+
+background: rgba(255, 255, 255, 0.75);
+border: 0.5px solid #F0A055;
+border-radius: 16px;
+
+
+/* Icon */
+
+position: absolute;
+width: 18px;
+height: 18px;
+left: 7.5px;
+top: 7.5px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 36.55%;
+right: 36.76%;
+top: 20.43%;
+bottom: 19.52%;
+
+border: 2px solid #7D8798;
+
+
+/* Section:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 18px 0px 0px;
+
+width: 1414px;
+height: 374.92px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+
+/* Section */
+
+width: 1414px;
+height: 356.92px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Section */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 23px 24px 18px;
+
+position: absolute;
+width: 1023.39px;
+height: 356.92px;
+left: 0px;
+top: 0px;
+
+background: #FFFFFF;
+border: 0.666667px solid #E4ECEF;
+box-shadow: 0px 5px 18px rgba(41, 71, 82, 0.035);
+border-radius: 14px;
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 10px;
+
+width: 974.06px;
+height: 45px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+width: 211.39px;
+height: 45px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Heading 2 */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+width: 211.39px;
+height: 26px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Start New Procedure */
+
+width: 206px;
+height: 26px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 20px;
+line-height: 26px;
+/* identical to box height, or 128% */
+
+color: #253A43;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Paragraph */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 4px 0px 0px;
+
+width: 211.39px;
+height: 19px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Find a patient case or begin a new procedure. */
+
+width: 322px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Form:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 20px 0px 0px;
+
+width: 999px;
+height: 59px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Form */
+
+width: 952px;
+height: 39px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Label */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px 11px;
+gap: 7px;
+
+position: absolute;
+width: 268.18px;
+height: 39px;
+left: 0px;
+top: 0px;
+
+background: #FFFFFF;
+border: 0.666667px solid #DCE6E9;
+border-radius: 8px;
+
+
+/* Icon */
+
+width: 15.44px;
+height: 17px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Vector */
+
+position: absolute;
+left: 16.67%;
+right: 25%;
+top: 19.73%;
+bottom: 27.3%;
+
+border: 1.15781px solid #575C66;
+
+
+/* Vector */
+
+position: absolute;
+left: 66.67%;
+right: 16.67%;
+top: 65.13%;
+bottom: 19.73%;
+
+border: 1.15781px solid #575C66;
+
+
+/* Text Input - Filter patients */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 0px;
+
+width: 222.41px;
+height: 15px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Filter patients */
+
+width: 222.41px;
+height: 21px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 21px;
+/* identical to box height */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Dropdown - Procedure status */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 128.73px;
+height: 39px;
+left: 277.18px;
+top: 0px;
+
+background: #FFFFFF;
+border: 0.666667px solid #DCE6E9;
+border-radius: 8px;
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+
+position: absolute;
+width: 69.4px;
+height: 37.67px;
+left: 14.67px;
+top: 0.67px;
+
+
+
+/* All */
+
+width: 17px;
+height: 21px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 21px;
+/* identical to box height */
+
+color: #344851;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+
+position: absolute;
+width: 12px;
+height: 38px;
+left: 109.16px;
+top: 0.48px;
+
+
+
+/* Icon */
+
+width: 10px;
+height: 6px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Vector */
+
+position: absolute;
+left: 10%;
+right: 10%;
+top: 16.67%;
+bottom: 16.67%;
+
+border: 1.5px solid #344851;
+
+
+/* Label */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+isolation: isolate;
+
+position: absolute;
+width: 214.54px;
+height: 39px;
+left: 414.91px;
+top: 0px;
+
+background: #FFFFFF;
+border: 0.666667px solid #DCE6E9;
+border-radius: 8px;
+
+
+/* Date Picker - Start date */
+
+width: 213.21px;
+height: 37.67px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Icon */
+
+position: absolute;
+width: 16px;
+height: 16px;
+left: 187.88px;
+top: 11.5px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+z-index: 1;
+
+
+/* Vector */
+
+position: absolute;
+left: 12.5%;
+right: 12.5%;
+top: 20.83%;
+bottom: 12.5%;
+
+border: 1.2px solid #575C66;
+
+
+/* Vector */
+
+position: absolute;
+left: 12.5%;
+right: 12.5%;
+top: 12.5%;
+bottom: 58.33%;
+
+border: 1.2px solid #575C66;
+
+
+/* Label */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+isolation: isolate;
+
+position: absolute;
+width: 214.54px;
+height: 39px;
+left: 638.45px;
+top: 0px;
+
+background: #FFFFFF;
+border: 0.666667px solid #DCE6E9;
+border-radius: 8px;
+
+
+/* Date Picker - End date */
+
+width: 213.21px;
+height: 37.67px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Icon */
+
+position: absolute;
+width: 16px;
+height: 16px;
+left: 187.88px;
+top: 11.5px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+z-index: 1;
+
+
+/* Vector */
+
+position: absolute;
+left: 12.5%;
+right: 12.5%;
+top: 20.83%;
+bottom: 12.5%;
+
+border: 1.2px solid #575C66;
+
+
+/* Vector */
+
+position: absolute;
+left: 12.5%;
+right: 12.5%;
+top: 12.5%;
+bottom: 58.33%;
+
+border: 1.2px solid #575C66;
+
+
+/* Button */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px 18px;
+gap: 10px;
+
+position: absolute;
+width: 114px;
+height: 39px;
+left: 861.99px;
+top: 0px;
+
+background: #DDF4FC;
+border: 2.96296px solid #159FD8;
+box-shadow: 0px 4px 0px #B9C1CA, 0px 12px 22px rgba(41, 171, 226, 0.2), inset 0px 0px 0px 2px rgba(255, 255, 255, 0.65);
+border-radius: 999px;
+
+
+/* Icon */
+
+width: 16px;
+height: 16px;
+
+background: #DDF4FC;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Vector */
+
+position: absolute;
+left: 9.36%;
+right: 21.87%;
+top: 9.36%;
+bottom: 21.87%;
+
+border: 2px solid #087EAF;
+
+
+/* Vector */
+
+position: absolute;
+left: 71.88%;
+right: 9.36%;
+top: 71.88%;
+bottom: 9.36%;
+
+border: 2px solid #087EAF;
+
+
+/* Search */
+
+width: 50px;
+height: 18px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 18px;
+/* identical to box height, or 129% */
+text-align: center;
+
+color: #087EAF;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Container:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 14px 0px 0px;
+
+width: 975px;
+height: 209.5px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+width: 975px;
+height: 195.5px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Table */
+
+width: 975px;
+min-width: 760px;
+height: 195px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Header Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 12px 10px;
+
+position: absolute;
+width: 55.05px;
+height: 37.83px;
+left: 0px;
+top: 0px;
+
+background: #F6FCFF;
+border-bottom: 0.666667px solid #E4ECEF;
+
+
+/* ID */
+
+width: 14px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 14px;
+/* identical to box height, or 96% */
+
+color: #60747C;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Header Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 12px 10px;
+
+position: absolute;
+width: 148.4px;
+height: 37.83px;
+left: 55.05px;
+top: 0px;
+
+background: #F6FCFF;
+border-bottom: 0.666667px solid #E4ECEF;
+
+
+/* PATIENT NAME */
+
+width: 101px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 14px;
+/* identical to box height, or 96% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Header Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 12px 10px;
+
+position: absolute;
+width: 140.45px;
+height: 37.83px;
+left: 203.45px;
+top: 0px;
+
+background: #F6FCFF;
+border-bottom: 0.666667px solid #E4ECEF;
+
+
+/* DOCTOR */
+
+width: 60px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 14px;
+/* identical to box height, or 96% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Header Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 12px 10px;
+
+position: absolute;
+width: 88.17px;
+height: 37.83px;
+left: 343.9px;
+top: 0px;
+
+background: #F6FCFF;
+border-bottom: 0.666667px solid #E4ECEF;
+
+
+/* GENDER */
+
+width: 56px;
+height: 14px;
+
+font-family: 'DM Sans';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 14px;
+/* identical to box height, or 96% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Header Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 12px 10px;
+
+position: absolute;
+width: 61.66px;
+height: 37.83px;
+left: 432.06px;
+top: 0px;
+
+background: #F6FCFF;
+border-bottom: 0.666667px solid #E4ECEF;
+
+
+/* AGE */
+
+width: 29px;
+height: 14px;
+
+font-family: 'DM Sans';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 14px;
+/* identical to box height, or 96% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Header Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 12px 10px;
+
+position: absolute;
+width: 147.48px;
+height: 37.83px;
+left: 493.72px;
+top: 0px;
+
+background: #F6FCFF;
+border-bottom: 0.666667px solid #E4ECEF;
+
+
+/* PROCEDURE DATE */
+
+width: 121px;
+height: 14px;
+
+font-family: 'DM Sans';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 14px;
+/* identical to box height, or 96% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Header Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 12px 10px;
+
+position: absolute;
+width: 164.54px;
+height: 37.83px;
+left: 641.2px;
+top: 0px;
+
+background: #F6FCFF;
+border-bottom: 0.666667px solid #E4ECEF;
+
+
+/* HOSPITAL */
+
+width: 66px;
+height: 14px;
+
+font-family: 'DM Sans';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 14px;
+/* identical to box height, or 96% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Header Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 12px 10px;
+
+position: absolute;
+width: 194px;
+height: 37px;
+left: 805.74px;
+top: 0px;
+
+background: #F6FCFF;
+border-bottom: 0.666667px solid #E4ECEF;
+
+
+/* ACTION */
+
+width: 55px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 14px;
+/* identical to box height, or 96% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 55.05px;
+height: 52.67px;
+left: 0px;
+top: 37.83px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* 01 */
+
+width: 14px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 148.4px;
+height: 52.67px;
+left: 55.05px;
+top: 37.83px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* Amelia Brooks */
+
+width: 101px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #273D46;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 140.45px;
+height: 52.67px;
+left: 203.45px;
+top: 37.83px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* Dr. Alex Smith */
+
+width: 94px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 88.17px;
+height: 52.67px;
+left: 343.9px;
+top: 37.83px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* ♀ */
+
+width: 13px;
+height: 23px;
+
+font-family: 'DM Sans';
+font-style: normal;
+font-weight: 600;
+font-size: 24px;
+line-height: 22px;
+/* identical to box height, or 94% */
+
+color: #078DBD;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 61.66px;
+height: 52.67px;
+left: 432.06px;
+top: 37.83px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* 59 */
+
+width: 18px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 147.48px;
+height: 52.67px;
+left: 493.72px;
+top: 37.83px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* 26 May 2025 */
+
+width: 89px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 164.54px;
+height: 52.67px;
+left: 641.2px;
+top: 37.83px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* NeoGen Medical */
+
+width: 115px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 194px;
+height: 53px;
+left: 805.74px;
+top: 37.83px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* Button */
+
+width: 54px;
+min-width: 54px;
+height: 24px;
+
+background: #E8F6FB;
+border-radius: 16px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Open */
+
+position: absolute;
+width: 39px;
+height: 12px;
+left: 8.38px;
+top: 5.67px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 12px;
+/* identical to box height, or 86% */
+text-align: center;
+
+color: #087FA9;
+
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 55.05px;
+height: 52.67px;
+left: 0px;
+top: 90.5px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* 02 */
+
+width: 17px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 148.4px;
+height: 52.67px;
+left: 55.05px;
+top: 90.5px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* Ramesh Patel */
+
+width: 98px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #273D46;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 140.45px;
+height: 52.67px;
+left: 203.45px;
+top: 90.5px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* Dr. R. Shah */
+
+width: 73px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 88.17px;
+height: 52.67px;
+left: 343.9px;
+top: 90.5px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* ♂ */
+
+width: 15px;
+height: 23px;
+
+font-family: 'DM Sans';
+font-style: normal;
+font-weight: 600;
+font-size: 24px;
+line-height: 22px;
+/* identical to box height, or 94% */
+
+color: #078DBD;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 61.66px;
+height: 52.67px;
+left: 432.06px;
+top: 90.5px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* 45 */
+
+width: 19px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 147.48px;
+height: 52.67px;
+left: 493.72px;
+top: 90.5px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* 24 May 2025 */
+
+width: 89px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 164.54px;
+height: 52.67px;
+left: 641.2px;
+top: 90.5px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* Suriya Hospital */
+
+width: 104px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 189px;
+height: 53px;
+left: 805.74px;
+top: 90.5px;
+
+border-bottom: 0.666667px solid #EDF2F4;
+
+
+/* Button */
+
+width: 62px;
+min-width: 54px;
+height: 24px;
+
+background: #F1F7DF;
+border-radius: 16px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Closed */
+
+position: absolute;
+width: 55px;
+height: 12px;
+left: 2.59px;
+top: 5.81px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 12px;
+/* identical to box height, or 86% */
+text-align: center;
+
+color: #4F8B2F;
+
+
+
+/* Table Cell */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 55.05px;
+height: 52.33px;
+left: 0px;
+top: 143.17px;
+
+
+
+/* 03 */
+
+width: 18px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 148.4px;
+height: 52.33px;
+left: 55.05px;
+top: 143.17px;
+
+
+
+/* Noah Williams */
+
+width: 96px;
+height: 15px;
+
+font-family: 'DM Sans';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #273D46;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 140.45px;
+height: 52.33px;
+left: 203.45px;
+top: 143.17px;
+
+
+
+/* Dr. M. Chen */
+
+width: 74px;
+height: 15px;
+
+font-family: 'DM Sans';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 88.17px;
+height: 52.33px;
+left: 343.9px;
+top: 143.17px;
+
+
+
+/* ♂ */
+
+width: 15px;
+height: 23px;
+
+font-family: 'DM Sans';
+font-style: normal;
+font-weight: 600;
+font-size: 24px;
+line-height: 22px;
+/* identical to box height, or 94% */
+
+color: #078DBD;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 61.66px;
+height: 52.33px;
+left: 432.06px;
+top: 143.17px;
+
+
+
+/* 38 */
+
+width: 18px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 147.48px;
+height: 52.33px;
+left: 493.72px;
+top: 143.17px;
+
+
+
+/* 28 May 2025 */
+
+width: 89px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 164.54px;
+height: 52.33px;
+left: 641.2px;
+top: 143.17px;
+
+
+
+/* City Care Centre */
+
+width: 117px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 15px;
+/* identical to box height, or 107% */
+
+color: #42565E;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Table Cell */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 14px 10px;
+
+position: absolute;
+width: 194px;
+height: 52px;
+left: 805.74px;
+top: 143.17px;
+
+
+
+/* Button */
+
+width: 54px;
+min-width: 54px;
+height: 24px;
+
+background: #E8F6FB;
+border-radius: 16px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Open */
+
+position: absolute;
+width: 39px;
+height: 12px;
+left: 8.38px;
+top: 5.67px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 12px;
+/* identical to box height, or 86% */
+text-align: center;
+
+color: #087FA9;
+
+
+
+/* Sidebar */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 27px 28px 23px 16px;
+isolation: isolate;
+
+position: absolute;
+width: 373px;
+height: 356.92px;
+left: 1041.39px;
+top: 0px;
+
+background: radial-gradient(50% 50% at 50% 50%, #FFFFFF 0%, #FFFFFF 28.85%, #E3F7D0 100%);
+border: 0.740741px solid #94D45F;
+box-shadow: 0px 12px 34px rgba(35, 74, 95, 0.07);
+border-radius: 24px;
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: flex-start;
+padding: 0px;
+gap: 20px;
+
+width: 327.52px;
+height: 58.99px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+width: 155px;
+height: 58.99px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Container */
+
+width: 155px;
+height: 23.99px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Care focus */
+
+position: absolute;
+width: 102px;
+height: 17px;
+left: -0.08px;
+top: 5.44px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 700;
+font-size: 14px;
+line-height: 16px;
+/* identical to box height, or 118% */
+letter-spacing: 1.43px;
+text-transform: uppercase;
+
+color: #159FD8;
+
+
+
+/* Heading 2 */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 5px 0px 0px;
+
+width: 155px;
+height: 35px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Team readiness */
+
+width: 156px;
+height: 30px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 20px;
+line-height: 30px;
+/* identical to box height, or 150% */
+letter-spacing: -0.4px;
+
+color: #142249;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 7px 11px;
+
+width: 47px;
+height: 31px;
+
+background: #F7FFF2;
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* 92% */
+
+width: 25px;
+height: 17px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 700;
+font-size: 12px;
+line-height: 16px;
+/* identical to box height, or 138% */
+
+color: #578D31;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Placeholder for App:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 16px 0px 0px;
+
+width: 278px;
+height: 166px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+z-index: 1;
+
+
+/* Placeholder for App */
+
+width: 150px;
+height: 150px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Container */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: flex-start;
+padding: 12px 0px 0px;
+gap: 3px;
+
+width: 343px;
+height: 26px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 2;
+flex-grow: 0;
+z-index: 2;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 6px;
+
+width: 52px;
+height: 14px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+width: 7px;
+height: 7px;
+
+background: #82BE52;
+border-radius: 3.5px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Ready */
+
+width: 39px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 12px;
+line-height: 14px;
+/* identical to box height, or 112% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 6px;
+
+width: 63px;
+height: 14px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+width: 7px;
+height: 7px;
+
+background: #D9D9D9;
+border-radius: 3.5px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Pending */
+
+width: 50px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 12px;
+line-height: 14px;
+/* identical to box height, or 112% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 6px;
+
+width: 82px;
+height: 14px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+width: 7px;
+height: 7px;
+
+background: #82BE52;
+border-radius: 3.5px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Completed */
+
+width: 69px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 12px;
+line-height: 14px;
+/* identical to box height, or 112% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 6px;
+
+width: 80px;
+height: 14px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 3;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+width: 7px;
+height: 7px;
+
+background: #BDC5C9;
+border-radius: 3.5px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* In Progress */
+
+width: 67px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 12px;
+line-height: 14px;
+/* identical to box height, or 112% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 6px;
+
+width: 61px;
+height: 14px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 4;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Italic Text */
+
+width: 7px;
+height: 7px;
+
+background: #82BE52;
+border-radius: 3.5px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* On Hold */
+
+width: 48px;
+height: 14px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 12px;
+line-height: 14px;
+/* identical to box height, or 112% */
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+
+/* Button:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 17px 0px 0px;
+
+width: 336px;
+height: 55px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 3;
+flex-grow: 0;
+z-index: 3;
+
+
+/* Button */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 0px;
+
+width: 336px;
+height: 38px;
+
+background: #F9F9F9;
+border: 0.740741px solid #A6E1F6;
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* View team status */
+
+width: 106px;
+height: 15px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 12px;
+line-height: 15px;
+/* identical to box height, or 125% */
+text-align: center;
+
+color: #087EAF;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Team readiness 92 percent */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 150px;
+height: 150px;
+left: 80.61px;
+top: 72.01px;
+
+background: #FFFFFF;
+border: 12px solid #82BE52;
+border-radius: 75px;
+transform: rotate(-35deg);
+
+/* Inside auto layout */
+flex: none;
+order: 4;
+flex-grow: 0;
+z-index: 4;
+
+
+/* Container:transform */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+isolation: isolate;
+
+position: absolute;
+width: 88px;
+height: 63px;
+left: 46.42px;
+top: 52.72px;
+
+transform: rotate(-35deg);
+
+
+/* Container */
+
+position: absolute;
+width: 88px;
+height: 63px;
+left: 13.25px;
+top: 19.51px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Icon */
+
+position: absolute;
+width: 21.99px;
+height: 21.99px;
+left: 32.98px;
+top: 0px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 25%;
+right: 50%;
+top: 20.83%;
+bottom: 54.17%;
+
+border: 1.6493px solid #159FD8;
+
+
+/* Vector */
+
+position: absolute;
+left: 12.5%;
+right: 37.5%;
+top: 58.33%;
+bottom: 16.67%;
+
+border: 1.6493px solid #159FD8;
+
+
+/* Vector */
+
+position: absolute;
+left: 66.67%;
+right: 12.5%;
+top: 22.92%;
+bottom: 16.67%;
+
+border: 1.6493px solid #159FD8;
+
+
+/* Bold Text:margin */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 4px 0px 0px;
+
+position: absolute;
+width: 44px;
+height: 29px;
+left: 21.98px;
+top: 22.24px;
+
+
+
+/* Bold Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 0px;
+
+width: 44px;
+height: 25px;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* 11 / 12 */
+
+width: 44px;
+height: 26px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 700;
+font-size: 17px;
+line-height: 26px;
+/* identical to box height, or 150% */
+text-align: center;
+
+color: #142249;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Text */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 0px;
+
+position: absolute;
+width: 88px;
+height: 12px;
+left: -0.02px;
+top: 51.48px;
+
+
+
+/* team members ready */
+
+width: 100px;
+height: 12px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 400;
+font-size: 9px;
+line-height: 12px;
+/* identical to box height, or 133% */
+text-align: center;
+
+color: #575C66;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Group 12 */
+
+position: absolute;
+width: 32px;
+height: 136.83px;
+
+
+
+/* Button - Open Olivia Martin's procedure */
+
+position: absolute;
+width: 32px;
+height: 29.59px;
+
+background: rgba(255, 255, 255, 0.75);
+border-radius: 16px;
+
+
+/* Icon */
+
+position: absolute;
+width: 14.99px;
+height: 14.99px;
+left: 8.5px;
+top: 8.5px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 37.5%;
+right: 37.5%;
+top: 25%;
+bottom: 25%;
+
+border: 1.12413px solid #575C66;
+
+
+/* Button - Open Ethan Williams's procedure */
+
+position: absolute;
+width: 32px;
+height: 29.59px;
+
+background: rgba(255, 255, 255, 0.75);
+border-radius: 16px;
+
+
+/* Icon */
+
+position: absolute;
+width: 14.99px;
+height: 14.99px;
+left: 8.5px;
+top: 8.5px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 37.5%;
+right: 37.5%;
+top: 25%;
+bottom: 25%;
+
+border: 1.12413px solid #575C66;
+
+
+/* Button - Open Maya Thompson's procedure */
+
+position: absolute;
+width: 32px;
+height: 29.59px;
+
+background: rgba(255, 255, 255, 0.75);
+border-radius: 16px;
+
+
+/* Icon */
+
+position: absolute;
+width: 14.99px;
+height: 14.99px;
+left: 8.5px;
+top: 8.5px;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 37.5%;
+right: 37.5%;
+top: 25%;
+bottom: 25%;
+
+border: 1.12413px solid #575C66;
+
+
+/* Line 1 */
+
+position: absolute;
+width: 43.45px;
+height: 0px;
+
+border: 1px solid #52CAEF;
+transform: rotate(90deg);
+
+
+/* Group 13 */
+
+position: absolute;
+width: 555px;
+height: 52.7px;
+
+
+
+/* Navigation - Primary navigation */
+
+box-sizing: border-box;
+
+/* Auto layout */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: flex-start;
+padding: 6px;
+gap: 8px;
+
+position: absolute;
+width: 555px;
+height: 52.7px;
+
+background: #EDFAFF;
+border: 0.740741px solid #52CAEF;
+border-radius: 999px;
+
+
+/* Button */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 12px 16px;
+isolation: isolate;
+
+width: 99px;
+height: 39px;
+
+background: #159FD8;
+box-shadow: 0px 5px 12px rgba(21, 159, 216, 0.2);
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Overview */
+
+width: 67px;
+height: 20px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 20px;
+/* identical to box height, or 139% */
+text-align: center;
+
+color: #FFFFFF;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+
+/* Text */
+
+position: absolute;
+width: 49.63px;
+height: 1.98px;
+left: 22.99px;
+top: 31.48px;
+
+background: #BDE99B;
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+flex-grow: 0;
+z-index: 1;
+
+
+/* Button */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 12px 16px;
+
+width: 112px;
+height: 39.22px;
+
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Procedures */
+
+width: 80px;
+height: 20px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 20px;
+/* identical to box height, or 139% */
+text-align: center;
+
+color: #545C6C;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Button */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 12px 16px;
+
+width: 126px;
+height: 39.22px;
+
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Appointments */
+
+width: 94px;
+height: 20px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 13px;
+line-height: 20px;
+/* identical to box height, or 150% */
+text-align: center;
+
+color: #545C6C;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Button */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 12px 16px;
+
+width: 90px;
+height: 39.22px;
+
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 3;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Patients */
+
+width: 58px;
+height: 20px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 20px;
+/* identical to box height, or 139% */
+text-align: center;
+
+color: #545C6C;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+
+/* Button */
+
+/* Auto layout */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 12px 16px;
+
+width: 73px;
+height: 39.22px;
+
+border-radius: 999px;
+
+/* Inside auto layout */
+flex: none;
+order: 4;
+align-self: stretch;
+flex-grow: 0;
+
+
+/* Team */
+
+width: 41px;
+height: 20px;
+
+font-family: 'Poppins';
+font-style: normal;
+font-weight: 500;
+font-size: 14px;
+line-height: 20px;
+/* identical to box height, or 139% */
+text-align: center;
+
+color: #545C6C;
+
+
+/* Inside auto layout */
+flex: none;
+order: 0;
+flex-grow: 0;

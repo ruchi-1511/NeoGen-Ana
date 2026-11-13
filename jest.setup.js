@@ -1,0 +1,47 @@
+/* eslint-disable no-undef */
+jest.mock('react-native-safe-area-context', () => {
+  const mock = require('react-native-safe-area-context/lib/commonjs/jest/mock').default;
+  return {
+    __esModule: true,
+    ...mock,
+    default: mock,
+  };
+});
+
+jest.mock('react-native-reanimated', () => {
+  const View = 'View';
+  const Text = 'Text';
+  const Image = 'Image';
+  return {
+    default: {
+      View,
+      Text,
+      Image,
+      createAnimatedComponent: (c) => c,
+    },
+    useSharedValue: (init) => ({ value: init }),
+    useAnimatedStyle: (style) => (typeof style === 'function' ? style() : style),
+    useDerivedValue: (fn) => ({ value: typeof fn === 'function' ? fn() : fn }),
+    useAnimatedProps: (props) => (typeof props === 'function' ? props() : props),
+    withTiming: (toValue) => toValue,
+    withSpring: (toValue) => toValue,
+    withDelay: (delay, anim) => anim,
+    withSequence: (...anims) => anims[anims.length - 1],
+    withRepeat: (anim) => anim,
+    createAnimatedComponent: (c) => c,
+    View,
+    Text,
+    Image,
+    runOnJS: (fn) => fn,
+    runOnUI: (fn) => fn,
+  };
+});
+
+jest.mock('react-native-worklets', () => ({
+  init: jest.fn(),
+  runOnJS: (fn) => fn,
+  runOnUI: (fn) => fn,
+  runOnUISync: (fn) => (typeof fn === 'function' ? fn() : undefined),
+}));
+
+jest.mock('react-native-linear-gradient', () => 'LinearGradient');

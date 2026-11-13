@@ -73,3 +73,55 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Dependencies
+node_modules/
+
+# Metro
+.metro-health-check*
+.metro-cache/
+
+# Android build files
+android/.gradle/
+android/.cxx/
+android/app/.cxx/
+android/build/
+android/app/build/
+android/local.properties
+
+# iOS generated files
+ios/Pods/
+ios/build/
+ios/DerivedData/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p8
+*.mobileprovision
+*.provisionprofile
+service-account*.json
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+# Local backup archives
+src_before_*.zip
+src_design*.zip

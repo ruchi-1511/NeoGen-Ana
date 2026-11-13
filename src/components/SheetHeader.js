@@ -1,0 +1,65 @@
+import React from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../context/ThemeContext';
+import { font } from '../utils/typography';
+
+/** The two-tone accent bar (primary + accent) used under every heading. */
+export function AccentBar({ marginTop = 6, marginBottom = 14 }) {
+  const { colors } = useTheme();
+  return (
+    <View className="flex-row items-center" style={{ marginTop, marginBottom }}>
+      <View
+        style={{
+          width: 32,
+          height: 4,
+          borderRadius: 2,
+          marginRight: 4,
+          backgroundColor: colors.primary,
+        }}
+      />
+      <View
+        style={{
+          width: 14,
+          height: 4,
+          borderRadius: 2,
+          backgroundColor: colors.accent,
+        }}
+      />
+    </View>
+  );
+}
+
+/** Title with the accent bar under it, shared by every bottom sheet. */
+export default function SheetHeader({ title, marginBottom = 14 }) {
+  const { colors } = useTheme();
+  return (
+    <>
+      <Text style={{ ...font(18, '700'), color: colors.textPrimary }}>
+        {title}
+      </Text>
+      <AccentBar marginBottom={marginBottom} />
+    </>
+  );
+}
+
+/** Invisible layer behind a bottom sheet: tapping outside the sheet calls `onPress` (close). */
+export function SheetBackdrop({ onPress }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={StyleSheet.absoluteFill}
+      accessibilityRole="button"
+      accessibilityLabel="Close"
+    />
+  );
+}
+
+/**
+ * Bottom padding for a bottom sheet: 24 px, or more when the phone has on-screen buttons or a
+ * gesture bar, so the sheet's buttons never sit behind them.
+ */
+export function useSheetBottom() {
+  const { bottom } = useSafeAreaInsets();
+  return Math.max(24, bottom + 16);
+}

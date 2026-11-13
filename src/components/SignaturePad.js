@@ -1,0 +1,111 @@
+import React, { useRef, useState } from 'react';
+import { View, Text, PanResponder } from 'react-native';
+import Svg, { Path, Circle } from 'react-native-svg';
+import { useTheme } from '../context/ThemeContext';
+import { font } from '../utils/typography';
+import { radius } from '../utils/theme';
+
+const DOT = 1.2;
+
+/**
+ * Finger signature pad. `strokes` is an array of strokes, each an array of `{ x, y }` points
+ * (so the signature can be shown again later, e.g. in Preview). Pass `readOnly` to only show it.
+ * The pad keeps the touch while drawing, so the page behind it does not scroll.
+ */
+export default function SignaturePad({
+  strokes = [],
+  onChange,
+  readOnly = false,
+  height = 160,
+  placeholder = 'Sign here',
+}) {
+  const { colors } = useTheme();
+  const [live, setLive] = useState(null);
+  // Latest values for the gesture callbacks, which are created once.
+  const current = useRef([]);
+  const saved = useRef(strokes);
+  saved.current = strokes;
+
+  const point = event => ({
+    x: Math.round(event.nativeEvent.locationX * 10) / 10,
+    y: Math.round(event.nativeEvent.locationY * 10) / 10,
+  });
+
+  const responder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: event => {
+        current.current = [point(event)];
+        setLive(current.current);
+      },
+      onPanResponderMove: event => {
+        current.current = [...current.current, point(event)];
+        setLive(current.current);
+      },
+      onPanResponderRelease: () => {
+        if (onChange) onChange([...saved.current, current.current]);
+        current.current = [];
+        setLive(null);
+      },
+    }),
+  ).current;
+
+  const toPath = points =>
+    points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ');
+
+  const drawn = live ? [...strokes, live] : strokes;
+  const empty = drawn.length === 0;
+
+  return (
+    <View
+      accessibilityLabel={readOnly ? 'Signature' : 'Signature pad'}
+      style={{
+        height,
+        borderRadius: radius.md,
+        borderWidth: 1,
+        borderStyle: readOnly ? 'solid' : 'dashed',
+        borderColor: colors.border,
+        backgroundColor: colors.surface,
+        overflow: 'hidden',
+      }}
+      {...(readOnly ? null : responder.panHandlers)}
+    >
+      <Svg width="100%" height="100%" pointerEvents="none">
+        {drawn.map((stroke, index) =>
+          stroke.length === 1 ? (
+            <Circle
+              key={index}
+              cx={stroke[0].x}
+              cy={stroke[0].y}
+              r={DOT}
+              fill={colors.textPrimary}
+            />
+          ) : (
+            <Path
+              key={index}
+              d={toPath(stroke)}
+              stroke={colors.textPrimary}
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+          ),
+        )}
+      </Svg>
+      {empty && !readOnly ? (
+        <View
+          pointerEvents="none"
+          className="absolute items-center justify-center"
+          style={{ top: 0, bottom: 0, left: 0, right: 0 }}
+        >
+          <Text style={{ ...font(13.5, '400'), color: colors.textMuted }}>
+            {placeholder}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}

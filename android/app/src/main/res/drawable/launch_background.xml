@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Full screen: the art is drawn in a 9:16 version (drawable-<density>) and a 9:20 version for tall screens (drawable-h700dp-<density>). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/white" />
+    <item>
+        <bitmap
+            android:src="@drawable/splash"
+            android:gravity="fill" />
+    </item>
+</layer-list>
