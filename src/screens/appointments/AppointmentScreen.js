@@ -1,21 +1,25 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { View, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
+import { getAppointments, saveAppointment } from '../../api/endpoints';
+import { mapAppointment, appointmentToApi } from '../../utils/apiMappers';
+import { useToast } from '../../context/ToastContext';
+import SafeAreaView from '../../components/layout/SafeArea';
 import { Clock, Calendar, CheckCircle2, XCircle } from 'lucide-react-native';
-import { useTheme } from '../context/ThemeContext';
-import AppHeader from '../components/AppHeader';
-import { formatDateLabel, formatLongDate } from '../components/CalendarPicker';
-import StatCard from '../components/StatCard';
+import { useTheme } from '../../context/ThemeContext';
+import AppHeader from '../../components/layout/AppHeader';
+import { formatDateLabel, formatLongDate } from '../../components/form/CalendarPicker';
+import StatCard from '../../components/ui/StatCard';
 import AppointmentFormModal, {
   EMPTY_APPOINTMENT,
-} from '../components/AppointmentFormModal';
-import { useHardwareBack } from '../navigation/flow';
-import { useConfirm } from '../components/ConfirmDialog';
-import HeroBanner from '../components/HeroBanner';
-import CalendarCard from './appointment/CalendarCard';
-import AppointmentList from './appointment/AppointmentList';
-import { dayKey, INITIAL_APPOINTMENTS } from './appointment/sampleData';
-import AppStatusBar from '../components/AppStatusBar';
+} from '../../components/appointment/AppointmentFormModal';
+import { useHardwareBack } from '../../navigation/flow';
+import { useConfirm } from '../../components/feedback/ConfirmDialog';
+import HeroBanner from '../../components/ui/HeroBanner';
+import CalendarCard from './CalendarCard';
+import AppointmentList from './AppointmentList';
+import { dayKey } from './appointmentHelpers';
+import AppStatusBar from '../../components/layout/AppStatusBar';
 
 // Sample data. Dates are relative to today so the calendar always has something to show.
 export default function AppointmentScreen({ navigation, route }) {
@@ -23,7 +27,32 @@ export default function AppointmentScreen({ navigation, route }) {
   // Set when opened from another screen (Dashboard); from the drawer it is empty.
   const from = route?.params?.from;
 
-  const [appointments, setAppointments] = useState(INITIAL_APPOINTMENTS);
+  const [appointments, setAppointments] = useState([]);
+  const toast = useToast();
+
+  const load = useCallback(async () => {
+    try {
+      const list = await getAppointments();
+      setAppointments(list.map(mapAppointment));
+    } catch (e) {
+      toast.error(e.message);
+    }
+  }, [toast]);
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  const persist = async (details, id, doneMessage) => {
+    try {
+      await saveAppointment(appointmentToApi(details, id));
+      toast.success(doneMessage || (id ? 'Appointment updated.' : 'Appointment added.'));
+    } catch (e) {
+      toast.error(e.message);
+    }
+    load();
+  };
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [selectedKey, setSelectedKey] = useState(() => dayKey(0));
@@ -119,28 +148,14 @@ export default function AppointmentScreen({ navigation, route }) {
   });
 
   const handleSaveAppointment = details => {
-    if (editingId && appointments.some(a => a.id === editingId)) {
-      // Editing keeps the appointment's id and date.
-      setAppointments(prev =>
-        prev.map(a => (a.id === editingId ? { ...a, ...details } : a)),
-      );
-    } else {
-      // New, or an entry that came from the Dashboard and is not in this list yet.
-      setAppointments(prev => [
-        {
-          id: editingId || `APT-${Math.floor(100 + Math.random() * 900)}`,
-          date: dayKey(0),
-          ...details,
-        },
-        ...prev,
-      ]);
-    }
+    persist(details, editingId);
     setEditingId(null);
     closeModal();
   };
 
   const handleDeleteAppointment = id => {
     const item = appointments.find(a => a.id === id);
+    // The API has no delete: removing an appointment cancels it.
     confirm({
       title: 'Delete appointment?',
       message: `${
@@ -148,7 +163,9 @@ export default function AppointmentScreen({ navigation, route }) {
       } will be removed from the schedule.`,
       confirmLabel: 'Delete',
       icon: 'delete',
-      onConfirm: () => setAppointments(prev => prev.filter(a => a.id !== id)),
+      onConfirm: () =>
+        item &&
+        persist({ ...item, status: 'Cancel' }, id, 'Appointment cancelled.'),
     });
   };
 

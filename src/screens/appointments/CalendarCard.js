@@ -5,11 +5,11 @@ import { useTheme } from '../../context/ThemeContext';
 import { font } from '../../utils/typography';
 import CalendarPicker, {
   formatLongDate,
-} from '../../components/CalendarPicker';
-import SectionCard from '../../components/SectionCard';
-import StatusPill from '../../components/StatusPill';
-import PrimaryButton from '../../components/PrimaryButton';
-import { dayKey } from './sampleData';
+} from '../../components/form/CalendarPicker';
+import SectionCard from '../../components/ui/SectionCard';
+import StatusPill from '../../components/ui/StatusPill';
+import PrimaryButton from '../../components/ui/PrimaryButton';
+import { dayKey } from './appointmentHelpers';
 
 /** Schedule calendar with the selected-day summary. */
 export default function CalendarCard({

@@ -2,20 +2,29 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   TouchableOpacity,
-  KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeAreaView from '../../components/layout/SafeArea';
 import { KeyRound, Eye, EyeOff, Check } from 'lucide-react-native';
-import { useTheme } from '../context/ThemeContext';
-import { font } from '../utils/typography';
-import AppHeader from '../components/AppHeader';
-import FormHero from '../components/FormHero';
-import PrimaryButton from '../components/PrimaryButton';
-import { useConfirm } from '../components/ConfirmDialog';
-import { Row, Field, Panel } from './preop/shared';
-import AppStatusBar from '../components/AppStatusBar';
+import { useTheme } from '../../context/ThemeContext';
+import { changePassword } from '../../api/endpoints';
+import { useToast } from '../../context/ToastContext';
+import {
+  required,
+  checkPassword,
+  checkMatch,
+  compactErrors,
+  hasErrors,
+} from '../../utils/validators';
+import { font } from '../../utils/typography';
+import AppHeader from '../../components/layout/AppHeader';
+import FormHero from '../../components/ui/FormHero';
+import PrimaryButton from '../../components/ui/PrimaryButton';
+import { useConfirm } from '../../components/feedback/ConfirmDialog';
+import { Row, Field, Panel } from '../procedure/common/formKit';
+import AppStatusBar from '../../components/layout/AppStatusBar';
+import KeyboardAvoider from '../../components/layout/KeyboardAvoider';
 
 /** Old / new / confirm password form, opened from My Profile. Design only: Update just confirms. */
 export default function ChangePasswordScreen({ navigation }) {
@@ -25,12 +34,52 @@ export default function ChangePasswordScreen({ navigation }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [show, setShow] = useState(false);
   const [done, setDone] = useState(false);
+  const [errors, setErrors] = useState({});
   const { confirm, dialog } = useConfirm();
+  const toast = useToast();
 
   const goBack = () => navigation.navigate('Profile');
-  const edit = setter => value => {
+  const edit = (key, setter) => value => {
     setter(value);
     setDone(false);
+    if (errors[key]) setErrors(prev => ({ ...prev, [key]: '' }));
+  };
+
+  const submit = () => {
+    const found = compactErrors({
+      oldPassword: required(oldPassword, 'Old password'),
+      newPassword:
+        checkPassword(newPassword, 'New password') ||
+        (newPassword === oldPassword
+          ? 'New password must be different from the old one'
+          : ''),
+      confirmPassword: confirmPassword
+        ? checkMatch(confirmPassword, newPassword)
+        : 'Confirm your new password',
+    });
+    setErrors(found);
+    if (hasErrors(found)) {
+      toast.error('Please fix the highlighted fields.');
+      return;
+    }
+    confirm({
+      title: 'Change password?',
+      message: 'Use the new password the next time you log in.',
+      confirmLabel: 'Change',
+      tone: 'primary',
+      onConfirm: async () => {
+        try {
+          await changePassword({ oldPassword, newPassword });
+          setDone(true);
+          setOldPassword('');
+          setNewPassword('');
+          setConfirmPassword('');
+          toast.success('Password changed successfully.');
+        } catch (e) {
+          toast.error(e.message || 'Could not change password.');
+        }
+      },
+    });
   };
   const ShowIcon = show ? EyeOff : Eye;
 
@@ -48,7 +97,7 @@ export default function ChangePasswordScreen({ navigation }) {
           onBack={goBack}
         />
 
-        <KeyboardAvoidingView className="flex-1" behavior="padding">
+        <KeyboardAvoider>
           <ScrollView
             className="flex-1"
             contentContainerStyle={{ paddingBottom: 24 }}
@@ -69,7 +118,8 @@ export default function ChangePasswordScreen({ navigation }) {
                     label="Old Password"
                     placeholder="Enter old password"
                     value={oldPassword}
-                    onChangeText={edit(setOldPassword)}
+                    onChangeText={edit('oldPassword', setOldPassword)}
+                    error={errors.oldPassword}
                     secureTextEntry={!show}
                     autoCapitalize="none"
                   />
@@ -79,7 +129,8 @@ export default function ChangePasswordScreen({ navigation }) {
                     label="New Password"
                     placeholder="Enter new password"
                     value={newPassword}
-                    onChangeText={edit(setNewPassword)}
+                    onChangeText={edit('newPassword', setNewPassword)}
+                    error={errors.newPassword}
                     secureTextEntry={!show}
                     autoCapitalize="none"
                   />
@@ -89,7 +140,8 @@ export default function ChangePasswordScreen({ navigation }) {
                     label="Confirm Password"
                     placeholder="Re-enter new password"
                     value={confirmPassword}
-                    onChangeText={edit(setConfirmPassword)}
+                    onChangeText={edit('confirmPassword', setConfirmPassword)}
+                    error={errors.confirmPassword}
                     secureTextEntry={!show}
                     autoCapitalize="none"
                   />
@@ -132,22 +184,13 @@ export default function ChangePasswordScreen({ navigation }) {
                     variant="soft"
                     size="md"
                     icon={done ? Check : undefined}
-                    onPress={() =>
-                      confirm({
-                        title: 'Change password?',
-                        message:
-                          'Use the new password the next time you log in.',
-                        confirmLabel: 'Change',
-                        tone: 'primary',
-                        onConfirm: () => setDone(true),
-                      })
-                    }
+                    onPress={submit}
                   />
                 </View>
               </View>
             </View>
           </ScrollView>
-        </KeyboardAvoidingView>
+        </KeyboardAvoider>
         {dialog}
       </SafeAreaView>
     </View>

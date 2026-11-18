@@ -2,33 +2,51 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Clock, Pencil, Trash2 } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
-import SectionCard, { EmptyState } from '../../components/SectionCard';
-import SearchBar from '../../components/SearchBar';
-import StatusPill from '../../components/StatusPill';
+import SectionCard, { EmptyState } from '../../components/ui/SectionCard';
+import SearchBar from '../../components/form/SearchBar';
+import StatusPill from '../../components/ui/StatusPill';
 import { font } from '../../utils/typography';
-import { useConfirm } from '../../components/ConfirmDialog';
-import { UPCOMING_PROCEDURES, matchesQuery } from './sampleData';
+import { useConfirm } from '../../components/feedback/ConfirmDialog';
+import { toDateKey } from '../../components/form/CalendarPicker';
+import { matchesQuery } from './dashboardHelpers';
 
 /** Upcoming Procedures card; `openAppointmentEditor(item)` opens the edit sheet on the Dashboard. */
-export default function UpcomingCard({ navigation, openAppointmentEditor }) {
+export default function UpcomingCard({
+  navigation,
+  appointments,
+  openAppointmentEditor,
+  onCancelAppointment,
+}) {
   const { colors } = useTheme();
   const [upcomingSearch, setUpcomingSearch] = useState('');
-  const [removedIds, setRemovedIds] = useState([]);
   const { confirm, dialog } = useConfirm();
 
-  const filteredUpcoming = useMemo(
-    () =>
-      UPCOMING_PROCEDURES.filter(item => !removedIds.includes(item.id)).filter(
-        item =>
-          matchesQuery(upcomingSearch, [
-            item.patientName,
-            item.procedure,
-            item.hospital,
-            item.surgeon,
-          ]),
-      ),
-    [upcomingSearch, removedIds],
-  );
+  // Active appointments from today on, shown in the card's display shape.
+  const filteredUpcoming = useMemo(() => {
+    const today = toDateKey(new Date());
+    return appointments
+      .filter(a => a.status === 'Active' && a.date >= today)
+      .map(a => ({
+        id: a.id,
+        source: a,
+        time: a.to ? `${a.from} - ${a.to}` : a.from,
+        ot: `${a.hours} hr`,
+        patientName: a.patientName,
+        procedure: a.title,
+        hospital: a.hospitalName,
+        surgeon: a.associatedDoctor,
+        status: 'Scheduled',
+        tone: 'secondary',
+      }))
+      .filter(item =>
+        matchesQuery(upcomingSearch, [
+          item.patientName,
+          item.procedure,
+          item.hospital,
+          item.surgeon,
+        ]),
+      );
+  }, [appointments, upcomingSearch]);
 
   return (
     <SectionCard
@@ -135,7 +153,7 @@ export default function UpcomingCard({ navigation, openAppointmentEditor }) {
                 <StatusPill label={item.status} tone={item.tone} />
                 <View className="flex-row items-center" style={{ gap: 8 }}>
                   <TouchableOpacity
-                    onPress={() => openAppointmentEditor(item)}
+                    onPress={() => openAppointmentEditor(item.source)}
                     activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel={`Edit appointment for ${item.patientName}`}
@@ -164,8 +182,7 @@ export default function UpcomingCard({ navigation, openAppointmentEditor }) {
                         message: `${item.patientName} will be removed from today's schedule.`,
                         confirmLabel: 'Delete',
                         icon: 'delete',
-                        onConfirm: () =>
-                          setRemovedIds(prev => [...prev, item.id]),
+                        onConfirm: () => onCancelAppointment(item.source),
                       })
                     }
                     activeOpacity={0.7}

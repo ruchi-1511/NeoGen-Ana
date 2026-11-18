@@ -1,12 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import {
+  required,
+  checkEmail,
+  checkPhone,
+  compactErrors,
+  hasErrors,
+} from '../../utils/validators';
+import { getUsers, getCreditHistory } from '../../api/endpoints';
+import { displayDate, creditBalance } from '../../utils/apiMappers';
 import {
   View,
   Text,
-  ScrollView,
   TouchableOpacity,
-  KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeAreaView from '../../components/layout/SafeArea';
 import {
   UserRound,
   Building2,
@@ -17,36 +28,29 @@ import {
   ChevronRight,
   Palette,
 } from 'lucide-react-native';
-import { useTheme } from '../context/ThemeContext';
-import { font } from '../utils/typography';
-import AppHeader from '../components/AppHeader';
-import FormHero from '../components/FormHero';
-import PrimaryButton from '../components/PrimaryButton';
-import DateField from '../components/DateField';
-import StatCard from '../components/StatCard';
-import OptionGroup from '../components/OptionGroup';
-import { EmptyState } from '../components/SectionCard';
-import { Row, Field, Panel } from './preop/shared';
-import AppStatusBar from '../components/AppStatusBar';
+import { useTheme } from '../../context/ThemeContext';
+import { font } from '../../utils/typography';
+import AppHeader from '../../components/layout/AppHeader';
+import FormHero from '../../components/ui/FormHero';
+import PrimaryButton from '../../components/ui/PrimaryButton';
+import DateField from '../../components/form/DateField';
+import StatCard from '../../components/ui/StatCard';
+import OptionGroup from '../../components/form/OptionGroup';
+import { EmptyState } from '../../components/ui/SectionCard';
+import { Row, Field, Panel } from '../procedure/common/formKit';
+import AppStatusBar from '../../components/layout/AppStatusBar';
+import KeyboardAvoider from '../../components/layout/KeyboardAvoider';
 
-// Sample data. Fields follow the old panel's View Profile page (doctor information, credits).
-const DOCTOR = {
-  firstName: 'Suriya',
-  lastName: 'Kumar',
-  email: 'suriya@suriyahospital.com',
-  mobileNum: '9876543210',
-  dob: '12/03/1982',
-  hospital: 'Suriya Hospital',
-  package: 'Premium',
-  credits: 120,
+const EMPTY_DOCTOR = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  mobileNum: '',
+  dob: '',
+  hospital: '',
+  package: '',
+  credits: 0,
 };
-
-const CREDIT_HISTORY = [
-  { id: 1, credits: 50, date: '18 Oct 2026, 10:42' },
-  { id: 2, credits: 20, date: '02 Sep 2026, 15:08' },
-  { id: 3, credits: 100, date: '14 Jun 2026, 09:30' },
-  { id: 4, credits: 25, date: '03 Mar 2026, 12:15' },
-];
 
 const THEME_OPTIONS = [
   { value: 'light', label: 'Light' },
@@ -60,12 +64,77 @@ const ACCOUNT_LINKS = [
 
 export default function ProfileScreen({ navigation }) {
   const { colors, preference, setPreference } = useTheme();
-  const [form, setForm] = useState(DOCTOR);
+  const { user } = useAuth();
+  const [form, setForm] = useState({
+    ...EMPTY_DOCTOR,
+    email: (user && user.email) || '',
+    hospital: (user && user.hospital && user.hospital.name) || '',
+    package: (user && user.hospital && user.hospital.package) || '',
+  });
+  const [creditHistory, setCreditHistory] = useState([]);
   const [saved, setSaved] = useState(false);
+
+  // The doctor's own record comes from the hospital user list; credits from the credit history.
+  useFocusEffect(
+    useCallback(() => {
+      getUsers()
+        .then(users => {
+          const me = users.find(
+            u => user && u.userName === user.userName,
+          );
+          if (me) {
+            setForm(prev => ({
+              ...prev,
+              firstName: me.firstName || '',
+              lastName: me.lastName || '',
+              email: me.userEmail || prev.email,
+              mobileNum: me.mobileNum || '',
+              dob: me.DOB
+                ? String(me.DOB).slice(0, 10).split('-').reverse().join('/')
+                : prev.dob,
+            }));
+          }
+        })
+        .catch(() => {});
+      getCreditHistory()
+        .then(history => {
+          setCreditHistory(
+            history.map((h, i) => ({
+              id: i,
+              credits: h.credits,
+              date: displayDate(h.date) || String(h.date || ''),
+            })),
+          );
+          setForm(prev => ({ ...prev, credits: creditBalance(history) }));
+        })
+        .catch(() => {});
+    }, [user]),
+  );
+
+  const [errors, setErrors] = useState({});
+  const toast = useToast();
 
   const setField = key => value => {
     setForm(prev => ({ ...prev, [key]: value }));
     setSaved(false);
+    setErrors(prev => (prev[key] ? { ...prev, [key]: '' } : prev));
+  };
+
+  // The API has no endpoint for a doctor to edit their own record yet, so Save only checks the form.
+  const handleSave = () => {
+    const found = compactErrors({
+      firstName: required(form.firstName, 'First name'),
+      lastName: required(form.lastName, 'Last name'),
+      email: checkEmail(form.email),
+      mobileNum: checkPhone(form.mobileNum),
+    });
+    setErrors(found);
+    if (hasErrors(found)) {
+      toast.error('Please fix the highlighted fields.');
+      return;
+    }
+    setSaved(true);
+    toast.info('Profile changes are kept on this screen only for now.');
   };
   const fullName = `${form.firstName} ${form.lastName}`.trim();
   const initials = `${form.firstName[0] || ''}${
@@ -82,7 +151,7 @@ export default function ProfileScreen({ navigation }) {
       >
         <AppHeader title="My Profile" subtitle="Doctor information" />
 
-        <KeyboardAvoidingView className="flex-1" behavior="padding">
+        <KeyboardAvoider>
           <ScrollView
             className="flex-1"
             contentContainerStyle={{ paddingBottom: 24 }}
@@ -111,6 +180,7 @@ export default function ProfileScreen({ navigation }) {
                     placeholder="First name"
                     value={form.firstName}
                     onChangeText={setField('firstName')}
+                    error={errors.firstName}
                   />
                   <Field
                     kind="name"
@@ -118,6 +188,7 @@ export default function ProfileScreen({ navigation }) {
                     placeholder="Last name"
                     value={form.lastName}
                     onChangeText={setField('lastName')}
+                    error={errors.lastName}
                   />
                 </Row>
                 <Row>
@@ -127,6 +198,7 @@ export default function ProfileScreen({ navigation }) {
                     placeholder="doctor@hospital.com"
                     value={form.email}
                     onChangeText={setField('email')}
+                    error={errors.email}
                   />
                 </Row>
                 <Row marginBottom={0}>
@@ -136,6 +208,7 @@ export default function ProfileScreen({ navigation }) {
                     placeholder="10 digit number"
                     value={form.mobileNum}
                     onChangeText={setField('mobileNum')}
+                    error={errors.mobileNum}
                   />
                   <DateField
                     compact
@@ -167,7 +240,7 @@ export default function ProfileScreen({ navigation }) {
 
               <Panel
                 title="Credits"
-                note={`${CREDIT_HISTORY.length} top-ups`}
+                note={`${creditHistory.length} top-ups`}
                 icon={Coins}
                 tone="secondary"
                 large
@@ -180,17 +253,17 @@ export default function ProfileScreen({ navigation }) {
                     tone="secondary"
                   />
                 </View>
-                {CREDIT_HISTORY.length === 0 ? (
+                {creditHistory.length === 0 ? (
                   <EmptyState message="No credit history" />
                 ) : (
-                  CREDIT_HISTORY.map((item, index) => (
+                  creditHistory.map((item, index) => (
                     <View
                       key={item.id}
                       className="flex-row items-center justify-between"
                       style={{
                         paddingVertical: 10,
                         borderBottomWidth:
-                          index === CREDIT_HISTORY.length - 1 ? 0 : 1,
+                          index === creditHistory.length - 1 ? 0 : 1,
                         borderBottomColor: colors.divider,
                       }}
                     >
@@ -270,11 +343,11 @@ export default function ProfileScreen({ navigation }) {
                 variant="soft"
                 size="md"
                 icon={saved ? Check : Save}
-                onPress={() => setSaved(true)}
+                onPress={handleSave}
               />
             </View>
           </ScrollView>
-        </KeyboardAvoidingView>
+        </KeyboardAvoider>
       </SafeAreaView>
     </View>
   );

@@ -3,12 +3,11 @@ import {
   View,
   Text,
   Image,
-  ScrollView,
-  KeyboardAvoidingView,
   TouchableOpacity,
   useWindowDimensions,
+  ScrollView,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeAreaView from '../../components/layout/SafeArea';
 import {
   Mail,
   User,
@@ -18,15 +17,25 @@ import {
   Check,
   ArrowRight,
 } from 'lucide-react-native';
-import { useTheme } from '../context/ThemeContext';
-import ThemedInput from '../components/ThemedInput';
-import PrimaryButton from '../components/PrimaryButton';
-import LoginHeroBackgroundSvg from '../components/illustrations/LoginHeroBackgroundSvg';
-import typography from '../utils/typography';
-import { radius } from '../utils/theme';
-import AppStatusBar from '../components/AppStatusBar';
-import BrandLogo from '../components/BrandLogo';
-import LoadingOverlay from '../components/LoadingOverlay';
+import { useTheme } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import {
+  checkEmail,
+  checkUsername,
+  required,
+  compactErrors,
+  hasErrors,
+} from '../../utils/validators';
+import ThemedInput from '../../components/form/ThemedInput';
+import PrimaryButton from '../../components/ui/PrimaryButton';
+import LoginHeroBackgroundSvg from '../../components/illustrations/LoginHeroBackgroundSvg';
+import typography from '../../utils/typography';
+import { radius } from '../../utils/theme';
+import AppStatusBar from '../../components/layout/AppStatusBar';
+import BrandLogo from '../../components/ui/BrandLogo';
+import LoadingOverlay from '../../components/feedback/LoadingOverlay';
+import KeyboardAvoider from '../../components/layout/KeyboardAvoider';
 
 export default function LoginScreen({ navigation }) {
   const { colors, isDark } = useTheme();
@@ -38,15 +47,43 @@ export default function LoginScreen({ navigation }) {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
+  const { signIn } = useAuth();
+  const toast = useToast();
 
-  const handleLogin = () => {
+  // Clears a field's message as soon as the user edits it.
+  const edit = (key, setter) => value => {
+    setter(value);
+    if (errors[key]) setErrors(prev => ({ ...prev, [key]: '' }));
+  };
+
+  const handleLogin = async () => {
+    const found = compactErrors({
+      email: checkEmail(email),
+      userName: checkUsername(userName),
+      password: required(password, 'Password'),
+    });
+    setErrors(found);
+    if (hasErrors(found)) {
+      toast.error('Please fix the highlighted fields.');
+      return;
+    }
     setLoading(true);
-    setTimeout(() => {
+    try {
+      await signIn(
+        { email: email.trim(), userName: userName.trim(), password },
+        rememberMe,
+      );
+      toast.success('Signed in successfully.');
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'MainDrawer', params: { screen: 'Dashboard' } }],
+      });
+    } catch (e) {
+      toast.error(e.message || 'Login failed.');
+    } finally {
       setLoading(false);
-      if (navigation?.navigate) {
-        navigation.navigate('MainDrawer', { screen: 'Dashboard' });
-      }
-    }, 1500); // design only: long enough to see the loader
+    }
   };
 
   // 16:9 banner aspect ratio matching the artwork
@@ -65,7 +102,7 @@ export default function LoginScreen({ navigation }) {
         </View>
       </SafeAreaView>
 
-      <KeyboardAvoidingView behavior="padding" className="flex-1">
+      <KeyboardAvoider>
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, paddingBottom: 36 }}
           keyboardShouldPersistTaps="handled"
@@ -81,8 +118,8 @@ export default function LoginScreen({ navigation }) {
             <Image
               source={
                 isDark
-                  ? require('../assets/images/anesthesia-clean-hero-dark.png')
-                  : require('../assets/images/anesthesia-clean-hero.png')
+                  ? require('../../assets/images/anesthesia-clean-hero-dark.png')
+                  : require('../../assets/images/anesthesia-clean-hero.png')
               }
               className="absolute top-0 left-0 w-full h-full"
               fadeDuration={0}
@@ -139,7 +176,8 @@ export default function LoginScreen({ navigation }) {
               iconTone="warning"
               leftIcon={Mail}
               value={email}
-              onChangeText={setEmail}
+              onChangeText={edit('email', setEmail)}
+              error={errors.email}
               placeholder="doctor@hospital.com"
               autoCapitalize="none"
               autoComplete="email"
@@ -154,7 +192,8 @@ export default function LoginScreen({ navigation }) {
               iconTone="info"
               leftIcon={User}
               value={userName}
-              onChangeText={setUserName}
+              onChangeText={edit('userName', setUserName)}
+              error={errors.userName}
               placeholder="Enter your username"
               autoCapitalize="none"
               autoComplete="username"
@@ -171,7 +210,8 @@ export default function LoginScreen({ navigation }) {
               rightIconLabel={showPassword ? 'Hide password' : 'Show password'}
               onRightIconPress={() => setShowPassword(prev => !prev)}
               value={password}
-              onChangeText={setPassword}
+              onChangeText={edit('password', setPassword)}
+              error={errors.password}
               placeholder="Enter your password"
               secureTextEntry={!showPassword}
               autoComplete="password"
@@ -263,8 +303,8 @@ export default function LoginScreen({ navigation }) {
             </View> */}
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
-      <LoadingOverlay visible={loading} message="Signing in..." />
+      </KeyboardAvoider>
+      <LoadingOverlay visible={loading} message="Signing in" />
     </View>
   );
 }

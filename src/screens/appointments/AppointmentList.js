@@ -3,12 +3,12 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Clock, Pencil, Trash2 } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { font } from '../../utils/typography';
-import { formatDateLabel } from '../../components/CalendarPicker';
-import SectionCard, { EmptyState } from '../../components/SectionCard';
-import SearchBar from '../../components/SearchBar';
-import FilterChip from '../../components/FilterChip';
-import StatusPill from '../../components/StatusPill';
-import { STATUS_FILTERS, STATUS_TONE } from './sampleData';
+import { formatDateLabel } from '../../components/form/CalendarPicker';
+import SectionCard, { EmptyState } from '../../components/ui/SectionCard';
+import SearchBar from '../../components/form/SearchBar';
+import FilterChip from '../../components/ui/FilterChip';
+import StatusPill from '../../components/ui/StatusPill';
+import { STATUS_FILTERS, STATUS_TONE } from './appointmentHelpers';
 
 /** All Appointments card: search, status chips and the list with edit / delete. */
 export default function AppointmentList({

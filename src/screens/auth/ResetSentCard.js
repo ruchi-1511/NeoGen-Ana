@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { CheckCircle2 } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
-import PrimaryButton from '../../components/PrimaryButton';
+import PrimaryButton from '../../components/ui/PrimaryButton';
 import typography, { font } from '../../utils/typography';
 import { radius } from '../../utils/theme';
 

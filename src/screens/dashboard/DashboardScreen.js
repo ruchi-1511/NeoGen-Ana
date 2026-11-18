@@ -1,10 +1,9 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   View,
   ScrollView,
-  KeyboardAvoidingView,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeAreaView from '../../components/layout/SafeArea';
 import {
   Bell,
   Users,
@@ -12,45 +11,77 @@ import {
   CheckCircle2,
   DollarSign,
 } from 'lucide-react-native';
-import { useTheme } from '../context/ThemeContext';
-import AppHeader, { HeaderIconButton } from '../components/AppHeader';
-import StatCard from '../components/StatCard';
+import { useTheme } from '../../context/ThemeContext';
+import AppHeader, { HeaderIconButton } from '../../components/layout/AppHeader';
+import StatCard from '../../components/ui/StatCard';
 import AppointmentFormModal, {
   EMPTY_APPOINTMENT,
-} from '../components/AppointmentFormModal';
-import HeroCard from './home/HeroCard';
-import ProceduresCard from './home/ProceduresCard';
-import UpcomingCard from './home/UpcomingCard';
-import TodoCard from './home/TodoCard';
-import { CREDITS, PROCEDURES_DATA } from './home/sampleData';
-import AppStatusBar from '../components/AppStatusBar';
+} from '../../components/appointment/AppointmentFormModal';
+import HeroCard from './HeroCard';
+import ProceduresCard from './ProceduresCard';
+import UpcomingCard from './UpcomingCard';
+import TodoCard from './TodoCard';
+import useDashboardData from '../../hooks/useDashboardData';
+import { saveAppointment, addTodo as addTodoApi } from '../../api/endpoints';
+import { appointmentToApi } from '../../utils/apiMappers';
+import { useToast } from '../../context/ToastContext';
+import AppStatusBar from '../../components/layout/AppStatusBar';
+import KeyboardAvoider from '../../components/layout/KeyboardAvoider';
 
-export default function HomeScreen({ navigation }) {
+export default function DashboardScreen({ navigation }) {
   // Edit button on an upcoming procedure: the appointment sheet opens right here.
   const [editing, setEditing] = useState(null);
-  const openAppointmentEditor = item => {
-    const [from, to] = item.time.split(' - ');
-    setEditing({
-      patientName: item.patientName,
-      title: item.procedure,
-      hospitalName: item.hospital,
-      associatedDoctor: item.surgeon,
-      from,
-      to,
-      status: 'Active',
-    });
-  };
   const { colors } = useTheme();
+  const data = useDashboardData();
+  const toast = useToast();
+
+  // Load failures surface as a toast (the page keeps whatever did load).
+  useEffect(() => {
+    if (data.error) toast.error(data.error);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.error]);
+
+  const saveEditing = async details => {
+    const id = editing && editing.id;
+    setEditing(null);
+    try {
+      await saveAppointment(appointmentToApi(details, id));
+      toast.success('Appointment updated.');
+    } catch (e) {
+      toast.error(e.message);
+    }
+    data.reload();
+  };
+  const cancelAppointment = async appointment => {
+    try {
+      await saveAppointment(
+        appointmentToApi({ ...appointment, status: 'Cancel' }, appointment.id),
+      );
+      toast.success('Appointment cancelled.');
+    } catch (e) {
+      toast.error(e.message);
+    }
+    data.reload();
+  };
+  const addTodo = async text => {
+    try {
+      await addTodoApi(text);
+      toast.success('To-do added.');
+    } catch (e) {
+      toast.error(e.message || 'Could not add the to-do.');
+      data.reload();
+    }
+  };
 
   const scrollRef = useRef(null);
   const now = useMemo(() => new Date(), []);
   const counts = useMemo(
     () => ({
-      total: PROCEDURES_DATA.length,
-      open: PROCEDURES_DATA.filter(p => p.status === 'Open').length,
-      closed: PROCEDURES_DATA.filter(p => p.status === 'Closed').length,
+      total: data.procedures.length,
+      open: data.procedures.filter(p => p.status === 'Open').length,
+      closed: data.procedures.filter(p => p.status === 'Closed').length,
     }),
-    [],
+    [data.procedures],
   );
 
   return (
@@ -84,7 +115,7 @@ export default function HomeScreen({ navigation }) {
           }
         />
 
-        <KeyboardAvoidingView className="flex-1" behavior="padding">
+        <KeyboardAvoider>
           <ScrollView
             ref={scrollRef}
             className="flex-1"
@@ -118,21 +149,27 @@ export default function HomeScreen({ navigation }) {
                 tone="closed"
               />
               <StatCard
-                value={CREDITS}
+                value={data.credits}
                 label="Credits"
                 icon={DollarSign}
                 tone="secondary"
               />
             </View>
 
-            <ProceduresCard navigation={navigation} />
+            <ProceduresCard navigation={navigation} procedures={data.procedures} />
             <UpcomingCard
               navigation={navigation}
-              openAppointmentEditor={openAppointmentEditor}
+              appointments={data.appointments}
+              openAppointmentEditor={setEditing}
+              onCancelAppointment={cancelAppointment}
             />
-            <TodoCard scrollRef={scrollRef} />
+            <TodoCard
+              scrollRef={scrollRef}
+              initialTodos={data.todos}
+              onAddTodo={addTodo}
+            />
           </ScrollView>
-        </KeyboardAvoidingView>
+        </KeyboardAvoider>
 
         <AppointmentFormModal
           visible={Boolean(editing)}
@@ -140,7 +177,7 @@ export default function HomeScreen({ navigation }) {
           initial={editing || EMPTY_APPOINTMENT}
           dateLabel="Today"
           onClose={() => setEditing(null)}
-          onSave={() => setEditing(null)}
+          onSave={saveEditing}
         />
       </SafeAreaView>
     </View>

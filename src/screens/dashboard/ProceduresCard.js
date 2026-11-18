@@ -3,26 +3,25 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { MapPin, X } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useCase } from '../../context/CaseContext';
-import SectionCard, { EmptyState } from '../../components/SectionCard';
-import SearchBar from '../../components/SearchBar';
-import FilterChip from '../../components/FilterChip';
-import StatusPill from '../../components/StatusPill';
-import PrimaryButton from '../../components/PrimaryButton';
-import DateField from '../../components/DateField';
+import SectionCard, { EmptyState } from '../../components/ui/SectionCard';
+import SearchBar from '../../components/form/SearchBar';
+import FilterChip from '../../components/ui/FilterChip';
+import StatusPill from '../../components/ui/StatusPill';
+import PrimaryButton from '../../components/ui/PrimaryButton';
+import DateField from '../../components/form/DateField';
 import { font } from '../../utils/typography';
 import { radius } from '../../utils/theme';
 import {
-  PROCEDURES_DATA,
   STATUS_FILTERS,
   dateToKey,
   matchesQuery,
-} from './sampleData';
+} from './dashboardHelpers';
 
 /** Start New Procedure card: search, status chips, date range and the procedure list. */
 // SearchBar, chips and date boxes share one height.
 const FIELD_HEIGHT = 40;
 
-export default function ProceduresCard({ navigation }) {
+export default function ProceduresCard({ navigation, procedures }) {
   const { startCase } = useCase();
   const { colors } = useTheme();
   const [procedureSearch, setProcedureSearch] = useState('');
@@ -33,7 +32,7 @@ export default function ProceduresCard({ navigation }) {
 
   const filteredProcedures = useMemo(
     () =>
-      PROCEDURES_DATA.filter(item => {
+      procedures.filter(item => {
         const key = dateToKey(item.date);
         const inRange =
           (!rangeFrom || !key || key >= rangeFrom) &&
@@ -49,7 +48,7 @@ export default function ProceduresCard({ navigation }) {
           ])
         );
       }),
-    [procedureSearch, statusFilter, rangeFrom, rangeTo],
+    [procedures, procedureSearch, statusFilter, rangeFrom, rangeTo],
   );
 
   return (
@@ -94,6 +93,7 @@ export default function ProceduresCard({ navigation }) {
                 placeholder="Select date"
                 value={rangeFrom}
                 onChange={setRangeFrom}
+                maxKey={rangeTo || undefined}
               />
             </View>
             <View className="flex-1">
@@ -104,6 +104,7 @@ export default function ProceduresCard({ navigation }) {
                 placeholder="Select date"
                 value={rangeTo}
                 onChange={setRangeTo}
+                minKey={rangeFrom || undefined}
               />
             </View>
             {rangeFrom || rangeTo ? (
@@ -259,7 +260,7 @@ export default function ProceduresCard({ navigation }) {
                     variant="soft"
                     size="sm"
                     onPress={() => {
-                      startCase(item.patientName);
+                      startCase(item.patientName, item.id);
                       navigation.navigate('PreOperative', {
                         tab: 0,
                         from: 'Dashboard',
@@ -271,11 +272,13 @@ export default function ProceduresCard({ navigation }) {
                     title="View Chart"
                     variant="secondary"
                     size="sm"
-                    onPress={() =>
+                    onPress={() => {
+                      // Open this patient's case first, so the chart shows (and saves to) this patient.
+                      startCase(item.patientName, item.id);
                       navigation.navigate('MonitoringGraph', {
                         from: 'Dashboard',
-                      })
-                    }
+                      });
+                    }}
                     style={{ flex: 3 }}
                   />
                 </View>

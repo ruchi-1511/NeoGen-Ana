@@ -3,24 +3,27 @@ import {
   View,
   Text,
   Image,
-  ScrollView,
-  KeyboardAvoidingView,
   TouchableOpacity,
   useWindowDimensions,
+  ScrollView,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeAreaView from '../../components/layout/SafeArea';
 import { Mail, ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react-native';
-import { useTheme } from '../context/ThemeContext';
-import ThemedInput from '../components/ThemedInput';
-import PrimaryButton from '../components/PrimaryButton';
-import { AccentBar } from '../components/SheetHeader';
-import ResetSentCard from './forgot/ResetSentCard';
-import ForgotHeroBackgroundSvg from '../components/illustrations/ForgotHeroBackgroundSvg';
-import typography from '../utils/typography';
-import { radius } from '../utils/theme';
-import AppStatusBar from '../components/AppStatusBar';
-import BrandLogo from '../components/BrandLogo';
-import LoadingOverlay from '../components/LoadingOverlay';
+import { useTheme } from '../../context/ThemeContext';
+import { forgotPassword } from '../../api/endpoints';
+import { useToast } from '../../context/ToastContext';
+import { checkEmail } from '../../utils/validators';
+import ThemedInput from '../../components/form/ThemedInput';
+import PrimaryButton from '../../components/ui/PrimaryButton';
+import { AccentBar } from '../../components/layout/SheetHeader';
+import ResetSentCard from './ResetSentCard';
+import ForgotHeroBackgroundSvg from '../../components/illustrations/ForgotHeroBackgroundSvg';
+import typography from '../../utils/typography';
+import { radius } from '../../utils/theme';
+import AppStatusBar from '../../components/layout/AppStatusBar';
+import BrandLogo from '../../components/ui/BrandLogo';
+import LoadingOverlay from '../../components/feedback/LoadingOverlay';
+import KeyboardAvoider from '../../components/layout/KeyboardAvoider';
 
 export default function ForgotPasswordScreen({ navigation }) {
   const { colors, isDark } = useTheme();
@@ -30,13 +33,26 @@ export default function ForgotPasswordScreen({ navigation }) {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleResetRequest = () => {
-    if (!email.trim()) return;
+  const [error, setError] = useState('');
+  const toast = useToast();
+
+  const handleResetRequest = async () => {
+    const found = checkEmail(email);
+    setError(found);
+    if (found) {
+      toast.error(found);
+      return;
+    }
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await forgotPassword(email.trim());
+      toast.success('Reset link sent. Check your inbox.');
       setSubmitted(true);
-    }, 1500); // design only: long enough to see the loader
+    } catch (e) {
+      toast.error(e.message || 'Could not send the reset link.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleBackToLogin = () => {
@@ -91,7 +107,7 @@ export default function ForgotPasswordScreen({ navigation }) {
         </View>
       </SafeAreaView>
 
-      <KeyboardAvoidingView behavior="padding" className="flex-1">
+      <KeyboardAvoider>
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, paddingBottom: 36 }}
           keyboardShouldPersistTaps="handled"
@@ -107,8 +123,8 @@ export default function ForgotPasswordScreen({ navigation }) {
             <Image
               source={
                 isDark
-                  ? require('../assets/images/anesthesia-forgot-hero-dark.png')
-                  : require('../assets/images/anesthesia-forgot-hero.png')
+                  ? require('../../assets/images/anesthesia-forgot-hero-dark.png')
+                  : require('../../assets/images/anesthesia-forgot-hero.png')
               }
               className="absolute top-0 left-0 w-full h-full"
               fadeDuration={0}
@@ -156,7 +172,11 @@ export default function ForgotPasswordScreen({ navigation }) {
                   iconTone="warning"
                   leftIcon={Mail}
                   value={email}
-                  onChangeText={setEmail}
+                  onChangeText={text => {
+                    setEmail(text);
+                    if (error) setError('');
+                  }}
+                  error={error}
                   placeholder="Enter your email address"
                   autoCapitalize="none"
                   autoComplete="email"
@@ -239,8 +259,8 @@ export default function ForgotPasswordScreen({ navigation }) {
             )}
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
-      <LoadingOverlay visible={loading} message="Sending reset link..." />
+      </KeyboardAvoider>
+      <LoadingOverlay visible={loading} message="Sending reset link" />
     </View>
   );
 }

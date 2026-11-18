@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import {
   CheckCircle2,
@@ -8,26 +8,31 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
-import SectionCard, { EmptyState } from '../../components/SectionCard';
-import PrimaryButton from '../../components/PrimaryButton';
-import SearchBar from '../../components/SearchBar';
+import SectionCard, { EmptyState } from '../../components/ui/SectionCard';
+import PrimaryButton from '../../components/ui/PrimaryButton';
+import SearchBar from '../../components/form/SearchBar';
 import { font } from '../../utils/typography';
 import { radius } from '../../utils/theme';
-import { useConfirm } from '../../components/ConfirmDialog';
-import { SAMPLE_TODOS } from './sampleData';
+import { useConfirm } from '../../components/feedback/ConfirmDialog';
 
 /** To-Do card: add, tick and delete. `scrollRef` is the page scroll view, scrolled down when typing starts. */
-export default function TodoCard({ scrollRef }) {
+export default function TodoCard({ scrollRef, initialTodos, onAddTodo }) {
   const { colors } = useTheme();
-  const [todos, setTodos] = useState(SAMPLE_TODOS);
+  // The API only lists and adds to-dos, so tick and delete stay on this device.
+  const [todos, setTodos] = useState(initialTodos);
   const [todoText, setTodoText] = useState('');
   const { confirm, dialog } = useConfirm();
+
+  useEffect(() => {
+    setTodos(initialTodos);
+  }, [initialTodos]);
 
   const addTodo = () => {
     const text = todoText.trim();
     if (!text) return;
-    setTodos(prev => [{ id: Date.now(), text, done: false }, ...prev]);
+    setTodos(prev => [{ id: `new-${Date.now()}`, text, done: false }, ...prev]);
     setTodoText('');
+    onAddTodo(text);
   };
   const toggleTodo = id =>
     setTodos(prev =>

@@ -6,16 +6,17 @@ import {
   Animated,
   useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeAreaView from '../../components/layout/SafeArea';
 import LinearGradient from 'react-native-linear-gradient';
 import { CheckCircle2, ArrowRight } from 'lucide-react-native';
-import { useTheme } from '../context/ThemeContext';
-import PrimaryButton from '../components/PrimaryButton';
-import typography from '../utils/typography';
-import { SLIDES } from './tutorial/slides';
-import TutorialSlide from './tutorial/TutorialSlide';
-import AppStatusBar from '../components/AppStatusBar';
-import BrandLogo from '../components/BrandLogo';
+import { useTheme } from '../../context/ThemeContext';
+import PrimaryButton from '../../components/ui/PrimaryButton';
+import typography from '../../utils/typography';
+import { SLIDES } from './slides';
+import TutorialSlide from './TutorialSlide';
+import AppStatusBar from '../../components/layout/AppStatusBar';
+import BrandLogo from '../../components/ui/BrandLogo';
+import { setTutorialSeen } from '../../utils/onboarding';
 
 export default function TutorialScreen({ navigation }) {
   const { colors } = useTheme();
@@ -104,14 +105,11 @@ export default function TutorialScreen({ navigation }) {
     }
   };
 
+  // Finishing or skipping marks the tutorial as seen, so later launches open Login.
   const handleComplete = () => {
-    if (navigation?.navigate) {
-      try {
-        navigation.navigate('Login');
-      } catch {
-        navigation.navigate('MainDrawer', { screen: 'Dashboard' });
-      }
-    }
+    setTutorialSeen();
+    if (navigation?.replace) navigation.replace('Login');
+    else if (navigation?.navigate) navigation.navigate('Login');
   };
 
   const isLastSlide = currentIndex === SLIDES.length - 1;
