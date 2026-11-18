@@ -93,6 +93,7 @@ Usage guide
 | `HeartbeatLoader` | `size`, `color` | Beating heart with an ECG line drawing across it; use instead of `ActivityIndicator`. |
 | `KeyboardAvoider` | `style` | Wrap a screen's ScrollView with it instead of `KeyboardAvoidingView`: on Android it lifts the content only as much as the focused field needs (never above its box), iOS uses position; `justifyContent` in `style` keeps bottom sheets at the bottom. |
 | `LoadingOverlay` | `visible`, `message` | Full-screen Modal: dimmed backdrop, centered card with the heart loader and no text (`message` is the screen-reader label); blocks touches and back. |
+| `SaveRetryBar` | `onRetry` | Error-tinted strip under the step tabs: "Not saved yet. Your entries are kept on this phone." + Retry. `WizardShell` shows it while `CaseContext.saveFailedStage` is its route; Retry saves the step again and stays on it. |
 | `StepTabs` | `tabs` (`[{label, icon}]`), `activeIndex`, `onChange`, `isDisabled(index)` (dims a step not open yet) | Numbered tab strip that slides to center the active tab; draggable. |
 | `StageMenu` | `stages`, `activeIndex`, `isDone`, `isDisabled(index)`, `onSelect` | Header button that opens a narrow card with the procedure stages as a vertical timeline. |
 | `ActionBar` | `actions` (`[{label, icon, color, onPress, disabled, weight}]`) | Pinned floating white bottom bar, equal columns of icon over label with dividers. Used by `WizardShell` (Prev / Chart / Next) and Preview (Back / Print / Close). |
@@ -103,7 +104,7 @@ Usage guide
 | `AppointmentFormModal` | `visible`, `editing`, `initial`, `dateLabel`, `onClose`, `onSave(details)` | Add/edit appointment bottom sheet shared by Appointment and Dashboard; also exports `EMPTY_APPOINTMENT`, `STATUS_OPTIONS`. |
 | `BpField` | `label`, `value`, `onChangeText`, `error` | Blood pressure as Sys / Dia boxes (one real input slides from Sys to Dia after 3 digits or the keyboard Next key); value is the text "120/80". |
 | `DateField` | `label`, `value`, `onChange`, `error`, `slash`, `notFuture`, `yearButtons`, `compact`, `strongIcon`, `iconTone`, `plainLabel`, `marginBottom`, `notPast`, `minKey`, `maxKey` | Date input that opens a calendar sheet (`CalendarPicker`). Value is YYYY-MM-DD, or DD/MM/YYYY with `slash` (birth, operation and past-operation dates; `notFuture` refuses later days, `yearButtons` jumps a year). `compact` = small field without icon. |
-| `SignaturePad` | `strokes`, `onChange`, `readOnly`, `height` | Finger signature (PanResponder + react-native-svg, no native module); strokes are point arrays. Comment & Close signs with it. |
+| `SignaturePad` | `strokes`, `onChange`, `readOnly`, `height`, `imageUri` | Finger signature (PanResponder + react-native-svg, no native module); strokes are point arrays. `imageUri` (a PNG / JPEG data URL, e.g. a signature drawn in the old panel) shows a picture instead of strokes in `readOnly`. Comment & Close signs with it. |
 | `DrawerRow`, `DrawerGroupHeader`, `DrawerSubItem` | `label`, `icon`, `active`, `onPress` (+ `open`, `level`, `variant`, `iconSize`; group headers also take `active`) | Menu rows for `AppDrawerContent`. Selected = rounded soft-primary pill with primary border; a collapsed group shows it when a child is selected. |
 
 Rules for components
