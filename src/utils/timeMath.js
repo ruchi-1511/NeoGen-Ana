@@ -28,3 +28,32 @@ export const hoursBetween = (from, to) => {
   const diff = (b - a + 24 * 60) % (24 * 60);
   return String(Math.min(MAX_HOURS, Math.max(1, Math.round(diff / 60))));
 };
+
+/**
+ * A note when `end` does not look like it comes after `start` ('' when fine, or when either is empty).
+ * Never blocks saving. A case can run past midnight, so "earlier" means the end comes 12 hours or more
+ * after the start going forward; exactly 12 hours is the classic AM / PM slip (03:00 PM vs 03:00 AM). `missing` is the note
+ * to show when an end time is set but its start is not ('' = no note).
+ */
+export const timeOrderWarning = (end, start, endLabel, startLabel, missing = '') => {
+  const b = toMinutes(end);
+  if (b == null) return '';
+  const a = toMinutes(start);
+  if (a == null) return missing;
+  const diff = (b - a + 24 * 60) % (24 * 60);
+  if (diff === 0) return `${endLabel} is the same time as ${startLabel}.`;
+  if (diff >= 12 * 60) return `${endLabel} looks earlier than ${startLabel}. Check AM / PM.`;
+  return '';
+};
+
+/** A note when anesthesia starts more than 2 hours before the patient is in the OT ('' when fine). */
+export const anesthesiaStartWarning = (anesthesiaIn, otIn) => {
+  const a = toMinutes(anesthesiaIn);
+  const o = toMinutes(otIn);
+  if (a == null || o == null) return '';
+  // Signed gap in (-12h, 12h]: negative means anesthesia is earlier than the OT time.
+  const gap = ((a - o + 12 * 60 + 24 * 60) % (24 * 60)) - 12 * 60;
+  return gap < -120
+    ? 'Anesthesia In Time is more than 2 hours before OT In Time. Check AM / PM.'
+    : '';
+};

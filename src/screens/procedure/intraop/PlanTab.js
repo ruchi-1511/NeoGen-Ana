@@ -6,6 +6,8 @@ import TimeField from '../../../components/form/TimeField';
 import DateField from '../../../components/form/DateField';
 import { bindOption, Panel } from '../common/formKit';
 import { useCase } from '../../../context/CaseContext';
+import InlineWarning from '../../../components/feedback/InlineWarning';
+import { anesthesiaStartWarning } from '../../../utils/timeMath';
 
 const PLANS = ['GA', 'Regional', 'MAC'];
 
@@ -43,10 +45,11 @@ export default function PlanTab({ data, set, errors = {} }) {
           value={data.POA_AIT || ''}
           onChange={value => set('POA_AIT', value)}
         />
+        <InlineWarning message={anesthesiaStartWarning(data.POA_AIT, data.POA_OIT)} />
         <DateField
           slash
           notFuture
-          minKey={/^d{4}-d{2}-d{2}$/.test(assessed) ? assessed : undefined}
+          minKey={/^\d{4}-\d{2}-\d{2}$/.test(assessed) ? assessed : undefined}
           label="Date of Operation"
           plainLabel
           strongIcon

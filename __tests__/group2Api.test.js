@@ -207,3 +207,32 @@ describe('Duration map', () => {
     expect(back.DOA_PlanToExtubate).toBe('Yes');
   });
 });
+
+describe('Duration safety notes', () => {
+  const warn = (end, start) =>
+    duration.timeWarning(end, start, 'OT End Time', 'OT In Time');
+
+  test('no note while the end time is empty or the times are sensible', () => {
+    expect(warn('', '09:00 AM')).toBe('');
+    expect(warn('11:30 AM', '09:00 AM')).toBe('');
+    // a case past midnight is fine
+    expect(warn('01:00 AM', '11:00 PM')).toBe('');
+  });
+
+  test('same time, or more than 12 hours after the start, is flagged', () => {
+    expect(warn('09:00 AM', '09:00 AM')).toMatch(/same time/);
+    expect(warn('08:00 AM', '09:00 AM')).toMatch(/looks earlier than OT In Time/);
+    expect(warn('09:00 PM', '08:00 AM')).toMatch(/looks earlier than OT In Time/);
+  });
+
+  test('an end time without a start time asks for the start', () => {
+    expect(warn('11:00 AM', '')).toMatch(/Set OT In Time/);
+  });
+
+  test('fluid figures that do not add up are flagged', () => {
+    expect(duration.fluidWarning(1500, '300', '', '200')).toBe('');
+    expect(duration.fluidWarning(0, '', '', '')).toBe('');
+    expect(duration.fluidWarning(0, '300', '', '')).toMatch(/no fluids/);
+    expect(duration.fluidWarning(500, '6000', '', '')).toMatch(/much more/);
+  });
+});

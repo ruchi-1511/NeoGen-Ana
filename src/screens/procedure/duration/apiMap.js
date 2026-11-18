@@ -5,6 +5,7 @@ import {
   boolToYesNo,
 } from '../../../utils/apiFormat';
 import { fluidTotals } from '../drugs/apiMap';
+import { timeOrderWarning } from '../../../utils/timeMath';
 
 // Duration of Anesthesia screen <-> record. The old panel keeps everything in one nested object,
 // `DurationOfAnesathesia`, which is replaced whole on every save.
@@ -44,6 +45,31 @@ export const duration = (end, start) => {
   const pad = n => String(n).padStart(2, '0');
   return `${pad(Math.floor(diff / 60))}:${pad(diff % 60)}`;
 };
+
+/**
+ * A note to check an end time ('' when it looks fine); the labels name the end and the start it is
+ * compared with (see `timeOrderWarning`). A missing start asks for it in Intra-Operative.
+ */
+export const timeWarning = (end, start, endLabel, startLabel) =>
+  timeOrderWarning(
+    end,
+    start,
+    endLabel,
+    startLabel,
+    `Set ${startLabel} in Intra-Operative to see the ${endLabel} duration.`,
+  );
+
+/** A note when the fluid figures do not add up ('' when they look fine). */
+export function fluidWarning(input, urine, rtAspiration, bloodLoss) {
+  const output = num(urine) + num(rtAspiration) + num(bloodLoss);
+  if (input === 0 && output > 0) {
+    return 'Output is entered but Drugs Given has no fluids or blood. Please check.';
+  }
+  if (output - input > 5000) {
+    return 'Output is much more than the input. Please check the quantities.';
+  }
+  return '';
+}
 
 /** Screen state + the record's saved start times and quantities -> API fields. */
 export function toPayload(data, record = {}) {

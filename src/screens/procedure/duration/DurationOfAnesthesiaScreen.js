@@ -19,7 +19,15 @@ import {
 import { goPrev, goNext } from '../../../navigation/flow';
 import { useCase } from '../../../context/CaseContext';
 import useStageForm from '../common/useStageForm';
-import { fromRecord, toPayload, startTimes, duration } from './apiMap';
+import {
+  fromRecord,
+  toPayload,
+  startTimes,
+  duration,
+  timeWarning,
+  fluidWarning,
+} from './apiMap';
+import InlineWarning from '../../../components/feedback/InlineWarning';
 import { fluidTotals } from '../drugs/apiMap';
 
 const num = value => parseFloat(value) || 0;
@@ -124,6 +132,14 @@ export default function DurationOfAnesthesiaScreen({ navigation, route }) {
           />
         </Row>
         <BalanceTile value={difference} />
+        <InlineWarning
+          message={fluidWarning(
+            inputTotal,
+            data.DOA_UrineOP,
+            data.DOA_RtAspiration,
+            data.DOA_Bloodloss,
+          )}
+        />
       </Panel>
 
       <Panel title="Extubation" icon={Wind} tone="secondary" large>
@@ -172,6 +188,22 @@ export default function DurationOfAnesthesiaScreen({ navigation, route }) {
             onChange={v => set('OT_End_Time', v)}
           />
         </Row>
+        <InlineWarning
+          message={timeWarning(
+            data.Anaesthesia_End_Time,
+            starts.anesthesia,
+            'Anesthesia End Time',
+            'Anesthesia In Time',
+          )}
+        />
+        <InlineWarning
+          message={timeWarning(
+            data.OT_End_Time,
+            starts.ot,
+            'OT End Time',
+            'OT In Time',
+          )}
+        />
         <View>
           <Row marginBottom={0}>
             <Computed

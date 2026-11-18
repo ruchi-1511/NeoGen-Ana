@@ -4,6 +4,8 @@ import { HeartPulse, Droplets } from 'lucide-react-native';
 import FormHeading from '../../../components/ui/FormHeading';
 import OptionGroup from '../../../components/form/OptionGroup';
 import TimeField from '../../../components/form/TimeField';
+import InlineWarning from '../../../components/feedback/InlineWarning';
+import { timeOrderWarning } from '../../../utils/timeMath';
 import {
   Row,
   NoteField,
@@ -19,6 +21,11 @@ const TRANSPLANT_TIMES = [
   ['IODG_Cold_Ischamia', 'Cold Ischamia Time'],
   ['IODG_Warm_Ischamia_Time', 'Warm Ischamia Time'],
 ];
+// A later time should come after the one before it: [later key, earlier key].
+const ORDERED = {
+  IODG_Clamp_Release_Time: 'IODG_Clamp_Start',
+  IODG_CPB_Pump_Off_Time: 'IODG_CPB_Pump_On_Time',
+};
 const CPB_TIMES = [
   ['IODG_CPB_Pump_On_Time', 'CPB Pump ON Time'],
   ['IODG_CPB_Pump_Off_Time', 'CPB Pump OFF Time'],
@@ -27,6 +34,20 @@ const CPB_TIMES = [
 export default function EventsTab({ data, set }) {
   const t = bindText(data, set);
   const o = bindOption(data, set);
+  const labels = Object.fromEntries([...TRANSPLANT_TIMES, ...CPB_TIMES]);
+  // Note under a time that does not come after the time it follows (never blocks saving).
+  const orderNote = key =>
+    ORDERED[key] ? (
+      <InlineWarning
+        marginBottom={0}
+        message={timeOrderWarning(
+          data[key],
+          data[ORDERED[key]],
+          labels[key],
+          labels[ORDERED[key]],
+        )}
+      />
+    ) : null;
 
   return (
     <View>
@@ -46,6 +67,7 @@ export default function EventsTab({ data, set }) {
                   value={data[key] || ''}
                   onChange={v => set(key, v)}
                 />
+                {orderNote(key)}
               </View>
             ))
           : null}
@@ -68,6 +90,7 @@ export default function EventsTab({ data, set }) {
                   value={data[key] || ''}
                   onChange={v => set(key, v)}
                 />
+                {orderNote(key)}
               </View>
             ))}
             <Row>
