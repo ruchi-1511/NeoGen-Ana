@@ -1,4 +1,4 @@
-import { packRows } from '../src/screens/preview/PreviewSection';
+import { packRows } from '../src/screens/procedure/preview/PreviewSection';
 
 const ROOM = 300;
 
