@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { BackHandler } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useDrawerStatus } from '@react-navigation/drawer';
+import { STAGE_ORDER } from '../utils/caseProgress';
 
 // Procedure screens in the order the Next button walks them.
 export const FLOW = [
@@ -17,6 +18,34 @@ export const FLOW = [
   'CommentAndClose',
   'Preview',
 ];
+
+/**
+ * Whether a stage is part of the case for this plan of anesthesia ('GA', 'Regional', 'MAC', or ''
+ * while none is chosen). GA skips Regional; MAC skips Regional and General; a failed regional
+ * block still reaches General, so General stays for Regional.
+ */
+export function stageApplies(route, plan) {
+  if (route === 'RegionalAnesthesia') return plan !== 'GA' && plan !== 'MAC';
+  if (route === 'GeneralAnesthesia') return plan !== 'MAC';
+  return true;
+}
+
+/** The stage after `route` that is part of the case for this plan (null after the last). */
+export function nextStageRoute(route, plan) {
+  const rest = STAGE_ORDER.slice(STAGE_ORDER.indexOf(route) + 1);
+  return rest.find(stage => stageApplies(stage, plan)) || null;
+}
+
+/** Where Intra-Operative's Finish leads: General for GA, Regional for Regional, Drugs Given for MAC. */
+export function afterIntraOp(navigation, plan) {
+  if (plan === 'GA') {
+    navigation.navigate('GeneralAnesthesia', { tab: 0, from: undefined, prev: 'IntraOperative' });
+  } else if (plan === 'MAC') {
+    navigation.navigate('IntraOperativeDrugGiven', { tab: 0, from: undefined, prev: 'IntraOperative' });
+  } else {
+    navigation.navigate('RegionalAnesthesia', { tab: 0, from: undefined, prev: undefined });
+  }
+}
 
 // Screens with tabs: going Prev lands on their last tab.
 const LAST_TAB = {

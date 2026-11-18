@@ -1,13 +1,19 @@
 import React from 'react';
 import { Text, TextInput, LogBox } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  initialWindowMetrics,
+} from 'react-native-safe-area-context';
 
 LogBox.ignoreLogs(['SafeAreaView has been deprecated', 'ImageBackground is deprecated']);
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import { ToastProvider } from './src/context/ToastContext';
+import { AuthProvider } from './src/context/AuthContext';
 import { CaseProvider } from './src/context/CaseContext';
 import AppNavigator from './src/navigation/AppNavigator';
-import AppStatusBar from './src/components/AppStatusBar';
+import AppStatusBar from './src/components/layout/AppStatusBar';
 
 // Lock font scaling globally to ensure consistent UI layouts
 if (Text.defaultProps == null) {
@@ -26,9 +32,13 @@ function RootApp() {
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <AppStatusBar background={colors.background} />
-      <CaseProvider>
-        <AppNavigator />
-      </CaseProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <CaseProvider>
+            <AppNavigator />
+          </CaseProvider>
+        </AuthProvider>
+      </ToastProvider>
     </SafeAreaView>
   );
 }
@@ -36,7 +46,7 @@ function RootApp() {
 export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <ThemeProvider>
           <RootApp />
         </ThemeProvider>

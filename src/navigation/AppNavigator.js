@@ -1,5 +1,5 @@
-import React from 'react';
-import { useWindowDimensions } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, useWindowDimensions } from 'react-native';
 import {
   NavigationContainer,
   DefaultTheme,
@@ -8,28 +8,30 @@ import {
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import TutorialScreen from '../screens/TutorialScreen';
-import LoginScreen from '../screens/LoginScreen';
-import ForgotPasswordScreen from '../screens/ForgotPasswordScreen';
-import HomeScreen from '../screens/HomeScreen';
-import AppointmentScreen from '../screens/AppointmentScreen';
-import ProfileScreen from '../screens/ProfileScreen';
-import ChangePasswordScreen from '../screens/ChangePasswordScreen';
-import PreOperativeScreen from '../screens/PreOperativeScreen';
-import IntraOperativeScreen from '../screens/IntraOperativeScreen';
-import RegionalAnesthesiaScreen from '../screens/RegionalAnesthesiaScreen';
-import GeneralAnesthesiaScreen from '../screens/GeneralAnesthesiaScreen';
-import IntraOperativeDrugGivenScreen from '../screens/IntraOperativeDrugGivenScreen';
-import IntraOperativeComplicationScreen from '../screens/IntraOperativeComplicationScreen';
-import DurationOfAnesthesiaScreen from '../screens/DurationOfAnesthesiaScreen';
-import PostOpCompManagementScreen from '../screens/PostOpCompManagementScreen';
-import PostOpPainManagementScreen from '../screens/PostOpPainManagementScreen';
-import RecoveryCriteriaScreen from '../screens/RecoveryCriteriaScreen';
-import CommentAndCloseScreen from '../screens/CommentAndCloseScreen';
-import MonitoringGraphScreen from '../screens/MonitoringGraphScreen';
-import PreviewScreen from '../screens/PreviewScreen';
-import AppDrawerContent from '../components/AppDrawerContent';
+import TutorialScreen from '../screens/onboarding/TutorialScreen';
+import LoginScreen from '../screens/auth/LoginScreen';
+import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
+import DashboardScreen from '../screens/dashboard/DashboardScreen';
+import AppointmentScreen from '../screens/appointments/AppointmentScreen';
+import ProfileScreen from '../screens/profile/ProfileScreen';
+import ChangePasswordScreen from '../screens/profile/ChangePasswordScreen';
+import PreOperativeScreen from '../screens/procedure/preop/PreOperativeScreen';
+import IntraOperativeScreen from '../screens/procedure/intraop/IntraOperativeScreen';
+import RegionalAnesthesiaScreen from '../screens/procedure/regional/RegionalAnesthesiaScreen';
+import GeneralAnesthesiaScreen from '../screens/procedure/general/GeneralAnesthesiaScreen';
+import IntraOperativeDrugGivenScreen from '../screens/procedure/drugs/IntraOperativeDrugGivenScreen';
+import IntraOperativeComplicationScreen from '../screens/procedure/complication/IntraOperativeComplicationScreen';
+import DurationOfAnesthesiaScreen from '../screens/procedure/duration/DurationOfAnesthesiaScreen';
+import PostOpCompManagementScreen from '../screens/procedure/postOpComplications/PostOpCompManagementScreen';
+import PostOpPainManagementScreen from '../screens/procedure/postOpPain/PostOpPainManagementScreen';
+import RecoveryCriteriaScreen from '../screens/procedure/recovery/RecoveryCriteriaScreen';
+import CommentAndCloseScreen from '../screens/procedure/commentClose/CommentAndCloseScreen';
+import MonitoringGraphScreen from '../screens/procedure/monitoring/MonitoringGraphScreen';
+import PreviewScreen from '../screens/procedure/preview/PreviewScreen';
+import AppDrawerContent from '../components/navigation/AppDrawerContent';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
+import { getTutorialSeen } from '../utils/onboarding';
 
 export const navigationRef = createNavigationContainerRef();
 
@@ -62,8 +64,8 @@ function MainDrawerNavigator({ route }) {
         swipeEnabled: false,
       }}
     >
-      <Drawer.Screen name="Dashboard" component={HomeScreen} />
-      <Drawer.Screen name="Home" component={HomeScreen} />
+      <Drawer.Screen name="Dashboard" component={DashboardScreen} />
+      <Drawer.Screen name="Home" component={DashboardScreen} />
       <Drawer.Screen name="Appointment" component={AppointmentScreen} />
       <Drawer.Screen name="Profile" component={ProfileScreen} />
       <Drawer.Screen name="ChangePassword" component={ChangePasswordScreen} />
@@ -110,6 +112,11 @@ function MainDrawerNavigator({ route }) {
 
 export default function AppNavigator() {
   const { colors, isDark } = useTheme();
+  const { user, ready } = useAuth();
+  const [tutorialSeen, setTutorialSeen] = useState(null); // null until read from storage
+  useEffect(() => {
+    getTutorialSeen().then(setTutorialSeen);
+  }, []);
   // Screen / card backgrounds follow the palette so nothing flashes white in dark mode.
   const navTheme = {
     ...(isDark ? DarkTheme : DefaultTheme),
@@ -123,10 +130,13 @@ export default function AppNavigator() {
       notification: colors.error,
     },
   };
+  if (!ready || tutorialSeen === null) {
+    return <View style={{ flex: 1, backgroundColor: colors.surface }} />;
+  }
   return (
     <NavigationContainer ref={navigationRef} theme={navTheme}>
       <Stack.Navigator
-        initialRouteName="Tutorial"
+        initialRouteName={user ? 'MainDrawer' : tutorialSeen ? 'Login' : 'Tutorial'}
         screenOptions={{
           headerShown: false,
         }}

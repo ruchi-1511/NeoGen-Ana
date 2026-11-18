@@ -41,11 +41,20 @@ export const formatId = text =>
     .replace(/[^A-Za-z0-9/-]/g, '')
     .toUpperCase();
 
-/** Dose frequency such as 1-0-1 or 0.5-0-1: digits, one dot per part and hyphens. */
+/**
+ * Dose frequency such as 1-0-1 or 0.5-0-1: digits, one dot per part and hyphens.
+ * Every part is one digit (optionally with one decimal), so a digit typed right after another
+ * starts the next part and the hyphen is added for you ("101" becomes "1-0-1"); at most 4 parts.
+ */
 export const formatFrequency = text =>
   String(text || '')
     .replace(/[^\d.-]/g, '')
-    .replace(/-{2,}/g, '-');
+    .replace(/-{2,}/g, '-')
+    .replace(/(\d)(?=\d)/g, '$1-')
+    .split('-')
+    .map(part => part.replace(/(\..*?)\./g, '$1'))
+    .slice(0, 4)
+    .join('-');
 
 // ─── Checks (return a message, or '' when fine / empty) ──────────────────────
 
@@ -116,7 +125,7 @@ export const KINDS = {
   gcs: numeric({ min: 3, max: 15 }),
   temperature: numeric({ decimals: 1, min: 80, max: 115 }),
   percent: numeric({ decimals: 1, min: 0, max: 100 }),
-  year: numeric({ min: 0, max: 100 }),
+  year: numeric({ min: 0, max: 99 }),
   month: numeric({ min: 0, max: 11 }),
   date: {
     keyboardType: 'number-pad',
@@ -168,8 +177,9 @@ export const KINDS = {
     validate: () => '',
   },
   frequency: {
-    keyboardType: 'numbers-and-punctuation',
-    maxLength: 11,
+    // Digits and a decimal point only: the hyphens are added by the format.
+    keyboardType: 'decimal-pad',
+    maxLength: 15,
     format: formatFrequency,
     validate: value =>
       !value || FREQUENCY_RE.test(value) ? '' : 'Use a pattern like 1-0-1',

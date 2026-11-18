@@ -1,0 +1,68 @@
+import { BASE_URL, REQUEST_TIMEOUT_MS } from './config';
+
+export const SUCCESS_CODE = 2000;
+
+export class ApiError extends Error {
+  constructor(message, code = 0) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = code;
+  }
+}
+
+// Session used to add the Bearer token and loginEmail / loginUserName.
+// AuthContext keeps it in sync; kept here so plain functions can read it.
+let session = null;
+export const setSession = value => {
+  session = value;
+};
+export const getSession = () => session;
+
+/**
+ * POST JSON to the API. Resolves with `data` when `code === 2000`,
+ * otherwise throws ApiError(messageKey, code). Network problems and
+ * timeouts also throw ApiError.
+ * Pass `{ auth: false }` for public routes (login, forgot password).
+ */
+export async function post(path, body = {}, { auth = true } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  const payload = { ...body };
+  if (auth && session) {
+    headers.Authorization = `Bearer ${session.token}`;
+    if (payload.loginEmail === undefined) {
+      payload.loginEmail = session.email;
+    }
+    if (payload.loginUserName === undefined) {
+      payload.loginUserName = session.userName;
+    }
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let json;
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    json = await res.json();
+  } catch (e) {
+    throw new ApiError(
+      e && e.name === 'AbortError'
+        ? 'The server took too long to respond.'
+        : 'Cannot reach the server. Check your connection.',
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (!json || json.code !== SUCCESS_CODE) {
+    throw new ApiError(
+      (json && json.messageKey) || 'Something went wrong.',
+      json ? json.code : 0,
+    );
+  }
+  return json.data;
+}

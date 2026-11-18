@@ -29,6 +29,16 @@ describe('formatters', () => {
   test('frequency keeps digits, dots and single hyphens', () => {
     expect(formatFrequency('1--0-x1')).toBe('1-0-1');
   });
+
+  test('frequency adds the hyphens itself', () => {
+    expect(formatFrequency('1')).toBe('1');
+    expect(formatFrequency('10')).toBe('1-0');
+    expect(formatFrequency('101')).toBe('1-0-1');
+    expect(formatFrequency('0.51')).toBe('0.5-1');
+    expect(formatFrequency('1-0-1')).toBe('1-0-1');
+    expect(formatFrequency('1-0')).toBe('1-0');
+    expect(formatFrequency('10101')).toBe('1-0-1-0');
+  });
 });
 
 describe('checks', () => {
