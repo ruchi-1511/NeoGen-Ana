@@ -9,7 +9,7 @@ import SignaturePad from '../src/components/ui/SignaturePad';
 const render = element => {
   let tree;
   act(() => {
-    tree = ReactTestRenderer.create(<ThemeProvider>{element}</ThemeProvider>);
+    tree = ReactTestRenderer.create(<ThemeProvider restore={false}>{element}</ThemeProvider>);
   });
   return tree;
 };
@@ -43,7 +43,7 @@ describe('LoadingOverlay', () => {
     const tree = render(<LoadingOverlay visible message="Saving" />);
     act(() => {
       tree.update(
-        <ThemeProvider>
+        <ThemeProvider restore={false}>
           <LoadingOverlay visible={false} message="Saving" />
         </ThemeProvider>,
       );

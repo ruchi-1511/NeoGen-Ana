@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useRoute } from '@react-navigation/native';
+import useDraft from './useDraft';
 import { useCase } from '../../../context/CaseContext';
 import { useToast } from '../../../context/ToastContext';
 
@@ -10,9 +12,17 @@ import { useToast } from '../../../context/ToastContext';
  * `save(isLast)` is what `WizardShell beforeNext` calls: it saves, toasts failures, returns false to stay.
  */
 export default function useStageForm({ fromRecord, toPayload, initial = {} }) {
-  const { caseKey, record, savePatient } = useCase();
+  const { caseKey, record, savePatient, setSaveFailedStage } = useCase();
   const toast = useToast();
+  const route = useRoute();
   const [data, setData] = useState({ ...initial, ...fromRecord(record) });
+  // Entries not saved yet stay on the phone (restored with a toast after a restart) until a save succeeds.
+  const { clear: clearDraft } = useDraft({
+    stage: route.name,
+    value: data,
+    base: { ...initial, ...fromRecord(record) },
+    apply: saved => setData(prev => ({ ...prev, ...saved })),
+  });
 
   useEffect(() => {
     setData({ ...initial, ...fromRecord(record) });
@@ -30,9 +40,12 @@ export default function useStageForm({ fromRecord, toPayload, initial = {} }) {
   const save = async isLast => {
     try {
       await savePatient(toPayload(data, record));
+      clearDraft();
+      setSaveFailedStage('');
       if (isLast) toast.success('Saved.');
       return true;
     } catch (e) {
+      setSaveFailedStage(route.name);
       toast.error(e.message || 'Could not save. Please try again.');
       return false;
     }

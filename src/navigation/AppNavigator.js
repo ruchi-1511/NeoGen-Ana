@@ -31,6 +31,8 @@ import PreviewScreen from '../screens/procedure/preview/PreviewScreen';
 import AppDrawerContent from '../components/navigation/AppDrawerContent';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { setSessionExpiredHandler, SESSION_EXPIRED_MESSAGE } from '../api/client';
 import { getTutorialSeen } from '../utils/onboarding';
 
 export const navigationRef = createNavigationContainerRef();
@@ -112,11 +114,26 @@ function MainDrawerNavigator({ route }) {
 
 export default function AppNavigator() {
   const { colors, isDark } = useTheme();
-  const { user, ready } = useAuth();
+  const { user, ready, signOut } = useAuth();
+  const toast = useToast();
   const [tutorialSeen, setTutorialSeen] = useState(null); // null until read from storage
   useEffect(() => {
     getTutorialSeen().then(setTutorialSeen);
   }, []);
+  // The server rejected the saved login (token expired): sign out and go to Login, once.
+  useEffect(() => {
+    let handled = false;
+    setSessionExpiredHandler(() => {
+      if (handled) return;
+      handled = true;
+      signOut({ keepDrafts: true });
+      toast.error(SESSION_EXPIRED_MESSAGE);
+      if (navigationRef.isReady()) {
+        navigationRef.reset({ index: 0, routes: [{ name: 'Login' }] });
+      }
+    });
+    return () => setSessionExpiredHandler(null);
+  }, [signOut, toast, user]);
   // Screen / card backgrounds follow the palette so nothing flashes white in dark mode.
   const navTheme = {
     ...(isDark ? DarkTheme : DefaultTheme),

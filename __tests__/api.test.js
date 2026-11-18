@@ -1,4 +1,4 @@
-import { post, setSession, ApiError } from '../src/api/client';
+import { post, setSession, setSessionExpiredHandler, ApiError } from '../src/api/client';
 import {
   mapAppointment,
   appointmentToApi,
@@ -35,6 +35,38 @@ describe('api client', () => {
       message: 'Invalid Credential',
       code: 4001,
     });
+  });
+
+  test('an HTTP 401 with a saved login signs out through the handler', async () => {
+    const expired = jest.fn();
+    setSessionExpiredHandler(expired);
+    setSession({ token: 'old', email: 'a@h.com', userName: 'doc' });
+    global.fetch = jest.fn(() =>
+      Promise.resolve({
+        status: 401,
+        json: () => Promise.resolve({ statusCode: 401, message: 'Unauthorized' }),
+      }),
+    );
+    await expect(post('/patient/list')).rejects.toMatchObject({ code: 401 });
+    expect(expired).toHaveBeenCalledTimes(1);
+    // a 401 whose body is not JSON counts too
+    global.fetch = jest.fn(() =>
+      Promise.resolve({ status: 401, json: () => Promise.reject(new Error('bad')) }),
+    );
+    await expect(post('/patient/list')).rejects.toMatchObject({ code: 401 });
+    expect(expired).toHaveBeenCalledTimes(2);
+    setSessionExpiredHandler(null);
+  });
+
+  test('a 401 on sign-in (no saved login) is not a session expiry', async () => {
+    const expired = jest.fn();
+    setSessionExpiredHandler(expired);
+    global.fetch = jest.fn(() =>
+      Promise.resolve({ status: 401, json: () => Promise.resolve({ code: 4001, messageKey: 'Invalid Credential' }) }),
+    );
+    await expect(post('/auth/login', {}, { auth: false })).rejects.toMatchObject({ code: 4001 });
+    expect(expired).not.toHaveBeenCalled();
+    setSessionExpiredHandler(null);
   });
 
   test('network failure becomes an ApiError', async () => {

@@ -21,6 +21,7 @@ import AdviceTab from './AdviceTab';
 import MedicineSheet from './MedicineSheet';
 import { goNext } from '../../../navigation/flow';
 import { useCase } from '../../../context/CaseContext';
+import useDraft from '../common/useDraft';
 import { useConfirm } from '../../../components/feedback/ConfirmDialog';
 import LoadingOverlay from '../../../components/feedback/LoadingOverlay';
 import { useToast } from '../../../context/ToastContext';
@@ -123,6 +124,8 @@ export default function PreOperativeScreen({ navigation, route }) {
     patientId,
     loadPatient,
     savePatient,
+    setSaveFailedStage,
+    record: savedRecord,
     readOnly,
   } = useCase();
   const toast = useToast();
@@ -130,6 +133,17 @@ export default function PreOperativeScreen({ navigation, route }) {
   const hospitalName = (user && user.hospital && user.hospital.name) || '';
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  // Entries not saved yet stay on the phone (restored with a toast after a restart) until a save succeeds.
+  const { clear: clearDraft } = useDraft({
+    stage: 'PreOperative',
+    value: { data, pastOps, medicines },
+    base: fromRecord(savedRecord, doctorName, hospitalName),
+    apply: saved => {
+      if (saved.data) setData(saved.data);
+      if (saved.pastOps) setPastOps(saved.pastOps);
+      if (saved.medicines) setMedicines(saved.medicines);
+    },
+  });
 
   // A new case clears the form; an existing one (opened from the Dashboard) loads its saved record.
   useEffect(() => {
@@ -179,9 +193,12 @@ export default function PreOperativeScreen({ navigation, route }) {
     if (tab === 0 && !profileComplete()) return false;
     try {
       await savePatient(toPayload(data, medicines, pastOps));
+      clearDraft();
+      setSaveFailedStage('');
       if (isLast) toast.success('Pre-operative details saved.');
       return true;
     } catch (e) {
+      setSaveFailedStage('PreOperative');
       toast.error(e.message || 'Could not save. Please try again.');
       return false;
     }

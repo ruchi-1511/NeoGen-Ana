@@ -31,6 +31,8 @@ import ActionBar from './ActionBar';
 import AppStatusBar from './AppStatusBar';
 import KeyboardAvoider from './KeyboardAvoider';
 import LoadingOverlay from '../feedback/LoadingOverlay';
+import SaveRetryBar from '../feedback/SaveRetryBar';
+import { useToast } from '../../context/ToastContext';
 
 /**
  * Frame for multi-step procedure forms: header (title + patient name, and a button on the right
@@ -72,6 +74,7 @@ export default function WizardShell({
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const caseState = useCase();
+  const toast = useToast();
   const { doneStages, markStage, visit, plan, canOpen, advance } = caseState;
   const graphTone = toneColors(colors, 'warning');
   const name = patientName || caseState.patientName;
@@ -175,6 +178,18 @@ export default function WizardShell({
 
   const handlePrev = () =>
     isFirst ? onPrevFromFirst?.() : onTabChange(activeIndex - 1);
+  // A save that failed leaves the Retry bar up: it saves the step again and stays on it.
+  const handleRetry = async () => {
+    if (saving || !beforeNext) return;
+    setSaving(true);
+    let ok = false;
+    try {
+      ok = await beforeNext(false);
+    } finally {
+      setSaving(false);
+    }
+    if (ok) toast.success('Saved.');
+  };
   const handleNext = async () => {
     if (saving) return;
     if (beforeNext && !closed) {
@@ -236,6 +251,10 @@ export default function WizardShell({
             onChange={onTabChange}
             isDisabled={index => index !== activeIndex && !canOpen(route.name, index)}
           />
+        ) : null}
+
+        {caseState.saveFailedStage === route.name && !closed ? (
+          <SaveRetryBar onRetry={handleRetry} />
         ) : null}
 
         <KeyboardAvoider>

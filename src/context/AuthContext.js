@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getItemWithRetry } from '../utils/storage';
+import { clearAllDrafts } from '../utils/drafts';
 import { setSession } from '../api/client';
 import { login, getUsers } from '../api/endpoints';
 
@@ -85,7 +86,9 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
-  const signOut = useCallback(async () => {
+  // Signing out on purpose also removes the unsaved-entry drafts; a session that expired keeps them
+  // (`keepDrafts`) so the doctor finds them after signing in again.
+  const signOut = useCallback(async ({ keepDrafts = false } = {}) => {
     setSession(null);
     setUser(null);
     try {
@@ -93,6 +96,7 @@ export function AuthProvider({ children }) {
     } catch (e) {
       // ignore
     }
+    if (!keepDrafts) await clearAllDrafts();
   }, []);
 
   const value = useMemo(

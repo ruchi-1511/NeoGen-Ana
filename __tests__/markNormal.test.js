@@ -8,7 +8,7 @@ const press = (data, answers) => {
   let tree;
   act(() => {
     tree = renderer.create(
-      <ThemeProvider>
+      <ThemeProvider restore={false}>
         <MarkNormalButton data={data} set={set} answers={answers} />
       </ThemeProvider>,
     );

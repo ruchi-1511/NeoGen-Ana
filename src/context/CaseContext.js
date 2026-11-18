@@ -24,6 +24,7 @@ const EMPTY = {
   caseKey: 0, // changes when a case is started, so forms reload their fields
   isNew: true, // a case started without a saved patient opens its steps one by one
   reached: { PreOperative: 0 }, // stage route -> furthest step (tab) reached
+  saveFailedStage: '', // route of the stage whose last save failed ('' = none): shows its Retry bar
 };
 
 const CaseContext = createContext({
@@ -34,6 +35,7 @@ const CaseContext = createContext({
   visit: () => {},
   loadPatient: async () => ({}),
   savePatient: async () => {},
+  setSaveFailedStage: () => {},
   readOnly: false,
   plan: '',
   canOpen: () => true,
@@ -81,6 +83,11 @@ export function CaseProvider({ children }) {
   const setPatientName = useCallback(patientName => {
     setState(prev =>
       prev.patientName === patientName ? prev : { ...prev, patientName },
+    );
+  }, []);
+  const setSaveFailedStage = useCallback(saveFailedStage => {
+    setState(prev =>
+      prev.saveFailedStage === saveFailedStage ? prev : { ...prev, saveFailedStage },
     );
   }, []);
   const markStage = useCallback(route => {
@@ -131,6 +138,7 @@ export function CaseProvider({ children }) {
       visit,
       loadPatient,
       savePatient,
+      setSaveFailedStage,
       readOnly: Boolean(state.record.procedureCompleted),
       plan: PLAN_FROM_API[state.record.POA_Type] || '',
       canOpen,
@@ -144,6 +152,7 @@ export function CaseProvider({ children }) {
       visit,
       loadPatient,
       savePatient,
+      setSaveFailedStage,
       canOpen,
       advance,
     ],

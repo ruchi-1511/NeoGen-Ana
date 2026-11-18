@@ -18,6 +18,13 @@ export const setSession = value => {
 };
 export const getSession = () => session;
 
+// Called when the server rejects the saved login (token expired or no longer valid).
+export const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please sign in again.';
+let onSessionExpired = null;
+export const setSessionExpiredHandler = fn => {
+  onSessionExpired = fn;
+};
+
 /**
  * POST JSON to the API. Resolves with `data` when `code === 2000`,
  * otherwise throws ApiError(messageKey, code). Network problems and
@@ -40,6 +47,7 @@ export async function post(path, body = {}, { auth = true } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let json;
+  let status = 200;
   try {
     const res = await fetch(`${BASE_URL}${path}`, {
       method: 'POST',
@@ -47,8 +55,14 @@ export async function post(path, body = {}, { auth = true } = {}) {
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
+    status = res.status;
     json = await res.json();
   } catch (e) {
+    // A rejected token can come back as HTTP 401 with a body that is not JSON.
+    if (auth && session && status === 401) {
+      if (onSessionExpired) onSessionExpired();
+      throw new ApiError(SESSION_EXPIRED_MESSAGE, 401);
+    }
     throw new ApiError(
       e && e.name === 'AbortError'
         ? 'The server took too long to respond.'
@@ -58,6 +72,10 @@ export async function post(path, body = {}, { auth = true } = {}) {
     clearTimeout(timer);
   }
 
+  if (auth && session && status === 401) {
+    if (onSessionExpired) onSessionExpired();
+    throw new ApiError(SESSION_EXPIRED_MESSAGE, 401);
+  }
   if (!json || json.code !== SUCCESS_CODE) {
     throw new ApiError(
       (json && json.messageKey) || 'Something went wrong.',
