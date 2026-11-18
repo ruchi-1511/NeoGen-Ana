@@ -32,6 +32,7 @@ import PrimaryButton from '../ui/PrimaryButton';
 import { useConfirm } from '../feedback/ConfirmDialog';
 import { MAX_HOURS, endTime, hoursBetween } from '../../utils/timeMath';
 import KeyboardAvoider from '../layout/KeyboardAvoider';
+import { fullNameOf } from '../../utils/names';
 
 export const STATUS_OPTIONS = ['Active', 'Close', 'Cancel'];
 
@@ -68,7 +69,11 @@ export default function AppointmentFormModal({
 }) {
   const { colors } = useTheme();
   const sheetBottom = useSheetBottom();
-  const { user } = useAuth();
+  const { user, displayName } = useAuth();
+  // Like the old app: a signed-in Doctor can only book for themselves (field fixed, no list); any other
+  // role (Admin...) picks from every user of the hospital, with no filter on role.
+  const isDoctor = String((user && user.role) || '').toLowerCase() === 'doctor';
+  const fixedDoctor = isDoctor ? displayName : '';
   const [form, setForm] = useState(() => withDefaults(initial));
   const [errors, setErrors] = useState({});
   const [doctors, setDoctors] = useState([]);
@@ -82,13 +87,13 @@ export default function AppointmentFormModal({
           base.hospitalName || (user && user.hospital && user.hospital.name) || '',
       });
       setErrors({});
+      if (isDoctor) return;
       getUsers()
         .then(users =>
           setDoctors(
-            users
-              .filter(u => String(u.role).toLowerCase() === 'doctor')
-              .map(u => `${u.firstName || ''} ${u.lastName || ''}`.trim())
-              .filter(Boolean),
+            Array.from(
+              new Set(users.map(u => fullNameOf(u) || u.userName).filter(Boolean)),
+            ),
           ),
         )
         .catch(() => setDoctors([]));
@@ -131,7 +136,7 @@ export default function AppointmentFormModal({
         patientName: form.patientName.trim(),
         title: form.title.trim(),
         accountId: form.accountId,
-        associatedDoctor: form.associatedDoctor.trim(),
+        associatedDoctor: (fixedDoctor || form.associatedDoctor).trim(),
         date: form.date,
         from: form.from,
         hours: form.hours,
@@ -256,22 +261,34 @@ export default function AppointmentFormModal({
               error={errors.hospitalName}
               placeholder="e.g. Suriya Hospital"
             />
-            <SelectField
-              tall
-              label="Doctor"
-              strongIcon
-              iconTone="closed"
-              leftIcon={UserRound}
-              value={form.associatedDoctor}
-              options={
-                doctors.includes(form.associatedDoctor) ||
-                !form.associatedDoctor
-                  ? doctors
-                  : [form.associatedDoctor, ...doctors]
-              }
-              onChange={setField('associatedDoctor')}
-              placeholder="Select doctor"
-            />
+            {isDoctor ? (
+              <ThemedInput
+                label="Doctor"
+                strongIcon
+                iconTone="closed"
+                uppercaseLabel
+                leftIcon={UserRound}
+                value={fixedDoctor}
+                editable={false}
+              />
+            ) : (
+              <SelectField
+                tall
+                label="Doctor"
+                strongIcon
+                iconTone="closed"
+                leftIcon={UserRound}
+                value={form.associatedDoctor}
+                options={
+                  doctors.includes(form.associatedDoctor) ||
+                  !form.associatedDoctor
+                    ? doctors
+                    : [form.associatedDoctor, ...doctors]
+                }
+                onChange={setField('associatedDoctor')}
+                placeholder="Select doctor"
+              />
+            )}
             <ThemedInput
               label="Account ID"
               strongIcon

@@ -9,6 +9,7 @@ import React, {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getItemWithRetry } from '../utils/storage';
 import { clearAllDrafts } from '../utils/drafts';
+import { fullNameOf } from '../utils/names';
 import { setSession } from '../api/client';
 import { login, getUsers } from '../api/endpoints';
 
@@ -20,6 +21,8 @@ const AuthContext = createContext({
   signIn: async () => {},
   signOut: async () => {},
   doctorName: '',
+  displayName: '',
+  profile: null,
 });
 
 const read = async () => {
@@ -36,6 +39,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
   const [doctorName, setDoctorName] = useState('');
+  const [profile, setProfile] = useState(null); // this doctor's record from the hospital user list
 
   useEffect(() => {
     read().then(saved => {
@@ -51,6 +55,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!user) {
       setDoctorName('');
+      setProfile(null);
       return undefined;
     }
     let alive = true;
@@ -58,7 +63,8 @@ export function AuthProvider({ children }) {
     getUsers()
       .then(users => {
         const me = users.find(u => u.userName === user.userName);
-        const full = me ? `${me.firstName || ''} ${me.lastName || ''}`.trim() : '';
+        const full = fullNameOf(me);
+        if (alive && me) setProfile(me);
         if (alive && full) setDoctorName(`Dr. ${full}`);
       })
       .catch(() => {});
@@ -99,9 +105,12 @@ export function AuthProvider({ children }) {
     if (!keepDrafts) await clearAllDrafts();
   }, []);
 
+  // The name shown in the app: the doctor's real name, the login name until the user list arrives.
+  const displayName = fullNameOf(profile) || (user && user.userName) || '';
+
   const value = useMemo(
-    () => ({ user, ready, signIn, signOut, doctorName }),
-    [user, ready, signIn, signOut, doctorName],
+    () => ({ user, ready, signIn, signOut, doctorName, displayName, profile }),
+    [user, ready, signIn, signOut, doctorName, displayName, profile],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

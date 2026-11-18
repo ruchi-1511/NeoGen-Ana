@@ -40,6 +40,7 @@ import { EmptyState } from '../../components/ui/SectionCard';
 import { Row, Field, Panel } from '../procedure/common/formKit';
 import AppStatusBar from '../../components/layout/AppStatusBar';
 import KeyboardAvoider from '../../components/layout/KeyboardAvoider';
+import { countLabel } from '../../utils/names';
 
 const EMPTY_DOCTOR = {
   firstName: '',
@@ -240,7 +241,7 @@ export default function ProfileScreen({ navigation }) {
 
               <Panel
                 title="Credits"
-                note={`${creditHistory.length} top-ups`}
+                note={countLabel(creditHistory.length, 'top-up')}
                 icon={Coins}
                 tone="secondary"
                 large

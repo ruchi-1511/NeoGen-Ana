@@ -21,8 +21,8 @@ const formatHeaderDate = date =>
 
 /** Greeting banner at the top of the Dashboard. */
 export default function HeroCard({ now, openCount }) {
-  const { user } = useAuth();
-  const USER_NAME = (user && user.userName) || 'Doctor';
+  const { displayName } = useAuth();
+  const USER_NAME = displayName || 'Doctor';
   return (
     <HeroBanner
       badge={`LIVE PRACTICE OVERVIEW • ${formatHeaderDate(now)}`}

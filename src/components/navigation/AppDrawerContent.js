@@ -21,6 +21,7 @@ import { STAGES } from '../../navigation/stages';
 import { DrawerRow } from './DrawerItem';
 import { font } from '../../utils/typography';
 import { radius } from '../../utils/theme';
+import { initialsOf, roleLabel } from '../../utils/names';
 import { useConfirm } from '../feedback/ConfirmDialog';
 
 // Drawer row that owns each screen, so the highlight follows the current route.
@@ -43,7 +44,7 @@ export default function AppDrawerContent(props) {
   const currentRouteName = currentRoute?.name;
   const [activeItem, setActiveItem] = useState('dashboard');
   const { last } = useCase();
-  const { user, signOut } = useAuth();
+  const { user, signOut, displayName, profile } = useAuth();
   const toast = useToast();
 
   useEffect(() => {
@@ -139,7 +140,7 @@ export default function AppDrawerContent(props) {
                 <Text
                   style={{ ...font(15.5, '700'), color: colors.textOnPrimary }}
                 >
-                  DS
+                  {initialsOf(displayName) || 'Dr'}
                 </Text>
               </View>
               {/* Active Duty Indicator Dot */}
@@ -166,27 +167,32 @@ export default function AppDrawerContent(props) {
                   color: colors.textPrimary,
                 }}
               >
-                {(user && user.userName) || 'Doctor'}
+                {displayName || 'Doctor'}
               </Text>
-              <Text
-                numberOfLines={1}
-                style={{
-                  ...font(12, '500'),
-                  color: colors.textSecondary,
-                  marginTop: 1,
-                }}
-              >
-                Consultant Anesthesiologist
-              </Text>
-              <Text
-                style={{
-                  ...font(11, '600'),
-                  color: colors.textMuted,
-                  marginTop: 1,
-                }}
-              >
-                ID: #AN-408
-              </Text>
+              {roleLabel(profile && profile.role) ? (
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    ...font(12, '500'),
+                    color: colors.textSecondary,
+                    marginTop: 1,
+                  }}
+                >
+                  {roleLabel(profile.role)}
+                </Text>
+              ) : null}
+              {profile && profile.userEmail ? (
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    ...font(11, '600'),
+                    color: colors.textMuted,
+                    marginTop: 1,
+                  }}
+                >
+                  {profile.userEmail}
+                </Text>
+              ) : null}
             </View>
           </View>
 
