@@ -29,3 +29,7 @@ export const matchesQuery = (query, fields) => {
   const q = query.trim().toLowerCase();
   return !q || fields.some(f => f.toLowerCase().includes(q));
 };
+
+// Fixed height of the Dashboard lists (Start New Procedure, Upcoming Procedures): about four rows, then
+// the list scrolls inside its card so a long list does not push the rest of the page down.
+export const LIST_HEIGHT = 360;

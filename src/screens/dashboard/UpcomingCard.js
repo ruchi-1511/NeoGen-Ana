@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Clock, Pencil, Trash2 } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import SectionCard, { EmptyState } from '../../components/ui/SectionCard';
@@ -8,7 +8,8 @@ import StatusPill from '../../components/ui/StatusPill';
 import { font } from '../../utils/typography';
 import { useConfirm } from '../../components/feedback/ConfirmDialog';
 import { toDateKey } from '../../components/form/CalendarPicker';
-import { matchesQuery } from './dashboardHelpers';
+import { countLabel } from '../../utils/names';
+import { matchesQuery, LIST_HEIGHT } from './dashboardHelpers';
 
 /** Upcoming Procedures card; `openAppointmentEditor(item)` opens the edit sheet on the Dashboard. */
 export default function UpcomingCard({
@@ -67,7 +68,27 @@ export default function UpcomingCard({
       {filteredUpcoming.length === 0 ? (
         <EmptyState message="No matching upcoming appointments" />
       ) : (
-        filteredUpcoming.map((item, index) => {
+        <>
+          <View
+            style={{
+              paddingHorizontal: 16,
+              paddingVertical: 6,
+              backgroundColor: colors.surface,
+              borderBottomWidth: 1,
+              borderBottomColor: colors.divider,
+            }}
+          >
+            <Text style={{ ...font(12, '600'), color: colors.textSecondary }}>
+              {countLabel(filteredUpcoming.length, 'appointment')}
+            </Text>
+          </View>
+          <ScrollView
+            nestedScrollEnabled
+            style={{ maxHeight: LIST_HEIGHT }}
+            showsVerticalScrollIndicator
+            keyboardShouldPersistTaps="handled"
+          >
+        {filteredUpcoming.map((item, index) => {
           const isLast = index === filteredUpcoming.length - 1;
           return (
             <View
@@ -145,7 +166,9 @@ export default function UpcomingCard({
                     marginTop: 2,
                   }}
                 >
-                  {item.hospital} • Surgeon: {item.surgeon}
+                  {[item.hospital, item.surgeon ? `Surgeon: ${item.surgeon}` : '']
+                    .filter(Boolean)
+                    .join(' • ') || '—'}
                 </Text>
               </View>
 
@@ -205,7 +228,9 @@ export default function UpcomingCard({
               </View>
             </View>
           );
-        })
+        })}
+          </ScrollView>
+        </>
       )}
       {dialog}
     </SectionCard>

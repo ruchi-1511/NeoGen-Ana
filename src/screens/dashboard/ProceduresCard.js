@@ -15,14 +15,12 @@ import {
   STATUS_FILTERS,
   dateToKey,
   matchesQuery,
+  LIST_HEIGHT,
 } from './dashboardHelpers';
 
 /** Start New Procedure card: search, status chips, date range and the procedure list. */
 // SearchBar, chips and date boxes share one height.
 const FIELD_HEIGHT = 40;
-// The list keeps a fixed height (about four patients) and scrolls inside the card, so a long list does
-// not push the rest of the Dashboard far down.
-const LIST_HEIGHT = 360;
 
 export default function ProceduresCard({ navigation, procedures }) {
   const { startCase } = useCase();
