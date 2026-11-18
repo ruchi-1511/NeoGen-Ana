@@ -1,9 +1,10 @@
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { ThemeProvider } from '../src/context/ThemeContext';
-import { EmptyState } from '../src/components/SectionCard';
-import ConfirmDialog from '../src/components/ConfirmDialog';
-import LoadingOverlay from '../src/components/LoadingOverlay';
+import { EmptyState } from '../src/components/ui/SectionCard';
+import ConfirmDialog from '../src/components/feedback/ConfirmDialog';
+import LoadingOverlay from '../src/components/feedback/LoadingOverlay';
+import SignaturePad from '../src/components/ui/SignaturePad';
 
 const render = element => {
   let tree;
@@ -27,9 +28,9 @@ describe('EmptyState', () => {
 });
 
 describe('LoadingOverlay', () => {
-  test('shows its message and a busy loader while visible', () => {
-    const tree = render(<LoadingOverlay visible message="Signing in..." />);
-    expect(texts(tree)).toContain('Signing in...');
+  test('shows a busy loader with no text at once', () => {
+    const tree = render(<LoadingOverlay visible message="Signing in" />);
+    expect(texts(tree)).not.toContain('Signing in');
     const loader = tree.root.find(
       node => node.props.accessibilityRole === 'progressbar',
     );
@@ -37,7 +38,29 @@ describe('LoadingOverlay', () => {
     act(() => tree.unmount());
   });
 
+  test('stays a short while after it ends, then goes', () => {
+    jest.useFakeTimers();
+    const tree = render(<LoadingOverlay visible message="Saving" />);
+    act(() => {
+      tree.update(
+        <ThemeProvider>
+          <LoadingOverlay visible={false} message="Saving" />
+        </ThemeProvider>,
+      );
+    });
+    const loaders = () =>
+      tree.root.findAll(node => node.props.accessibilityRole === 'progressbar');
+    expect(loaders().length).toBeGreaterThan(0);
+    act(() => {
+      jest.advanceTimersByTime(600);
+    });
+    jest.useRealTimers();
+    expect(loaders()).toHaveLength(0);
+    act(() => tree.unmount());
+  });
+
   test('renders nothing while hidden', () => {
+    jest.useRealTimers();
     const tree = render(<LoadingOverlay visible={false} message="Hidden" />);
     expect(texts(tree)).not.toContain('Hidden');
     act(() => tree.unmount());
@@ -79,5 +102,21 @@ describe('ConfirmDialog', () => {
     act(() => button('Delete').props.onPress());
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+describe('SignaturePad', () => {
+  test('shows a saved picture (a signature from the old panel) when given an image', () => {
+    const uri = 'data:image/png;base64,iVBORw0KGgo=';
+    const tree = render(<SignaturePad readOnly imageUri={uri} />);
+    const images = tree.root.findAll(node => node.props && node.props.source && node.props.source.uri === uri);
+    expect(images.length).toBeGreaterThan(0);
+  });
+
+  test('shows no picture for strokes only', () => {
+    const tree = render(<SignaturePad readOnly strokes={[[{ x: 1, y: 1 }, { x: 5, y: 5 }]]} />);
+    const images = tree.root.findAll(node => node.props && node.props.source && node.props.source.uri);
+    expect(images.length).toBe(0);
   });
 });
