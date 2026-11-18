@@ -20,6 +20,7 @@ import CalendarCard from './CalendarCard';
 import AppointmentList from './AppointmentList';
 import { dayKey } from './appointmentHelpers';
 import AppStatusBar from '../../components/layout/AppStatusBar';
+import usePullRefresh from '../../hooks/usePullRefresh';
 
 // Sample data. Dates are relative to today so the calendar always has something to show.
 export default function AppointmentScreen({ navigation, route }) {
@@ -43,6 +44,7 @@ export default function AppointmentScreen({ navigation, route }) {
       load();
     }, [load]),
   );
+  const refreshControl = usePullRefresh(load);
 
   const persist = async (details, id, doneMessage) => {
     try {
@@ -184,6 +186,7 @@ export default function AppointmentScreen({ navigation, route }) {
         />
 
         <ScrollView
+          refreshControl={refreshControl}
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 24 }}
           showsVerticalScrollIndicator={false}

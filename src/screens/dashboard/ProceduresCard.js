@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { MapPin, X } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useCase } from '../../context/CaseContext';
@@ -20,6 +20,9 @@ import {
 /** Start New Procedure card: search, status chips, date range and the procedure list. */
 // SearchBar, chips and date boxes share one height.
 const FIELD_HEIGHT = 40;
+// The list keeps a fixed height (about four patients) and scrolls inside the card, so a long list does
+// not push the rest of the Dashboard far down.
+const LIST_HEIGHT = 360;
 
 export default function ProceduresCard({ navigation, procedures }) {
   const { startCase } = useCase();
@@ -136,7 +139,29 @@ export default function ProceduresCard({ navigation, procedures }) {
       {filteredProcedures.length === 0 ? (
         <EmptyState message="No matching patient procedures" />
       ) : (
-        filteredProcedures.map((item, index) => {
+        <>
+        <View
+          style={{
+            paddingHorizontal: 16,
+            paddingVertical: 6,
+            backgroundColor: colors.surface,
+            borderBottomWidth: 1,
+            borderBottomColor: colors.divider,
+          }}
+        >
+          <Text style={{ ...font(12, '600'), color: colors.textSecondary }}>
+            {filteredProcedures.length === procedures.length
+              ? `${procedures.length} ${procedures.length === 1 ? 'patient' : 'patients'}`
+              : `${filteredProcedures.length} of ${procedures.length} patients`}
+          </Text>
+        </View>
+        <ScrollView
+          nestedScrollEnabled
+          style={{ maxHeight: LIST_HEIGHT }}
+          showsVerticalScrollIndicator
+          keyboardShouldPersistTaps="handled"
+        >
+        {filteredProcedures.map((item, index) => {
           const isOpen = item.status === 'Open';
           const isSelected = selectedId === item.id;
           const isLast = index === filteredProcedures.length - 1;
@@ -195,14 +220,16 @@ export default function ProceduresCard({ navigation, procedures }) {
                   >
                     {item.gender === 'Female' ? '♀' : '♂'}
                   </Text>
-                  <Text
-                    style={{
-                      ...font(12.5, '500'),
-                      color: colors.textSecondary,
-                    }}
-                  >
-                    {item.age} yrs
-                  </Text>
+                  {item.age ? (
+                    <Text
+                      style={{
+                        ...font(12.5, '500'),
+                        color: colors.textSecondary,
+                      }}
+                    >
+                      {item.age} yrs
+                    </Text>
+                  ) : null}
                 </View>
                 <StatusPill
                   label={item.status}
@@ -212,15 +239,18 @@ export default function ProceduresCard({ navigation, procedures }) {
                 />
               </View>
 
-              <Text
-                style={{
-                  ...font(13.5, '700'),
-                  color: colors.primary,
-                  marginTop: 2,
-                }}
-              >
-                {item.procedure}
-              </Text>
+              {item.procedure ? (
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    ...font(13.5, '700'),
+                    color: colors.primary,
+                    marginTop: 2,
+                  }}
+                >
+                  {item.procedure}
+                </Text>
+              ) : null}
 
               <View
                 className="flex-row items-center justify-between"
@@ -240,7 +270,7 @@ export default function ProceduresCard({ navigation, procedures }) {
                       flexShrink: 1,
                     }}
                   >
-                    {item.hospital} • {item.doctor}
+                    {[item.hospital, item.doctor].filter(Boolean).join(' • ') || '—'}
                   </Text>
                 </View>
                 <Text
@@ -285,7 +315,9 @@ export default function ProceduresCard({ navigation, procedures }) {
               ) : null}
             </TouchableOpacity>
           );
-        })
+        })}
+        </ScrollView>
+        </>
       )}
     </SectionCard>
   );

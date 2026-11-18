@@ -22,6 +22,7 @@ import ProceduresCard from './ProceduresCard';
 import UpcomingCard from './UpcomingCard';
 import TodoCard from './TodoCard';
 import useDashboardData from '../../hooks/useDashboardData';
+import usePullRefresh from '../../hooks/usePullRefresh';
 import { saveAppointment, addTodo as addTodoApi } from '../../api/endpoints';
 import { appointmentToApi } from '../../utils/apiMappers';
 import { useToast } from '../../context/ToastContext';
@@ -33,6 +34,7 @@ export default function DashboardScreen({ navigation }) {
   const [editing, setEditing] = useState(null);
   const { colors } = useTheme();
   const data = useDashboardData();
+  const refreshControl = usePullRefresh(data.reload);
   const toast = useToast();
 
   // Load failures surface as a toast (the page keeps whatever did load).
@@ -118,6 +120,7 @@ export default function DashboardScreen({ navigation }) {
         <KeyboardAvoider>
           <ScrollView
             ref={scrollRef}
+            refreshControl={refreshControl}
             className="flex-1"
             contentContainerStyle={{ paddingBottom: 16 }}
             showsVerticalScrollIndicator={false}
