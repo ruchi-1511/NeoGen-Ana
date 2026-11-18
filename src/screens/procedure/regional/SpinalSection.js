@@ -32,7 +32,7 @@ export default function SpinalSection({ data, set, t, o }) {
         </Row>
       </Panel>
       <FormHeading title="Drugs" />
-      <Row>
+      <Row alignEnd>
         <Field
           kind="decimal"
           label="Bupivacaine Heavy 0.5% (ml)"

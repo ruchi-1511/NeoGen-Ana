@@ -26,9 +26,13 @@ export const bindOption = (data, set) => key => ({
 });
 
 /** Side-by-side fields; every child gets equal width. */
-export function Row({ children, marginBottom = 10 }) {
+export function Row({ children, marginBottom = 10, alignEnd = false }) {
+  // `alignEnd`: when one label wraps to two lines, the fields still line up at the bottom.
   return (
-    <View className="flex-row" style={{ gap: 10, marginBottom }}>
+    <View
+      className="flex-row"
+      style={{ gap: 10, marginBottom, alignItems: alignEnd ? 'flex-end' : 'stretch' }}
+    >
       {React.Children.map(children, child =>
         child ? <View className="flex-1">{child}</View> : null,
       )}

@@ -6,7 +6,13 @@ import {
   initialWindowMetrics,
 } from 'react-native-safe-area-context';
 
-LogBox.ignoreLogs(['SafeAreaView has been deprecated', 'ImageBackground is deprecated']);
+// Dev-only warnings from libraries: SafeAreaView / ImageBackground deprecations, and NativeWind's
+// css-interop passing a dependency list to Reanimated 4 (not our code; harmless, nothing to fix here).
+LogBox.ignoreLogs([
+  'SafeAreaView has been deprecated',
+  'ImageBackground is deprecated',
+  '[Reanimated] Dependencies should only be used on the web',
+]);
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { ToastProvider } from './src/context/ToastContext';
