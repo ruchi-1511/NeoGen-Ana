@@ -231,7 +231,7 @@ export default function WizardShell({
           subtitle={name || 'New patient'}
           badge={{
             label: closed ? 'Closed' : 'Open',
-            tone: closed ? 'error' : 'info',
+            tone: closed ? 'success' : 'info',
           }}
           onBack={from ? () => guard(() => navigation.navigate(from)) : undefined}
           right={

@@ -139,7 +139,7 @@ export default function PreviewScreen({ navigation }) {
               </View>
               <StatusPill
                 label={closed ? 'Closed' : 'Open'}
-                tone={closed ? 'error' : 'warning'}
+                tone={closed ? 'success' : 'info'}
                 dot
                 bordered
               />

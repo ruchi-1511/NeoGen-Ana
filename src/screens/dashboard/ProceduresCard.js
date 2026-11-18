@@ -231,7 +231,7 @@ export default function ProceduresCard({ navigation, procedures }) {
                 </View>
                 <StatusPill
                   label={item.status}
-                  tone={isOpen ? 'info' : 'error'}
+                  tone={isOpen ? 'info' : 'success'}
                   dot
                   bordered
                 />

@@ -2,6 +2,7 @@ import React from 'react';
 import { Activity } from 'lucide-react-native';
 import HeroBanner from '../../components/ui/HeroBanner';
 import { useAuth } from '../../context/AuthContext';
+import { firstNameOf } from '../../utils/names';
 
 const getGreeting = date => {
   const h = date.getHours();
@@ -22,7 +23,8 @@ const formatHeaderDate = date =>
 /** Greeting banner at the top of the Dashboard. */
 export default function HeroCard({ now, openCount }) {
   const { displayName } = useAuth();
-  const USER_NAME = displayName || 'Doctor';
+  // First name only, so a long name never wraps the greeting over several lines.
+  const USER_NAME = firstNameOf(displayName) || 'Doctor';
   return (
     <HeroBanner
       badge={`LIVE PRACTICE OVERVIEW • ${formatHeaderDate(now)}`}

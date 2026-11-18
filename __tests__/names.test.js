@@ -1,4 +1,4 @@
-import { fullNameOf, initialsOf, roleLabel, countLabel } from '../src/utils/names';
+import { fullNameOf, initialsOf, roleLabel, countLabel, firstNameOf } from '../src/utils/names';
 
 describe('names', () => {
   test('full name from a user record', () => {
@@ -27,4 +27,12 @@ describe('names', () => {
     expect(countLabel(0, 'top-up')).toBe('0 top-ups');
     expect(countLabel(3, 'top-up')).toBe('3 top-ups');
   });
+});
+
+test('first name for the greeting', () => {
+  expect(firstNameOf('Meera Nair')).toBe('Meera');
+  expect(firstNameOf('  Test 2019 ')).toBe('Test');
+  expect(firstNameOf('Admin')).toBe('Admin');
+  expect(firstNameOf('')).toBe('');
+  expect(firstNameOf(undefined)).toBe('');
 });

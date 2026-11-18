@@ -70,6 +70,7 @@ export default function HeroBanner({
       <View className="flex-row items-center justify-between">
         <View className="flex-1" style={{ paddingRight: 12 }}>
           <Text
+            numberOfLines={2}
             style={{
               ...font(22, '700'),
               color: colors.textPrimary,

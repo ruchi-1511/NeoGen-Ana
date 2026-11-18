@@ -21,3 +21,6 @@ export const roleLabel = role => {
 /** "1 top-up", "3 top-ups". */
 export const countLabel = (count, one, many = `${one}s`) =>
   `${count} ${count === 1 ? one : many}`;
+
+/** First word of a name, for a short greeting: "Meera Nair" -> "Meera" (the whole text when it has no space). */
+export const firstNameOf = name => String(name || '').trim().split(/\s+/)[0] || '';

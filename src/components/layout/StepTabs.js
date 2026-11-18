@@ -1,4 +1,5 @@
-import React, { useRef, useEffect, useMemo } from 'react';
+import React, { useRef, useEffect, useMemo, useState } from 'react';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import {
   View,
   Text,
@@ -22,6 +23,27 @@ const tabWidth = label =>
   Math.ceil(CHIP_AND_PADDING + label.length * CHAR_WIDTH);
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+// Soft fade at an edge of the strip that has more tabs beyond it (`side` is 'left' or 'right').
+function EdgeFade({ side, color }) {
+  const id = `fade-${side}`;
+  return (
+    <View
+      pointerEvents="none"
+      style={{ position: 'absolute', top: 0, bottom: 0, [side]: 0, width: 28 }}
+    >
+      <Svg width="100%" height="100%" preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor={color} stopOpacity={side === 'right' ? 0 : 1} />
+            <Stop offset="1" stopColor={color} stopOpacity={side === 'right' ? 1 : 0} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+}
 
 /**
  * Numbered tabs for multi-step forms. The row slides with an Animated transform
@@ -49,11 +71,19 @@ export default function StepTabs({ tabs, activeIndex, onChange, isDisabled }) {
   const position = useRef(0); // current scroll distance, 0..maxScroll
   const limit = useRef(maxScroll);
   limit.current = maxScroll;
+  // Which edges have more tabs beyond them (drives the fades).
+  const [edges, setEdges] = useState({ left: false, right: maxScroll > 1 });
+  const syncEdges = value =>
+    setEdges(prev => {
+      const next = { left: value > 1, right: value < limit.current - 1 };
+      return prev.left === next.left && prev.right === next.right ? prev : next;
+    });
 
   useEffect(() => {
     const active = layout.items[activeIndex];
     const center = active.x + active.width / 2 - width / 2;
     position.current = clamp(center, 0, maxScroll);
+    syncEdges(position.current);
     Animated.timing(offset, {
       toValue: -position.current,
       duration: 260,
@@ -72,7 +102,9 @@ export default function StepTabs({ tabs, activeIndex, onChange, isDisabled }) {
           });
         },
         onPanResponderMove: (_, g) => {
-          offset.setValue(-clamp(position.current - g.dx, 0, limit.current));
+          const value = clamp(position.current - g.dx, 0, limit.current);
+          offset.setValue(-value);
+          syncEdges(value);
         },
         onPanResponderRelease: (_, g) => {
           position.current = clamp(position.current - g.dx, 0, limit.current);
@@ -170,6 +202,8 @@ export default function StepTabs({ tabs, activeIndex, onChange, isDisabled }) {
           );
         })}
       </Animated.View>
+      {edges.left ? <EdgeFade side="left" color={colors.surface} /> : null}
+      {edges.right ? <EdgeFade side="right" color={colors.surface} /> : null}
     </View>
   );
 }
