@@ -60,12 +60,26 @@ describe('Recovery Criteria map', () => {
     expect(mixed.recoverycriteria.Circulation).toBe('1');
   });
 
-  it('reads scores back and keeps 2 for a missing one', () => {
+  it('reads scores back; a missing criterion stays unanswered', () => {
     expect(recovery.fromRecord(recovery.toPayload({ scores })).scores).toEqual(scores);
-    const partial = recovery.fromRecord({ recoverycriteria: { color: '0' } }).scores;
+    const partial = recovery.fromRecord({ recoverycriteria: { color: '0', Activity: '' } }).scores;
     expect(partial.color).toBe('0');
-    expect(partial.Activity).toBe('2');
+    expect(partial.Activity).toBeUndefined();
     expect(recovery.fromRecord({})).toEqual({});
+  });
+
+  it('records no total or score until every criterion is answered', () => {
+    const none = recovery.toPayload({ scores: {} }).recoverycriteria;
+    expect(none.total).toBe('');
+    expect(none.Score).toBe('');
+    expect(none.color).toBe('');
+    const some = recovery.toPayload({ scores: { color: '2', Respiration: '1' } }).recoverycriteria;
+    expect(some.total).toBe('');
+    expect(some.Score).toBe('');
+    expect(some.color).toBe('2');
+    expect(recovery.assessedTotal({ color: '2' })).toBeNull();
+    expect(recovery.assessedTotal(scores)).toBe(13);
+    expect(recovery.answeredCount({ color: '2', Respiration: '0', Activity: '' })).toBe(2);
   });
 });
 

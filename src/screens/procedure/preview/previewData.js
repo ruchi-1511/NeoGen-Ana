@@ -36,7 +36,7 @@ import { fromRecord as complication } from '../complication/apiMap';
 import { fromRecord as duration } from '../duration/apiMap';
 import { fromRecord as pain } from '../postOpPain/apiMap';
 import { fromRecord as postOpComp } from '../postOpComplications/apiMap';
-import { fromRecord as recovery } from '../recovery/apiMap';
+import { fromRecord as recovery, assessedTotal } from '../recovery/apiMap';
 import { fromRecord as close } from '../commentClose/apiMap';
 import { CRITERIA, MAX_SCORE } from '../recovery/criteria';
 
@@ -152,9 +152,8 @@ export function buildPreview(record = {}) {
     anesthetist: text(pre.PP_Anesthesiologist) || '—',
   };
 
-  const recoveryTotal = rc.scores
-    ? CRITERIA.reduce((sum, { field }) => sum + Number(rc.scores[field] || 0), 0)
-    : null;
+  // No score until every criterion was assessed (an unassessed case is shown as a dash).
+  const recoveryTotal = assessedTotal(rc.scores);
   const HIGHLIGHTS = [
     { value: text(intra.POA_TypeofAnesthesia) || '—', label: 'Anesthesia', icon: Wind, tone: 'warning' },
     { value: text(durationSaved.AT_Duration) || '—', label: 'Duration', icon: Timer, tone: 'info' },
