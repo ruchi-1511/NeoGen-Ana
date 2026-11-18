@@ -24,6 +24,8 @@ const EMPTY = {
   caseKey: 0, // changes when a case is started, so forms reload their fields
   isNew: true, // a case started without a saved patient opens its steps one by one
   reached: { PreOperative: 0 }, // stage route -> furthest step (tab) reached
+  restoredStages: {}, // stage route -> function that throws away its restored draft
+  unsavedStages: {}, // stage route -> true while it holds entries that are not saved
   saveFailedStage: '', // route of the stage whose last save failed ('' = none): shows its Retry bar
 };
 
@@ -36,6 +38,9 @@ const CaseContext = createContext({
   loadPatient: async () => ({}),
   savePatient: async () => {},
   setSaveFailedStage: () => {},
+  setStageUnsaved: () => {},
+  setRestoredStage: () => {},
+  hasUnsaved: false,
   readOnly: false,
   plan: '',
   canOpen: () => true,
@@ -90,6 +95,21 @@ export function CaseProvider({ children }) {
       prev.saveFailedStage === saveFailedStage ? prev : { ...prev, saveFailedStage },
     );
   }, []);
+  const setStageUnsaved = useCallback((stage, unsaved) => {
+    setState(prev => {
+      if (Boolean(prev.unsavedStages[stage]) === unsaved) return prev;
+      return { ...prev, unsavedStages: { ...prev.unsavedStages, [stage]: unsaved } };
+    });
+  }, []);
+  const setRestoredStage = useCallback((stage, discard) => {
+    setState(prev => {
+      if (Boolean(prev.restoredStages[stage]) === Boolean(discard) && !discard) return prev;
+      const next = { ...prev.restoredStages };
+      if (discard) next[stage] = discard;
+      else delete next[stage];
+      return { ...prev, restoredStages: next };
+    });
+  }, []);
   const markStage = useCallback(route => {
     setState(prev => ({
       ...prev,
@@ -139,6 +159,9 @@ export function CaseProvider({ children }) {
       loadPatient,
       savePatient,
       setSaveFailedStage,
+      setStageUnsaved,
+      setRestoredStage,
+      hasUnsaved: Object.values(state.unsavedStages).some(Boolean),
       readOnly: Boolean(state.record.procedureCompleted),
       plan: PLAN_FROM_API[state.record.POA_Type] || '',
       canOpen,
@@ -153,6 +176,8 @@ export function CaseProvider({ children }) {
       loadPatient,
       savePatient,
       setSaveFailedStage,
+      setStageUnsaved,
+      setRestoredStage,
       canOpen,
       advance,
     ],

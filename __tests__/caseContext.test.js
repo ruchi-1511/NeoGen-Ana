@@ -61,3 +61,30 @@ test('a new patient opens steps one by one, an existing patient opens everything
   act(() => ctx.startCase('Old', 'P1'));
   expect(ctx.canOpen('IntraOperative', 3)).toBe(true);
 });
+
+test('tracks stages with unsaved entries, and a new case clears them', () => {
+  mount();
+  expect(ctx.hasUnsaved).toBe(false);
+  act(() => ctx.setStageUnsaved('GeneralAnesthesia', true));
+  expect(ctx.hasUnsaved).toBe(true);
+  act(() => ctx.setStageUnsaved('Duration', true));
+  act(() => ctx.setStageUnsaved('GeneralAnesthesia', false));
+  expect(ctx.hasUnsaved).toBe(true);
+  act(() => ctx.setStageUnsaved('Duration', false));
+  expect(ctx.hasUnsaved).toBe(false);
+  act(() => ctx.setStageUnsaved('Duration', true));
+  act(() => ctx.startCase('Another', '7'));
+  expect(ctx.hasUnsaved).toBe(false);
+});
+
+test('keeps the Discard function of a restored draft until it is cleared or a new case starts', () => {
+  mount();
+  const discard = jest.fn();
+  act(() => ctx.setRestoredStage('Duration', discard));
+  expect(ctx.restoredStages.Duration).toBe(discard);
+  act(() => ctx.setRestoredStage('Duration', null));
+  expect(ctx.restoredStages.Duration).toBeUndefined();
+  act(() => ctx.setRestoredStage('Duration', discard));
+  act(() => ctx.startCase('Another', '7'));
+  expect(ctx.restoredStages.Duration).toBeUndefined();
+});

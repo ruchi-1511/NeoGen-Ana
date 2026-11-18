@@ -22,6 +22,7 @@ export default function useStageForm({ fromRecord, toPayload, initial = {} }) {
     value: data,
     base: { ...initial, ...fromRecord(record) },
     apply: saved => setData(prev => ({ ...prev, ...saved })),
+    reset: () => setData({ ...initial, ...fromRecord(record) }),
   });
 
   useEffect(() => {

@@ -22,7 +22,7 @@ import MedicineSheet from './MedicineSheet';
 import { goNext } from '../../../navigation/flow';
 import { useCase } from '../../../context/CaseContext';
 import useDraft from '../common/useDraft';
-import { useConfirm } from '../../../components/feedback/ConfirmDialog';
+import useLeaveGuard from '../../../hooks/useLeaveGuard';
 import LoadingOverlay from '../../../components/feedback/LoadingOverlay';
 import { useToast } from '../../../context/ToastContext';
 import { required, compactErrors } from '../../../utils/validators';
@@ -117,7 +117,7 @@ export default function PreOperativeScreen({ navigation, route }) {
   const [pastOps, setPastOps] = useState([EMPTY_PAST_OP]);
   const [medicines, setMedicines] = useState({});
   const [sheet, setSheet] = useState(null);
-  const { confirm, dialog } = useConfirm();
+  const { guard, dialog } = useLeaveGuard();
   const {
     setPatientName,
     caseKey,
@@ -134,10 +134,16 @@ export default function PreOperativeScreen({ navigation, route }) {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   // Entries not saved yet stay on the phone (restored with a toast after a restart) until a save succeeds.
+  const savedForm = fromRecord(savedRecord, doctorName, hospitalName);
   const { clear: clearDraft } = useDraft({
     stage: 'PreOperative',
     value: { data, pastOps, medicines },
-    base: fromRecord(savedRecord, doctorName, hospitalName),
+    base: savedForm,
+    reset: () => {
+      setData(savedForm.data);
+      setPastOps(savedForm.pastOps);
+      setMedicines(savedForm.medicines);
+    },
     apply: saved => {
       if (saved.data) setData(saved.data);
       if (saved.pastOps) setPastOps(saved.pastOps);
@@ -222,23 +228,10 @@ export default function PreOperativeScreen({ navigation, route }) {
       activeIndex={tab}
       hidePrev={tab === 0}
       onTabChange={index => navigation.setParams({ tab: index })}
-      onPrevFromFirst={() => {
-        const leave = () =>
-          navigation.navigate(route.params?.from || 'Dashboard');
-        // Nothing typed yet: leave straight away.
-        if (Object.keys(data).filter(k => k !== 'PP_Anesthesiologist').length <=
-          Object.keys(INITIAL_DATA).length) {
-          leave();
-          return;
-        }
-        confirm({
-          title: 'Leave this case?',
-          message: 'The details you entered stay on this screen as a draft.',
-          confirmLabel: 'Leave',
-          tone: 'primary',
-          onConfirm: leave,
-        });
-      }}
+      // Leaving the case asks first when entries are not saved (a saved patient's stay as a draft).
+      onPrevFromFirst={() =>
+        guard(() => navigation.navigate(route.params?.from || 'Dashboard'))
+      }
       onFinish={() => goNext(navigation, 'PreOperative')}
       beforeNext={save}
       readOnly={readOnly}

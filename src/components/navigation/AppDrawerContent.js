@@ -23,6 +23,7 @@ import { font } from '../../utils/typography';
 import { radius } from '../../utils/theme';
 import { initialsOf, roleLabel } from '../../utils/names';
 import { useConfirm } from '../feedback/ConfirmDialog';
+import useLeaveGuard from '../../hooks/useLeaveGuard';
 
 // Drawer row that owns each screen, so the highlight follows the current route.
 const ROUTE_ITEM = {
@@ -39,6 +40,7 @@ export default function AppDrawerContent(props) {
   const { navigation, state } = props;
   const { colors, isDark, setPreference } = useTheme();
   const { confirm, dialog } = useConfirm();
+  const { guard, dialog: leaveDialog } = useLeaveGuard();
 
   const currentRoute = state?.routes?.[state?.index];
   const currentRouteName = currentRoute?.name;
@@ -60,20 +62,25 @@ export default function AppDrawerContent(props) {
       // Reopens the stage the doctor was last on; `from: undefined` keeps the menu button.
       navigation.navigate(last, { tab: 0, from: undefined, prev: undefined });
     } else if (itemId === 'dashboard') {
-      if (navigation.jumpTo) {
-        navigation.jumpTo('Dashboard');
-      } else {
-        navigation.navigate('Dashboard');
-      }
+      // Leaving a step with entries that are not saved asks first.
+      guard(() => {
+        if (navigation.jumpTo) {
+          navigation.jumpTo('Dashboard');
+        } else {
+          navigation.navigate('Dashboard');
+        }
+      });
     } else if (itemId === 'appointment') {
       // Clears any back arrow left from the Dashboard shortcut.
-      navigation.navigate('Appointment', { from: undefined });
+      guard(() => navigation.navigate('Appointment', { from: undefined }));
     } else if (itemId === 'profile') {
-      if (navigation.jumpTo) {
-        navigation.jumpTo('Profile');
-      } else {
-        navigation.navigate('Profile');
-      }
+      guard(() => {
+        if (navigation.jumpTo) {
+          navigation.jumpTo('Profile');
+        } else {
+          navigation.navigate('Profile');
+        }
+      });
     }
   };
 
@@ -378,6 +385,7 @@ export default function AppDrawerContent(props) {
         </TouchableOpacity>
       </View>
       {dialog}
+      {leaveDialog}
     </SafeAreaView>
   );
 }

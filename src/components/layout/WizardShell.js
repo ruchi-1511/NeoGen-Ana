@@ -32,6 +32,9 @@ import AppStatusBar from './AppStatusBar';
 import KeyboardAvoider from './KeyboardAvoider';
 import LoadingOverlay from '../feedback/LoadingOverlay';
 import SaveRetryBar from '../feedback/SaveRetryBar';
+import DraftBar from '../feedback/DraftBar';
+import { useConfirm } from '../feedback/ConfirmDialog';
+import useLeaveGuard from '../../hooks/useLeaveGuard';
 import { useToast } from '../../context/ToastContext';
 
 /**
@@ -75,6 +78,8 @@ export default function WizardShell({
   const [saving, setSaving] = useState(false);
   const caseState = useCase();
   const toast = useToast();
+  const { guard, dialog: leaveDialog } = useLeaveGuard();
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const { doneStages, markStage, visit, plan, canOpen, advance } = caseState;
   const graphTone = toneColors(colors, 'warning');
   const name = patientName || caseState.patientName;
@@ -228,7 +233,7 @@ export default function WizardShell({
             label: closed ? 'Closed' : 'Open',
             tone: closed ? 'error' : 'info',
           }}
-          onBack={from ? () => navigation.navigate(from) : undefined}
+          onBack={from ? () => guard(() => navigation.navigate(from)) : undefined}
           right={
             <StageMenu
               stages={STAGES}
@@ -255,6 +260,20 @@ export default function WizardShell({
 
         {caseState.saveFailedStage === route.name && !closed ? (
           <SaveRetryBar onRetry={handleRetry} />
+        ) : null}
+
+        {caseState.restoredStages[route.name] && !closed ? (
+          <DraftBar
+            onDiscard={() =>
+              confirm({
+                title: 'Discard these entries?',
+                message:
+                  'The restored entries on this step are removed and the step goes back to what is saved.',
+                confirmLabel: 'Discard',
+                onConfirm: caseState.restoredStages[route.name],
+              })
+            }
+          />
         ) : null}
 
         <KeyboardAvoider>
@@ -333,6 +352,8 @@ export default function WizardShell({
       </SafeAreaView>
 
       <LoadingOverlay visible={saving} message="Saving" />
+      {leaveDialog}
+      {confirmDialog}
       {overlay}
     </View>
   );

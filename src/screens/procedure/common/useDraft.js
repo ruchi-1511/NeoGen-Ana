@@ -21,16 +21,16 @@ const WAIT_MS = 700;
  * Drafts exist only for a saved patient (a new, unsaved patient has no ID to key them by) and never for a
  * closed case. Returns `clear()`, which the stage calls after a successful save.
  */
-export default function useDraft({ stage, value, base, apply }) {
+export default function useDraft({ stage, value, base, apply, reset }) {
   const { user } = useAuth();
-  const { patientId, record, readOnly } = useCase();
+  const { patientId, record, readOnly, setStageUnsaved, setRestoredStage } = useCase();
   const toast = useToast();
   // The record of this patient must be loaded, or a draft would be compared with an empty form.
   const loaded = Boolean(patientId) && String(record.ID || '') === String(patientId);
   const key = user && loaded && !readOnly ? draftKey(user.userName, patientId, stage) : null;
 
   const latest = useRef({});
-  latest.current = { value, base, apply, key };
+  latest.current = { value, base, apply, reset, key };
   const ready = useRef(false); // true once the saved draft was looked for
   const pending = useRef(false);
   const timer = useRef(null);
@@ -44,6 +44,16 @@ export default function useDraft({ stage, value, base, apply }) {
     else clearDraft(at);
   };
 
+  // Throws away the restored entries: the form goes back to what is saved and the draft is removed.
+  const discard = () => {
+    clearTimeout(timer.current);
+    pending.current = false;
+    if (latest.current.reset) latest.current.reset();
+    setStageUnsaved(stage, false);
+    setRestoredStage(stage, null);
+    if (latest.current.key) clearDraft(latest.current.key);
+  };
+
   useEffect(() => {
     ready.current = false;
     if (!key) return undefined;
@@ -54,6 +64,8 @@ export default function useDraft({ stage, value, base, apply }) {
       if (saved && isDirty(saved, latest.current.base)) {
         latest.current.apply(saved);
         toast.info('Unsaved entries restored.');
+        // The step shows a Discard bar until the entries are saved or thrown away.
+        setRestoredStage(stage, discard);
       } else if (saved) {
         clearDraft(key);
       }
@@ -63,6 +75,12 @@ export default function useDraft({ stage, value, base, apply }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+
+  // The case knows when this stage holds entries that are not saved (asked before leaving).
+  const dirty = !readOnly && isDirty(value, base);
+  useEffect(() => {
+    setStageUnsaved(stage, dirty);
+  }, [stage, dirty, setStageUnsaved]);
 
   const snapshot = JSON.stringify(value);
   useEffect(() => {
@@ -83,6 +101,8 @@ export default function useDraft({ stage, value, base, apply }) {
   const clear = () => {
     clearTimeout(timer.current);
     pending.current = false;
+    setStageUnsaved(stage, false);
+    setRestoredStage(stage, null);
     if (latest.current.key) clearDraft(latest.current.key);
   };
 
