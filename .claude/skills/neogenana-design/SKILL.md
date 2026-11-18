@@ -71,15 +71,16 @@ Usage guide
 ## Shared components
 | Component | Key props | Notes |
 |---|---|---|
-| `AppHeader` | `title`, `subtitle`, `right`, `onBack` | Menu button opens the drawer itself. `HeaderIconButton` (44 px) is exported for the `right` slot. |
+| `SafeArea` | `edges`, `style` | Pads by the system bars from the provider's insets (right from the first frame); use it instead of the native `SafeAreaView`. |
+| `AppHeader` | `title`, `subtitle`, `right`, `onBack`, `badge` (`{label,tone}`: slim status pill right of the subtitle) | Menu button opens the drawer itself. `HeaderIconButton` (44 px) is exported for the `right` slot. |
 | `PrimaryButton` | `title`, `onPress`, `variant` (`primary` `soft` `secondary` `outline` `ghost`), `size` (`sm` `md` `lg`), `icon`, `iconPosition`, `loading`, `disabled` | Sets role/label/state for accessibility. `soft` + `lg` is the main CTA. |
 | `ThemedInput` | `label`, `value`, `onChangeText`, `placeholder`, `error`, `leftIcon`, `rightIcon`, `onRightIconPress`, `rightIconLabel`, `uppercaseLabel`, `plainLabel`, `strongIcon`, `iconTone`, `kind`, `min`, `max`, `format`, `marginBottom`, `large`, `compact`, `inputStyle`, `containerStyle` + any TextInput prop | Default = tall form field with icon chip. `compact` = small bordered field for modals/dense forms. |
 | `SectionCard` | `title`, `subtitle`, `actionLabel`, `onActionPress`, `headerRight`, `flat`, `toolbar`, `children` | Tinted header with optional soft action button; `flat` removes the card frame (full width, no border/shadow); `toolbar` slot for search/filters. Export `EmptyState({ message })` for empty lists. |
 | `SearchBar` | `value`, `onChangeText`, `placeholder`, `accessibilityLabel`, `style`, `icon` (default Search) + TextInput props | 40 px, clear button when non-empty. Keep placeholder short when sharing a row (about 10 characters next to three chips). |
 | `FilterChip` | `label`, `selected`, `onPress`, `soft` | 36 px segmented/filter chip; `soft` makes the selected look the soft button (Dashboard). |
-| `StatusPill` | `label`, `tone` (`info` `success` `warning` `error` `secondary` `neutral`), `dot`, `bordered` | Never pass colors; pick a tone. |
+| `StatusPill` | `label`, `tone` (`info` `success` `warning` `error` `secondary` `neutral`), `dot`, `bordered`, `compact` | Never pass colors; pick a tone. |
 | `StatCard` | `value`, `label`, `icon`, `tone` (`info` `success` `warning` `error` `secondary` `closed`), `valueSize` | Use in a `flex-row` with `gap: 8`; 4 across fit a phone. |
-| `CalendarPicker` | `selectedKey`, `onSelect`, `markedKeys` | Month grid built from today's date; keys are `'YYYY-MM-DD'`. Also exports `toDateKey`, `formatDateLabel`. |
+| `CalendarPicker` | `selectedKey`, `onSelect`, `markedKeys`, `minKey`, `maxKey` | Month grid built from today's date; keys are `'YYYY-MM-DD'`. Also exports `toDateKey`, `formatDateLabel`. |
 | `TimeField` | `label`, `value`, `onChange`, `error`, `placeholder`, `compact` | Looks like `ThemedInput`; opens an hour / minute / AM-PM sheet. Value format `'hh:mm AM'`. |
 | `ConfirmDialog` / `useConfirm` | `const { confirm, dialog } = useConfirm()`; render `{dialog}` once; `confirm({ title, message, confirmLabel, tone ('danger' red, 'primary' blue), icon ('delete' 'signout' 'lock' 'warning' 'question'), onConfirm })` | Centered dialog; tap outside or Cancel closes. Use for every delete / remove and irreversible step. |
 | `FormHero` | `icon`, `initials`, `title`, `subtitle`, `badge` | Hero banner for form screens, same look as Home (soft primary, dashed avatar ring). |
@@ -88,19 +89,20 @@ Usage guide
 | `HeroBanner` | `badge`, `title`, `subtitle`, `icon`, `tag` | Soft-primary banner on Dashboard and Appointment. |
 | `SheetHeader` / `AccentBar` / `SheetBackdrop` | `title`, `marginBottom` | Bottom-sheet title with the primary + accent bar; `AccentBar` alone for custom headers; `SheetBackdrop` (`onPress`) goes first inside a sheet overlay so tapping outside closes it. |
 | `ChipGroup` | `options`, `selected`, `onToggle`, `severity` | Multi-select pill chips with check icon; a selected chip takes a stat card color (cycled). |
-| `OptionGroup` | `label`, `options` (strings or `{value,label}`), `value`, `onChange`, `marginBottom`, `compact` | Single-select soft pills (replaces radios); tapping the selected one clears it. |
-| `HeartbeatLoader` | `size` (`sm` `md` `lg`), `color` | ECG-trace loader (comet runs along the line); use instead of `ActivityIndicator`. |
-| `LoadingOverlay` | `visible`, `message` | Full-screen Modal with the loader for API waits; blocks touches and back. |
-| `StepTabs` | `tabs` (`[{label, icon}]`), `activeIndex`, `onChange` | Numbered tab strip that slides to center the active tab; draggable. |
-| `StageMenu` | `stages`, `activeIndex`, `isDone`, `onSelect` | Header button that opens a narrow card with the procedure stages as a vertical timeline. |
+| `OptionGroup` | `label`, `options` (strings or `{value,label}`), `value`, `onChange`, `marginBottom`, `compact`, `error` (red message under the pills) | Single-select soft pills (replaces radios); tapping the selected one clears it. |
+| `HeartbeatLoader` | `size`, `color` | Beating heart with an ECG line drawing across it; use instead of `ActivityIndicator`. |
+| `KeyboardAvoider` | `style` | Wrap a screen's ScrollView with it instead of `KeyboardAvoidingView`: on Android it lifts the content only as much as the focused field needs (never above its box), iOS uses position; `justifyContent` in `style` keeps bottom sheets at the bottom. |
+| `LoadingOverlay` | `visible`, `message` | Full-screen Modal: dimmed backdrop, centered card with the heart loader and no text (`message` is the screen-reader label); blocks touches and back. |
+| `StepTabs` | `tabs` (`[{label, icon}]`), `activeIndex`, `onChange`, `isDisabled(index)` (dims a step not open yet) | Numbered tab strip that slides to center the active tab; draggable. |
+| `StageMenu` | `stages`, `activeIndex`, `isDone`, `isDisabled(index)`, `onSelect` | Header button that opens a narrow card with the procedure stages as a vertical timeline. |
 | `ActionBar` | `actions` (`[{label, icon, color, onPress, disabled, weight}]`) | Pinned floating white bottom bar, equal columns of icon over label with dividers. Used by `WizardShell` (Prev / Chart / Next) and Preview (Back / Print / Close). |
-| `WizardShell` | `title`, `tabs`, `activeIndex`, `onTabChange`, `patientName`, `onPrevFromFirst`, `onFinish`, `finishLabel`, `overlay`, `children` | Multi-step procedure frame: header, |
+| `WizardShell` | `title`, `tabs`, `activeIndex`, `onTabChange`, `patientName`, `onPrevFromFirst`, `onFinish`, `beforeNext` (async, false = stay; saves), `readOnly`, `finishLabel`, `overlay`, `children` | Multi-step procedure frame: header, |
 | `ToneButton` | `title`, `tone`, `icon`, `size` (`sm` `md`), `onPress` | Button for colorful cards: white fill, tone-colored border, icon and text. Use instead of `PrimaryButton` on tinted cards. |
 | `IconBadge` | `icon`, `tone`, `size`, `iconSize` | Round gradient icon badge from the stat cards; also the icon in `Panel large` headers. |
 | `LineChart` | `series` (`[{label, values, tone}]`), `labels` | SVG line chart in theme colors (`tone` primary or error) with grid, dots and legend. |
 | `AppointmentFormModal` | `visible`, `editing`, `initial`, `dateLabel`, `onClose`, `onSave(details)` | Add/edit appointment bottom sheet shared by Appointment and Dashboard; also exports `EMPTY_APPOINTMENT`, `STATUS_OPTIONS`. |
 | `BpField` | `label`, `value`, `onChangeText`, `error` | Blood pressure as Sys / Dia boxes (one real input slides from Sys to Dia after 3 digits or the keyboard Next key); value is the text "120/80". |
-| `DateField` | `label`, `value`, `onChange`, `error`, `slash`, `notFuture`, `yearButtons`, `compact`, `strongIcon`, `iconTone`, `plainLabel`, `marginBottom` | Date input that opens a calendar sheet (`CalendarPicker`). Value is YYYY-MM-DD, or DD/MM/YYYY with `slash` (birth, operation and past-operation dates; `notFuture` refuses later days, `yearButtons` jumps a year). `compact` = small field without icon. |
+| `DateField` | `label`, `value`, `onChange`, `error`, `slash`, `notFuture`, `yearButtons`, `compact`, `strongIcon`, `iconTone`, `plainLabel`, `marginBottom`, `notPast`, `minKey`, `maxKey` | Date input that opens a calendar sheet (`CalendarPicker`). Value is YYYY-MM-DD, or DD/MM/YYYY with `slash` (birth, operation and past-operation dates; `notFuture` refuses later days, `yearButtons` jumps a year). `compact` = small field without icon. |
 | `SignaturePad` | `strokes`, `onChange`, `readOnly`, `height` | Finger signature (PanResponder + react-native-svg, no native module); strokes are point arrays. Comment & Close signs with it. |
 | `DrawerRow`, `DrawerGroupHeader`, `DrawerSubItem` | `label`, `icon`, `active`, `onPress` (+ `open`, `level`, `variant`, `iconSize`; group headers also take `active`) | Menu rows for `AppDrawerContent`. Selected = rounded soft-primary pill with primary border; a collapsed group shows it when a child is selected. |
 
@@ -108,7 +110,7 @@ Rules for components
 - Take colors from `useTheme()`; take status looks from a `tone` prop, never from color props.
 - Layout via `className`, theme colors via `style`.
 - Give interactive elements `accessibilityRole`, `accessibilityLabel` and state.
-- New component only if the pattern repeats; put it in `src/components`, export default, document it in the table above.
+- New component only if the pattern repeats; put it in the `src/components/<role>` folder (ui, form, feedback, layout, navigation), export default, document it in the table above.
 
 ## Recipes
 **Dashboard section**
