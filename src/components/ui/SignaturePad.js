@@ -33,6 +33,17 @@ export default function SignaturePad({
     y: Math.round(event.nativeEvent.locationY * 10) / 10,
   });
 
+  const change = useRef(onChange);
+  change.current = onChange;
+
+  const finish = () => {
+    if (current.current.length > 0 && change.current) {
+      change.current([...saved.current, current.current]);
+    }
+    current.current = [];
+    setLive(null);
+  };
+
   const responder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
@@ -46,11 +57,10 @@ export default function SignaturePad({
         current.current = [...current.current, point(event)];
         setLive(current.current);
       },
-      onPanResponderRelease: () => {
-        if (onChange) onChange([...saved.current, current.current]);
-        current.current = [];
-        setLive(null);
-      },
+      onPanResponderRelease: () => finish(),
+      // The system can cancel a touch (notification shade, system gesture): end the stroke
+      // like a release, so it never stays stuck on the pad where Clear cannot remove it.
+      onPanResponderTerminate: () => finish(),
     }),
   ).current;
 

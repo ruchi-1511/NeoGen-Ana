@@ -114,6 +114,26 @@ describe('SignaturePad', () => {
     expect(images.length).toBeGreaterThan(0);
   });
 
+  test('a touch cancelled by the system ends the stroke, so no dot stays stuck', () => {
+    const { PanResponder } = require('react-native');
+    let config;
+    const create = jest.spyOn(PanResponder, 'create').mockImplementation(c => {
+      config = c;
+      return { panHandlers: {} };
+    });
+    const onChange = jest.fn();
+    const tree = render(<SignaturePad onChange={onChange} />);
+    const event = { nativeEvent: { locationX: 10, locationY: 20 } };
+    act(() => config.onPanResponderGrant(event));
+    act(() => config.onPanResponderMove({ nativeEvent: { locationX: 30, locationY: 40 } }));
+    act(() => config.onPanResponderTerminate());
+    expect(onChange).toHaveBeenCalledWith([[{ x: 10, y: 20 }, { x: 30, y: 40 }]]);
+    // nothing is drawn any more once the parent clears the strokes
+    const circles = tree.root.findAll(node => node.props && node.props.r === 1.2);
+    expect(circles.length).toBe(0);
+    create.mockRestore();
+  });
+
   test('shows no picture for strokes only', () => {
     const tree = render(<SignaturePad readOnly strokes={[[{ x: 1, y: 1 }, { x: 5, y: 5 }]]} />);
     const images = tree.root.findAll(node => node.props && node.props.source && node.props.source.uri);
