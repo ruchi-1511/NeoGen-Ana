@@ -14,8 +14,6 @@ const DARK = {
   '#F5FAFD': '#152B43',
   '#EDF7FC': '#152B43',
   '#FFFFFF': '#2A3F5E',
-  // Navy ink that sits straight on the backdrop (stethoscope tubes, monitor foot) would vanish on navy.
-  '#142249': '#7F9CC4',
 };
 
 /** Returns a mapper for backdrop colors: identity in light mode, navy tones in dark mode. */

@@ -9,8 +9,11 @@ import Svg, {
   Defs,
   LinearGradient,
   Stop,
+  Text,
 } from 'react-native-svg';
 
+// Foreground drawings are flat shapes with a soft grey-blue edge (no heavy dark outlines), so they read the same on the
+// light and the dark backdrops. Only the backdrop colours go through useBackdrop.
 /**
  * Slide 1: Pre-Operative Clinical Assessment
  * Refinement: Expansive layered fluid waves in the background instead of a small blob,
@@ -77,290 +80,69 @@ export function PreOpIllustration({ width = 320, height = 250 }) {
       <Ellipse cx="55" cy="45" rx="16" ry="8" fill={bd('#FFFFFF')} opacity="0.75" />
       <Ellipse cx="265" cy="65" rx="16" ry="7" fill={bd('#FFFFFF')} opacity="0.8" />
 
-      {/* ── Base Organic Leaves ── */}
-      <Path
-        d="M 105 200 C 80 195, 60 170, 65 150 C 80 155, 105 175, 105 200 Z"
-        fill="#0D9488"
-        stroke="#142249"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M 120 210 C 95 215, 75 200, 80 180 C 98 182, 115 195, 120 210 Z"
-        fill="#8DCC20"
-        stroke="#142249"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M 205 205 C 230 210, 250 190, 245 170 C 228 175, 210 190, 205 205 Z"
-        fill="#29ABE2"
-        stroke="#142249"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M 195 195 C 215 185, 235 160, 230 145 C 215 152, 200 170, 195 195 Z"
-        fill="#A3E635"
-        stroke="#142249"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-
-      {/* ── Doctor's Arm & White Clinical Sleeve at Bottom ── */}
-      <G transform="translate(142, 190)">
-        <Path
-          d="M 0 16 L 36 16 L 36 40 L 0 40 Z"
-          fill="#1A9FD8"
-          stroke="#142249"
-          strokeWidth="2.8"
-          strokeLinejoin="round"
-        />
-        <Rect
-          x="-3"
-          y="8"
-          width="42"
-          height="10"
-          rx="5"
-          fill="#FFFFFF"
-          stroke="#142249"
-          strokeWidth="2.5"
-        />
-      </G>
-
-      {/* ── Stylized Hand (Fingers Wrapping Clipboard from Left) ── */}
-      <Rect
-        x="106"
-        y="98"
-        width="30"
-        height="14"
-        rx="7"
-        fill="#FDE68A"
-        stroke="#142249"
-        strokeWidth="2.5"
-      />
-      <Rect
-        x="104"
-        y="116"
-        width="32"
-        height="14"
-        rx="7"
-        fill="#FDE68A"
-        stroke="#142249"
-        strokeWidth="2.5"
-      />
-      <Rect
-        x="106"
-        y="134"
-        width="30"
-        height="14"
-        rx="7"
-        fill="#FDE68A"
-        stroke="#142249"
-        strokeWidth="2.5"
-      />
-      <Rect
-        x="108"
-        y="152"
-        width="28"
-        height="14"
-        rx="7"
-        fill="#FDE68A"
-        stroke="#142249"
-        strokeWidth="2.5"
-      />
-
-      {/* ── Main Clinical Digital Clipboard / Tablet ── */}
-      <G transform="translate(128, 40)">
-        <Rect
-          x="0"
-          y="0"
-          width="78"
-          height="148"
-          rx="18"
-          fill="#FFFFFF"
-          stroke="#142249"
-          strokeWidth="2.8"
-        />
-
-        {/* Top Metallic Cerulean Clip */}
-        <Rect
-          x="20"
-          y="-8"
-          width="38"
-          height="14"
-          rx="5"
-          fill="#29ABE2"
-          stroke="#142249"
-          strokeWidth="2.2"
-        />
-        <Circle cx="39" cy="-1" r="2.5" fill="#FFFFFF" />
-
-        {/* Screen Area */}
-        <Rect x="5" y="10" width="68" height="128" rx="12" fill="#F4FBFF" />
-
-        {/* Patient Profile Row */}
-        <G transform="translate(10, 18)">
-          <Circle
-            cx="8"
-            cy="8"
-            r="7"
-            fill="#29ABE2"
-            stroke="#142249"
-            strokeWidth="1.8"
-          />
-          <Circle cx="8" cy="6.5" r="3" fill="#FFFFFF" />
-          <Rect x="20" y="3" width="34" height="4.5" rx="2" fill="#142249" />
-          <Rect x="20" y="10" width="22" height="3.5" rx="1.5" fill="#8DCC20" />
-        </G>
-
-        {/* Clinical Checklist Row 1 */}
-        <G transform="translate(10, 42)">
-          <Circle
-            cx="6"
-            cy="6"
-            r="6"
-            fill="#8DCC20"
-            stroke="#142249"
-            strokeWidth="1.6"
-          />
-          <Path
-            d="M 4 6 L 5.5 7.5 L 8.5 4.5"
-            stroke="#FFFFFF"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <Rect x="16" y="3" width="38" height="5" rx="2" fill="#142249" />
-        </G>
-
-        {/* Clinical Checklist Row 2 */}
-        <G transform="translate(10, 60)">
-          <Circle
-            cx="6"
-            cy="6"
-            r="6"
-            fill="#8DCC20"
-            stroke="#142249"
-            strokeWidth="1.6"
-          />
-          <Path
-            d="M 4 6 L 5.5 7.5 L 8.5 4.5"
-            stroke="#FFFFFF"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <Rect x="16" y="3" width="32" height="5" rx="2" fill="#142249" />
-        </G>
-
-        {/* Clinical Checklist Row 3 */}
-        <G transform="translate(10, 78)">
-          <Circle
-            cx="6"
-            cy="6"
-            r="6"
-            fill="#8DCC20"
-            stroke="#142249"
-            strokeWidth="1.6"
-          />
-          <Path
-            d="M 4 6 L 5.5 7.5 L 8.5 4.5"
-            stroke="#FFFFFF"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <Rect x="16" y="3" width="35" height="5" rx="2" fill="#142249" />
-        </G>
-
-        {/* Cardiac Rhythm EKG Strip */}
-        <G transform="translate(8, 98)">
-          <Rect x="0" y="0" width="52" height="24" rx="6" fill="#142249" />
-          <Path
-            d="M 4 12 H 14 L 18 4 L 22 20 L 26 8 L 30 16 L 33 12 H 48"
-            stroke="#29ABE2"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </G>
-
-        {/* ASA Clearance Pill Badge at Bottom */}
-        <Rect
-          x="8"
-          y="126"
-          width="52"
-          height="8"
-          rx="4"
-          fill="#D9F2CB"
-          stroke="#8DCC20"
-          strokeWidth="1.4"
-        />
-      </G>
-
-      {/* Thumb Resting on Right */}
-      <Path
-        d="M 206 120 C 215 120, 225 135, 220 155 C 212 155, 206 145, 206 120 Z"
-        fill="#FDE68A"
-        stroke="#142249"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
+      {/* ── Foreground: digital pre-op record on a tablet ── */}
+      <Ellipse cx="160" cy="222" rx="72" ry="7" fill="#0F172A" opacity="0.10" />
 
       {/* Stethoscope */}
-      <Path
-        d="M 58 205 C 75 238, 130 238, 145 205"
-        stroke={bd('#142249')}
-        strokeWidth="3.5"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <Circle
-        cx="58"
-        cy="205"
-        r="12"
-        fill="#E2EDF4"
-        stroke="#142249"
-        strokeWidth="2.4"
-      />
-      <Circle cx="58" cy="205" r="6" fill="#29ABE2" />
+      <Path d="M 50 128 C 50 140, 56 146, 58 152" stroke="#0D9488" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <Path d="M 66 128 C 66 140, 60 146, 58 152" stroke="#0D9488" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <Path d="M 58 152 C 50 176, 54 196, 68 200" stroke="#0D9488" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+      <Circle cx="50" cy="126" r="3.4" fill="#0D9488" />
+      <Circle cx="66" cy="126" r="3.4" fill="#0D9488" />
+      <Circle cx="74" cy="202" r="11" fill="#FFFFFF" stroke="#0D9488" strokeWidth="2.6" />
+      <Circle cx="74" cy="202" r="5.4" fill="#29ABE2" />
 
-      {/* Floating Badges */}
-      <G transform="translate(42, 80)">
-        <Circle
-          cx="14"
-          cy="14"
-          r="14"
-          fill="#29ABE2"
-          stroke="#142249"
-          strokeWidth="2.4"
-        />
-        <Path
-          d="M 14 8 V 20 M 8 14 H 20"
-          stroke="#FFFFFF"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-      </G>
+      {/* Tablet */}
+      <Rect x="92" y="44" width="136" height="172" rx="18" fill="#0F172A" opacity="0.10" />
+      <Rect x="92" y="38" width="136" height="172" rx="18" fill="#FFFFFF" stroke="#D5E3EE" strokeWidth="1.5" />
+      <Rect x="144" y="45" width="32" height="5" rx="2.5" fill="#E2EDF4" />
 
-      <G transform="translate(245, 60)">
-        <Circle
-          cx="15"
-          cy="15"
-          r="15"
-          fill="#8DCC20"
-          stroke="#142249"
-          strokeWidth="2.4"
-        />
-        <Path
-          d="M 10 15 L 13.5 18.5 L 20 11.5"
-          stroke="#FFFFFF"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+      {/* Patient header */}
+      <Circle cx="116" cy="76" r="13" fill="#29ABE2" />
+      <Circle cx="116" cy="72" r="4.2" fill="#FFFFFF" />
+      <Path d="M 107.5 85 C 108.5 78.5, 123.5 78.5, 124.5 85 C 121 88.5, 111 88.5, 107.5 85 Z" fill="#FFFFFF" />
+      <Rect x="136" y="68" width="56" height="6.5" rx="3.25" fill="#475569" />
+      <Rect x="136" y="80" width="38" height="5" rx="2.5" fill="#CBD5E1" />
+      <Rect x="196" y="67" width="22" height="15" rx="7.5" fill="#DCFCE7" />
+      <Circle cx="204" cy="74.5" r="3.2" fill="#8DCC20" />
+      <Rect x="104" y="98" width="112" height="1.6" rx="0.8" fill="#E2EDF4" />
+
+      {/* Checklist */}
+      <Circle cx="113" cy="116" r="7.5" fill="#8DCC20" />
+      <G transform="translate(113, 116)">
+        <Path d="M -3.6 0.4 L -0.9 3 L 4 -3.2" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </G>
+      <Rect x="128" y="113" width="84" height="6" rx="3" fill="#CBD5E1" />
+      <Circle cx="113" cy="138" r="7.5" fill="#8DCC20" />
+      <G transform="translate(113, 138)">
+        <Path d="M -3.6 0.4 L -0.9 3 L 4 -3.2" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </G>
+      <Rect x="128" y="135" width="66" height="6" rx="3" fill="#CBD5E1" />
+      <Circle cx="113" cy="160" r="7" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.8" />
+      <Rect x="128" y="157" width="76" height="6" rx="3" fill="#E2EDF4" />
+
+      {/* Vitals strip */}
+      <Rect x="104" y="174" width="112" height="28" rx="10" fill="#F0F9FF" stroke="#CFE8F7" strokeWidth="1.2" />
+      <G transform="translate(117, 188)">
+        <Path d="M 0 4 C -7 -1, -4 -8, 0 -3.5 C 4 -8, 7 -1, 0 4 Z" fill="#E53935" />
+      </G>
+      <Path d="M 130 188 H 142 L 146 180 L 152 197 L 157 183 L 161 188 H 172 L 176 184 L 180 190 H 206" stroke="#29ABE2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+
+      {/* Floating badges */}
+      <Circle cx="62" cy="100" r="17" fill="#0F172A" opacity="0.10" transform="translate(0, 3)" />
+      <Circle cx="62" cy="98" r="16" fill="#29ABE2" />
+      <Path d="M 62 91 V 105 M 55 98 H 69" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+      <Circle cx="254" cy="74" r="16" fill="#0F172A" opacity="0.10" transform="translate(0, 3)" />
+      <Circle cx="254" cy="72" r="15" fill="#8DCC20" />
+      <G transform="translate(254, 72)">
+        <Path d="M -5.5 0.5 L -1.5 4.5 L 6 -4.5" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </G>
+      <Rect x="234" y="152" width="52" height="26" rx="13" fill="#FFFFFF" stroke="#D5E3EE" strokeWidth="1.3" />
+      <Circle cx="247" cy="165" r="6" fill="#FDE68A" />
+      <Rect x="257" y="162" width="22" height="6" rx="3" fill="#CBD5E1" />
+      <Circle cx="44" cy="68" r="3" fill="#29ABE2" opacity="0.6" />
+      <Circle cx="276" cy="120" r="3" fill="#FBBF24" opacity="0.8" />
+      <Circle cx="268" cy="196" r="2.4" fill="#8DCC20" opacity="0.8" />
     </Svg>
   );
 }
@@ -431,156 +213,69 @@ export function IntraOpIllustration({ width = 320, height = 250 }) {
       <Ellipse cx="70" cy="52" rx="16" ry="7" fill={bd('#FFFFFF')} opacity="0.75" />
       <Ellipse cx="260" cy="62" rx="14" ry="6" fill={bd('#FFFFFF')} opacity="0.8" />
 
-      {/* ── Base Organic Leaves ── */}
-      <Path
-        d="M 85 200 C 65 195, 50 170, 58 150 C 72 155, 85 178, 85 200 Z"
-        fill="#0D9488"
-        stroke="#142249"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M 95 208 C 75 215, 60 198, 68 180 C 82 182, 92 195, 95 208 Z"
-        fill="#8DCC20"
-        stroke="#142249"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M 235 205 C 255 210, 270 190, 262 170 C 248 175, 238 190, 235 205 Z"
-        fill="#29ABE2"
-        stroke="#142249"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M 225 195 C 242 185, 258 160, 250 145 C 238 152, 228 170, 225 195 Z"
-        fill="#A3E635"
-        stroke="#142249"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
+      {/* ── Foreground: patient monitor, syringe and drug card ── */}
+      <Ellipse cx="160" cy="216" rx="84" ry="6" fill="#0F172A" opacity="0.10" />
 
-      {/* ── Floating Prescription Card (Left) ── */}
-      <G transform="translate(68, 42) rotate(-10)">
-        <Rect
-          x="0"
-          y="0"
-          width="64"
-          height="44"
-          rx="8"
-          fill="#29ABE2"
-          stroke="#142249"
-          strokeWidth="2.5"
-        />
-        <Rect x="8" y="8" width="28" height="6" rx="3" fill="#FFFFFF" />
-        <Path
-          d="M 8 22 H 54 M 8 28 H 48 M 8 34 H 38"
-          stroke="#142249"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
+      {/* Stand */}
+      <Path d="M 148 168 H 172 L 177 196 H 143 Z" fill="#D5E3EE" stroke="#BCCBDB" strokeWidth="1.5" strokeLinejoin="round" />
+      <Rect x="120" y="194" width="80" height="10" rx="5" fill="#BCCBDB" />
+
+      {/* Monitor body and screen */}
+      <Rect x="64" y="60" width="192" height="116" rx="14" fill="#0F172A" opacity="0.10" />
+      <Rect x="64" y="54" width="192" height="116" rx="14" fill="#FFFFFF" stroke="#D5E3EE" strokeWidth="1.5" />
+      <Rect x="72" y="62" width="176" height="94" rx="8" fill="#0F1B33" />
+      <Rect x="80" y="97" width="116" height="0.7" fill="#24324F" />
+      <Rect x="80" y="125" width="116" height="0.7" fill="#24324F" />
+      <Rect x="199" y="66" width="0.7" height="86" fill="#24324F" />
+
+      <Text x="80" y="73" fontSize="6.5" fontFamily="Inter-Bold" fill="#94A3B8">ECG</Text>
+      <Text x="80" y="104" fontSize="6.5" fontFamily="Inter-Bold" fill="#94A3B8">SpO2</Text>
+      <Text x="80" y="133" fontSize="6.5" fontFamily="Inter-Bold" fill="#94A3B8">EtCO2</Text>
+
+      <Path d="M 80 86 H 92 L 96 83 L 99 91 L 103 70 L 107 95 L 110 86 H 128 L 132 83 L 135 91 L 139 70 L 143 95 L 146 86 H 164 L 168 83 L 171 91 L 175 70 L 179 95 L 182 86 H 196" stroke="#A3E635" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Path d="M 80 118 C 90 118, 92 106, 100 106 C 110 106, 108 118, 122 118 C 132 118, 134 106, 142 106 C 152 106, 150 118, 164 118 C 174 118, 176 106, 184 106 C 190 106, 192 113, 196 118" stroke="#38BDF8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Path d="M 80 148 H 90 V 136 H 104 V 148 H 128 V 136 H 142 V 148 H 166 V 136 H 180 V 148 H 196" stroke="#FBBF24" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+
+      <Text x="243" y="88" fontSize="22" fontFamily="Inter-Bold" fill="#A3E635" textAnchor="end">72</Text>
+      <Text x="243" y="117" fontSize="22" fontFamily="Inter-Bold" fill="#38BDF8" textAnchor="end">98</Text>
+      <Text x="243" y="146" fontSize="22" fontFamily="Inter-Bold" fill="#FBBF24" textAnchor="end">34</Text>
+      <Text x="243" y="68" fontSize="6" fontFamily="Inter-Bold" fill="#94A3B8" textAnchor="end">HR</Text>
+
+      {/* Syringe */}
+      <G transform="translate(238, 34) rotate(26)">
+        <Rect x="-46" y="-7" width="4" height="14" rx="2" fill="#94A3B8" />
+        <Rect x="-42" y="-1.8" width="16" height="3.6" fill="#CBD5E1" />
+        <Rect x="-27" y="-8" width="42" height="16" rx="4" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.4" />
+        <Rect x="-24" y="-5" width="30" height="10" rx="2.5" fill="#8DCC20" />
+        <Rect x="-18" y="-8" width="1.4" height="5" fill="#94A3B8" />
+        <Rect x="-10" y="-8" width="1.4" height="5" fill="#94A3B8" />
+        <Rect x="-2" y="-8" width="1.4" height="5" fill="#94A3B8" />
+        <Rect x="15" y="-9.5" width="3.4" height="19" rx="1.7" fill="#94A3B8" />
+        <Rect x="18.4" y="-1" width="20" height="2" rx="1" fill="#94A3B8" />
       </G>
 
-      {/* ── Floating Syringe (Right) ── */}
-      <G transform="translate(182, 38) rotate(18)">
-        <Rect
-          x="-6"
-          y="10"
-          width="18"
-          height="5"
-          rx="2"
-          stroke="#142249"
-          strokeWidth="2"
-          fill="#E2EDF4"
-        />
-        <Path
-          d="M -6 7 V 18"
-          stroke="#142249"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-
-        <Rect
-          x="12"
-          y="4"
-          width="54"
-          height="18"
-          rx="4"
-          fill="#FFFFFF"
-          stroke="#142249"
-          strokeWidth="2.4"
-        />
-        <Rect
-          x="14"
-          y="6"
-          width="36"
-          height="14"
-          rx="2"
-          fill="#8DCC20"
-          stroke="#142249"
-          strokeWidth="1.5"
-        />
-        <Path
-          d="M 24 4 V 8 M 32 4 V 10 M 40 4 V 8 M 48 4 V 10"
-          stroke="#142249"
-          strokeWidth="1.4"
-        />
-        <Rect x="66" y="10" width="5" height="5" fill="#142249" />
-        <Path
-          d="M 71 12.5 H 92"
-          stroke="#29ABE2"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
+      {/* Drug log card */}
+      <G transform="rotate(-8 74 44)">
+        <Rect x="44" y="30" width="60" height="38" rx="9" fill="#0F172A" opacity="0.10" transform="translate(0, 3)" />
+        <Rect x="44" y="28" width="60" height="38" rx="9" fill="#FFFFFF" stroke="#D5E3EE" strokeWidth="1.3" />
+        <Path d="M 56 36 C 60 41, 62 44, 62 46 A 6 6 0 0 1 50 46 C 50 44, 52 41, 56 36 Z" fill="#29ABE2" />
+        <Rect x="68" y="38" width="28" height="5" rx="2.5" fill="#475569" />
+        <Rect x="68" y="48" width="20" height="4.5" rx="2.25" fill="#CBD5E1" />
+        <Rect x="52" y="57" width="44" height="3" rx="1.5" fill="#E2EDF4" />
       </G>
 
-      {/* ── Main Monitor Display (Center Bottom) ── */}
-      <G transform="translate(66, 102)">
-        <Rect
-          x="0"
-          y="0"
-          width="188"
-          height="88"
-          rx="14"
-          fill="#FFFFFF"
-          stroke="#142249"
-          strokeWidth="2.8"
-        />
-        <Rect x="6" y="6" width="176" height="76" rx="10" fill="#142249" />
-
-        {/* Top Status */}
-        <Circle cx="18" cy="16" r="3.5" fill="#8DCC20" />
-        <Rect x="28" y="13" width="45" height="5" rx="2.5" fill="#687089" />
-        <Rect x="135" y="13" width="35" height="5" rx="2.5" fill="#29ABE2" />
-
-        {/* Waveform 1: ECG */}
-        <Path
-          d="M 12 36 H 38 L 44 22 L 50 52 L 56 28 L 62 42 L 68 36 H 98 L 104 22 L 110 52 L 116 28 L 122 42 L 128 36 H 168"
-          stroke="#29ABE2"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Waveform 2: Pleth */}
-        <Path
-          d="M 12 60 Q 22 50, 32 60 T 52 60 T 72 60 T 92 60 T 112 60 T 132 60 H 168"
-          stroke="#8DCC20"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          fill="none"
-        />
-
-        {/* Stand */}
-        <Path
-          d="M 80 88 L 74 104 H 114 L 108 88"
-          stroke="#142249"
-          strokeWidth="2.5"
-          fill="#E2EDF4"
-        />
-        <Rect x="62" y="104" width="64" height="6" rx="3" fill={bd('#142249')} />
+      {/* Heart badge and droplets */}
+      <Circle cx="54" cy="172" r="15" fill="#0F172A" opacity="0.10" transform="translate(0, 3)" />
+      <Circle cx="54" cy="170" r="14" fill="#8DCC20" />
+      <G transform="translate(54, 171)">
+        <Path d="M 0 6 C -9 -1, -5 -10, 0 -4.5 C 5 -10, 9 -1, 0 6 Z" fill="#FFFFFF" />
       </G>
+      <G transform="translate(272, 150)">
+        <Path d="M 0 -10 C 6 -2, 9 2, 9 6 A 9 9 0 0 1 -9 6 C -9 2, -6 -2, 0 -10 Z" fill="#29ABE2" />
+        <Path d="M -4 5 C -4 7.5, -2.5 9, -0.5 9.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.8" />
+      </G>
+      <Circle cx="284" cy="184" r="3" fill="#FBBF24" opacity="0.8" />
+      <Circle cx="38" cy="120" r="2.6" fill="#29ABE2" opacity="0.6" />
     </Svg>
   );
 }
@@ -651,220 +346,53 @@ export function RecoveryIllustration({ width = 320, height = 250 }) {
       <Ellipse cx="75" cy="48" rx="16" ry="8" fill={bd('#FFFFFF')} opacity="0.8" />
       <Ellipse cx="255" cy="58" rx="14" ry="7" fill={bd('#FFFFFF')} opacity="0.8" />
 
-      {/* ── Hospital Clinic Buildings (Background) ── */}
-      <G transform="translate(100, 48)">
-        <Rect
-          x="0"
-          y="0"
-          width="48"
-          height="80"
-          rx="4"
-          fill="#BAE6FD"
-          stroke="#142249"
-          strokeWidth="2.4"
-        />
-        <Rect x="8" y="10" width="10" height="12" rx="2" fill="#FFFFFF" />
-        <Rect x="26" y="10" width="10" height="12" rx="2" fill="#FFFFFF" />
-        <Rect x="8" y="28" width="10" height="12" rx="2" fill="#FFFFFF" />
-        <Rect x="26" y="28" width="10" height="12" rx="2" fill="#FFFFFF" />
-        <Rect x="8" y="46" width="10" height="12" rx="2" fill="#FFFFFF" />
-        <Rect x="26" y="46" width="10" height="12" rx="2" fill="#FFFFFF" />
+      {/* ── Foreground: Aldrete score and sign-off card ── */}
+      <Ellipse cx="160" cy="222" rx="76" ry="7" fill="#0F172A" opacity="0.10" />
+
+      <Rect x="86" y="46" width="148" height="172" rx="18" fill="#0F172A" opacity="0.10" />
+      <Rect x="86" y="40" width="148" height="172" rx="18" fill="#FFFFFF" stroke="#D5E3EE" strokeWidth="1.5" />
+
+      {/* Score ring */}
+      <G transform="translate(160, 98)">
+        <Circle r="32" stroke="#E2EEF6" strokeWidth="8" fill="none" />
+        <Circle r="32" stroke="#8DCC20" strokeWidth="8" strokeLinecap="round" strokeDasharray="182 201" fill="none" transform="rotate(-90)" />
+        <Text x="0" y="9" fontSize="26" fontFamily="Inter-Bold" fill="#1E293B" textAnchor="middle">14</Text>
+      </G>
+      <Rect x="132" y="138" width="56" height="5" rx="2.5" fill="#CBD5E1" />
+
+      {/* Criteria rows */}
+      <Circle cx="108" cy="158" r="4" fill="#8DCC20" />
+      <Rect x="118" y="155.5" width="62" height="5" rx="2.5" fill="#E2EDF4" />
+      <Rect x="188" y="155.5" width="26" height="5" rx="2.5" fill="#DCFCE7" />
+      <Circle cx="108" cy="172" r="4" fill="#8DCC20" />
+      <Rect x="118" y="169.5" width="48" height="5" rx="2.5" fill="#E2EDF4" />
+      <Rect x="188" y="169.5" width="26" height="5" rx="2.5" fill="#DCFCE7" />
+
+      {/* Signature */}
+      <Rect x="104" y="196" width="112" height="1.6" rx="0.8" fill="#CBD5E1" />
+      <Path d="M 110 192 C 116 180, 122 198, 128 186 C 132 179, 136 195, 144 187 C 150 181, 156 191, 164 185" stroke="#1A9FD8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <G transform="translate(204, 186) rotate(40)">
+        <Rect x="-3.2" y="-20" width="6.4" height="26" rx="2" fill="#29ABE2" />
+        <Rect x="-3.2" y="-20" width="6.4" height="5" rx="2" fill="#FBBF24" />
+        <Path d="M -3.2 6 L 0 13 L 3.2 6 Z" fill="#475569" />
       </G>
 
-      <G transform="translate(150, 58)">
-        <Rect
-          x="0"
-          y="0"
-          width="48"
-          height="70"
-          rx="4"
-          fill="#0D9488"
-          stroke="#142249"
-          strokeWidth="2.4"
-        />
-        <Circle
-          cx="24"
-          cy="20"
-          r="10"
-          fill="#FFFFFF"
-          stroke="#142249"
-          strokeWidth="1.8"
-        />
-        <Path
-          d="M 24 14 V 26 M 18 20 H 30"
-          stroke="#E53935"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <Rect x="8" y="38" width="10" height="11" rx="2" fill="#CCFBF1" />
-        <Rect x="26" y="38" width="10" height="11" rx="2" fill="#CCFBF1" />
+      {/* Sign-off seal */}
+      <Circle cx="234" cy="56" r="19" fill="#0F172A" opacity="0.10" transform="translate(0, 3)" />
+      <Circle cx="234" cy="54" r="18" fill="#FDE68A" stroke="#FBBF24" strokeWidth="2" />
+      <Circle cx="234" cy="54" r="12" fill="#8DCC20" />
+      <G transform="translate(234, 54)">
+        <Path d="M -5.5 0.5 L -1.5 4.5 L 6 -4.5" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </G>
 
-      {/* ── Base Ground & Organic Leaves ── */}
-      <Ellipse cx="160" cy="210" rx="95" ry="12" fill="#E2EDF4" />
-
-      <Path
-        d="M 80 202 C 60 198, 48 175, 55 155 C 70 160, 82 180, 80 202 Z"
-        fill="#0D9488"
-        stroke="#142249"
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M 90 208 C 70 215, 58 200, 65 182 C 80 184, 88 195, 90 208 Z"
-        fill="#8DCC20"
-        stroke="#142249"
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M 240 205 C 260 210, 272 192, 265 172 C 250 178, 242 192, 240 205 Z"
-        fill="#29ABE2"
-        stroke="#142249"
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M 230 195 C 248 185, 262 162, 255 148 C 242 155, 232 172, 230 195 Z"
-        fill="#A3E635"
-        stroke="#142249"
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-
-      {/* ── Main Certified Recovery Document ── */}
-      <G transform="translate(95, 98)">
-        <Rect
-          x="0"
-          y="0"
-          width="130"
-          height="105"
-          rx="14"
-          fill="#FFFFFF"
-          stroke="#142249"
-          strokeWidth="2.8"
-        />
-
-        <G transform="translate(14, 14)">
-          <Rect x="0" y="0" width="55" height="7" rx="3.5" fill="#142249" />
-          <Rect x="0" y="11" width="35" height="5" rx="2.5" fill="#8DCC20" />
-        </G>
-
-        <G transform="translate(14, 38)">
-          <Circle
-            cx="6"
-            cy="6"
-            r="6"
-            fill="#8DCC20"
-            stroke="#142249"
-            strokeWidth="1.6"
-          />
-          <Path
-            d="M 4 6 L 5.5 7.5 L 8.5 4.5"
-            stroke="#FFFFFF"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <Rect
-            x="16"
-            y="3"
-            width="70"
-            height="5"
-            rx="2.5"
-            fill="#142249"
-            opacity="0.8"
-          />
-        </G>
-
-        <G transform="translate(14, 54)">
-          <Circle
-            cx="6"
-            cy="6"
-            r="6"
-            fill="#8DCC20"
-            stroke="#142249"
-            strokeWidth="1.6"
-          />
-          <Path
-            d="M 4 6 L 5.5 7.5 L 8.5 4.5"
-            stroke="#FFFFFF"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <Rect
-            x="16"
-            y="3"
-            width="60"
-            height="5"
-            rx="2.5"
-            fill="#142249"
-            opacity="0.8"
-          />
-        </G>
-
-        <G transform="translate(14, 72)">
-          <Path
-            d="M 4 10 Q 18 2, 32 8 T 60 4 T 84 10"
-            stroke="#29ABE2"
-            strokeWidth="2.4"
-            fill="none"
-            strokeLinecap="round"
-          />
-        </G>
-      </G>
-
-      {/* ── Aldrete Medal ── */}
-      <G transform="translate(192, 148)">
-        <Path
-          d="M 18 50 L 28 42 L 38 50 L 34 36 L 22 36 Z"
-          fill="#8DCC20"
-          stroke="#142249"
-          strokeWidth="2.2"
-        />
-        <Circle
-          cx="28"
-          cy="26"
-          r="26"
-          fill="#FBBF24"
-          stroke="#142249"
-          strokeWidth="2.8"
-        />
-        <Circle
-          cx="28"
-          cy="26"
-          r="20"
-          fill="#8DCC20"
-          stroke="#142249"
-          strokeWidth="2"
-        />
-        <Path
-          d="M 18 26 L 25 33 L 38 18"
-          stroke="#FFFFFF"
-          strokeWidth="3.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </G>
-
-      {/* Stethoscope */}
-      <Path
-        d="M 62 198 C 75 228, 125 228, 140 198"
-        stroke={bd('#142249')}
-        strokeWidth="3.5"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <Circle
-        cx="62"
-        cy="198"
-        r="11"
-        fill="#E2EDF4"
-        stroke="#142249"
-        strokeWidth="2.2"
-      />
-      <Circle cx="62" cy="198" r="5" fill="#29ABE2" />
+      {/* Medical cross and sparkles */}
+      <Circle cx="70" cy="170" r="16" fill="#0F172A" opacity="0.10" transform="translate(0, 3)" />
+      <Circle cx="70" cy="168" r="15" fill="#FFFFFF" stroke="#D5E3EE" strokeWidth="1.3" />
+      <Path d="M 70 161 V 175 M 63 168 H 77" stroke="#E53935" strokeWidth="3.2" strokeLinecap="round" />
+      <Circle cx="52" cy="104" r="3" fill="#29ABE2" opacity="0.6" />
+      <Circle cx="270" cy="128" r="3" fill="#FBBF24" opacity="0.8" />
+      <Circle cx="262" cy="190" r="2.4" fill="#8DCC20" opacity="0.8" />
+      <Path d="M 262 96 L 264 101 L 269 103 L 264 105 L 262 110 L 260 105 L 255 103 L 260 101 Z" fill="#FBBF24" opacity="0.85" />
     </Svg>
   );
 }
