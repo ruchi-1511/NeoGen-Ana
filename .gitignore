@@ -125,3 +125,5 @@ desktop.ini
 # Local backup archives
 src_before_*.zip
 src_design*.zip
+# Generated JS bundle for release builds (rebuilt by Gradle; goes stale after every code change)
+android/app/src/main/assets/index.android.bundle

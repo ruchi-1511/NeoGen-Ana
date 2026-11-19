@@ -311,7 +311,7 @@ export function PreOpIllustration({ width = 320, height = 250 }) {
       {/* Stethoscope */}
       <Path
         d="M 58 205 C 75 238, 130 238, 145 205"
-        stroke="#142249"
+        stroke={bd('#142249')}
         strokeWidth="3.5"
         strokeLinecap="round"
         fill="none"
@@ -579,7 +579,7 @@ export function IntraOpIllustration({ width = 320, height = 250 }) {
           strokeWidth="2.5"
           fill="#E2EDF4"
         />
-        <Rect x="62" y="104" width="64" height="6" rx="3" fill="#142249" />
+        <Rect x="62" y="104" width="64" height="6" rx="3" fill={bd('#142249')} />
       </G>
     </Svg>
   );
@@ -851,7 +851,7 @@ export function RecoveryIllustration({ width = 320, height = 250 }) {
       {/* Stethoscope */}
       <Path
         d="M 62 198 C 75 228, 125 228, 140 198"
-        stroke="#142249"
+        stroke={bd('#142249')}
         strokeWidth="3.5"
         strokeLinecap="round"
         fill="none"
