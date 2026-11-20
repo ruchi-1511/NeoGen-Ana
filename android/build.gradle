@@ -19,3 +19,22 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// react-native-print hardcodes compileSdk 31; compile it against the app's SDK instead.
+subprojects { sub ->
+    if (sub.name == 'react-native-print') {
+        def fixSdk = {
+            if (sub.hasProperty('android')) {
+                sub.android {
+                    compileSdkVersion rootProject.ext.compileSdkVersion
+                    buildToolsVersion rootProject.ext.buildToolsVersion
+                }
+            }
+        }
+        if (sub.state.executed) {
+            fixSdk()
+        } else {
+            sub.afterEvaluate { fixSdk() }
+        }
+    }
+}
