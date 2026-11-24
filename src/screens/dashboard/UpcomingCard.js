@@ -11,6 +11,14 @@ import { toDateKey } from '../../components/form/CalendarPicker';
 import { countLabel } from '../../utils/names';
 import { matchesQuery, LIST_HEIGHT } from './dashboardHelpers';
 
+// '09:30 PM' -> minutes since midnight, so a day's appointments sort in time order.
+const minutesOf = text => {
+  const m = /^(\d{1,2}):(\d{2}) ?(AM|PM)?$/i.exec(String(text || ''));
+  if (!m) return 0;
+  const hour = (Number(m[1]) % 12) + (m[3] && m[3].toUpperCase() === 'PM' ? 12 : 0);
+  return hour * 60 + Number(m[2]);
+};
+
 /** Upcoming Procedures card; `openAppointmentEditor(item)` opens the edit sheet on the Dashboard. */
 export default function UpcomingCard({
   navigation,
@@ -22,11 +30,15 @@ export default function UpcomingCard({
   const [upcomingSearch, setUpcomingSearch] = useState('');
   const { confirm, dialog } = useConfirm();
 
-  // Active appointments from today on, shown in the card's display shape.
+  // Active appointments (overdue ones first, then today on), in the card's display shape.
   const filteredUpcoming = useMemo(() => {
     const today = toDateKey(new Date());
     return appointments
-      .filter(a => a.status === 'Active' && a.date >= today)
+      .filter(a => a.status === 'Active' && a.date)
+      .sort(
+        (a, b) =>
+          a.date.localeCompare(b.date) || minutesOf(a.from) - minutesOf(b.from),
+      )
       .map(a => ({
         id: a.id,
         source: a,
@@ -36,8 +48,8 @@ export default function UpcomingCard({
         procedure: a.title,
         hospital: a.hospitalName,
         surgeon: a.associatedDoctor,
-        status: 'Scheduled',
-        tone: 'secondary',
+        status: a.date < today ? 'Overdue' : 'Scheduled',
+        tone: a.date < today ? 'warning' : 'secondary',
       }))
       .filter(item =>
         matchesQuery(upcomingSearch, [
@@ -66,7 +78,13 @@ export default function UpcomingCard({
       }
     >
       {filteredUpcoming.length === 0 ? (
-        <EmptyState message="No matching upcoming appointments" />
+        <EmptyState
+          message={
+            upcomingSearch.trim()
+              ? 'No matching upcoming appointments'
+              : 'No upcoming appointments'
+          }
+        />
       ) : (
         <>
           <View

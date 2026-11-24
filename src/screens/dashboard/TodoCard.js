@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import {
   CheckCircle2,
@@ -18,33 +18,43 @@ import { useConfirm } from '../../components/feedback/ConfirmDialog';
 /** To-Do card: add, tick and delete. `scrollRef` is the page scroll view, scrolled down when typing starts. */
 export default function TodoCard({ scrollRef, initialTodos, onAddTodo }) {
   const { colors } = useTheme();
-  // The API only lists and adds to-dos, so tick and delete stay on this device.
-  const [todos, setTodos] = useState(initialTodos);
+  // The list comes from the server; ticks and deletes stay on this device (kept here, so a refresh
+  // does not undo them), and a just-added to-do shows at once until the next load brings it back.
+  const [added, setAdded] = useState([]);
+  const [ticks, setTicks] = useState({});
+  const [removed, setRemoved] = useState([]);
   const [todoText, setTodoText] = useState('');
   const { confirm, dialog } = useConfirm();
 
   useEffect(() => {
-    setTodos(initialTodos);
+    setAdded([]);
   }, [initialTodos]);
+
+  // Items without text (an empty to-do saved earlier) are not shown.
+  const todos = useMemo(
+    () =>
+      [...added, ...initialTodos]
+        .filter(t => t.text && !removed.includes(t.id))
+        .map(t => (t.id in ticks ? { ...t, done: ticks[t.id] } : t)),
+    [added, initialTodos, ticks, removed],
+  );
 
   const addTodo = () => {
     const text = todoText.trim();
     if (!text) return;
-    setTodos(prev => [{ id: `new-${Date.now()}`, text, done: false }, ...prev]);
+    setAdded(prev => [{ id: `new-${Date.now()}`, text, done: false }, ...prev]);
     setTodoText('');
     onAddTodo(text);
   };
-  const toggleTodo = id =>
-    setTodos(prev =>
-      prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)),
-    );
+  const toggleTodo = item =>
+    setTicks(prev => ({ ...prev, [item.id]: !item.done }));
   const removeTodo = item =>
     confirm({
       title: 'Delete to-do?',
       message: item.text,
       confirmLabel: 'Delete',
       icon: 'delete',
-      onConfirm: () => setTodos(prev => prev.filter(t => t.id !== item.id)),
+      onConfirm: () => setRemoved(prev => [...prev, item.id]),
     });
 
   return (
@@ -99,7 +109,7 @@ export default function TodoCard({ scrollRef, initialTodos, onAddTodo }) {
             }}
           >
             <TouchableOpacity
-              onPress={() => toggleTodo(item.id)}
+              onPress={() => toggleTodo(item)}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: item.done }}
               accessibilityLabel={item.text}

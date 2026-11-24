@@ -49,8 +49,9 @@ export const saveAppointment = appointment =>
 
 export const getTodos = async () => flattenList(await post('/todo/list'));
 
+// The doc says `todo`; the server reads `taskText`. Send both so the text is never saved empty.
 export const addTodo = (todo, completed = false) =>
-  post('/todo/add', { todo, completed });
+  post('/todo/add', { todo, taskText: todo, completed });
 
 export const getUsers = async () =>
   flattenList(await post('/manage/hospital/listUsers', { email: hospitalEmail() }));

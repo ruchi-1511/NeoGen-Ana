@@ -30,6 +30,33 @@ export const matchesQuery = (query, fields) => {
   return !q || fields.some(f => f.toLowerCase().includes(q));
 };
 
+/** Procedures filtered by search text, status ('All' / 'Open' / 'Closed') and a date range of 'YYYY-MM-DD' keys. */
+export const filterProcedures = (
+  procedures,
+  { query = '', status = 'All', from = '', to = '' } = {},
+) =>
+  procedures.filter(item => {
+    const key = dateToKey(item.date);
+    const inRange = (!from || !key || key >= from) && (!to || !key || key <= to);
+    return (
+      inRange &&
+      (status === 'All' || item.status === status) &&
+      matchesQuery(query, [
+        item.patientName,
+        item.procedure,
+        item.hospital,
+        item.doctor,
+      ])
+    );
+  });
+
+/** Newest date first; a procedure with no readable date goes last. */
+export const newestFirst = list =>
+  [...list].sort((a, b) => dateToKey(b.date).localeCompare(dateToKey(a.date)));
+
+// The Dashboard card shows only this many procedures; "View all" opens the full list.
+export const PREVIEW_COUNT = 5;
+
 // Fixed height of the Dashboard lists (Start New Procedure, Upcoming Procedures): about four rows, then
 // the list scrolls inside its card so a long list does not push the rest of the page down.
 export const LIST_HEIGHT = 360;

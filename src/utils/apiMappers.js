@@ -59,24 +59,51 @@ export const to24h = text => {
   ).padStart(2, '0')}`;
 };
 
-const STATUS_FROM_API = { Open: 'Active', Closed: 'Close', Cancelled: 'Cancel' };
+// The API doc says Open / Closed / Cancelled; appointments made by the old Angular app hold Active / Close / Cancel.
+const STATUS_FROM_API = {
+  Open: 'Active',
+  Active: 'Active',
+  Closed: 'Close',
+  Close: 'Close',
+  Cancelled: 'Cancel',
+  Cancel: 'Cancel',
+};
 const STATUS_TO_API = { Active: 'Open', Close: 'Closed', Cancel: 'Cancelled' };
+
+// '2026-11-23' stays as it is; a full timestamp ('2026-11-23T00:00:00.000Z') is cut to its day.
+const dayOf = value => {
+  const text = String(value || '');
+  return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : text;
+};
+
+// The API doc says `to` is the duration in hours; the old Angular app stored the end time ('14:30').
+// A clock-style value becomes whole hours from the start (1 to 10) and keeps its own end time.
+const durationOf = (from, to) => {
+  const text = String(to || '').trim();
+  if (!text.includes(':')) return { hours: text || '1', end: '' };
+  const start = toMinutes(to12h(from));
+  const stop = toMinutes(to12h(text));
+  if (start == null || stop == null) return { hours: '1', end: '' };
+  const diff = (stop - start + 1440) % 1440;
+  const hours = Math.min(10, Math.max(1, Math.ceil(diff / 60)));
+  return { hours: String(hours), end: to12h(text) };
+};
 
 /** API appointment -> the shape Appointment, Dashboard and AppointmentFormModal use. */
 export const mapAppointment = a => {
   const from = to12h(a.from);
-  const hours = String(a.to || '1');
+  const { hours, end } = durationOf(a.from, a.to);
   return {
     id: String(a.ID),
     hospitalName: a.hospitalName || '',
     patientName: a.patientName || '',
     title: a.title || '',
-    associatedDoctor: a.doctorName || '',
+    associatedDoctor: a.doctorName || a.associatedDoctor || '',
     accountId: '',
-    date: a.date || '',
+    date: dayOf(a.date),
     from,
     hours,
-    to: endTime(from, hours),
+    to: end || endTime(from, hours),
     status: STATUS_FROM_API[a.status] || 'Active',
   };
 };
@@ -94,9 +121,10 @@ export const appointmentToApi = (details, id) => ({
   status: STATUS_TO_API[details.status] || 'Open',
 });
 
+// The API doc names the fields ID / todo; the server itself returns id / taskText. Read both.
 export const mapTodo = t => ({
-  id: String(t.ID),
-  text: t.todo || '',
+  id: String(t.ID !== undefined ? t.ID : t.id),
+  text: String(t.todo || t.taskText || '').trim(),
   done: Boolean(t.completed),
 });
 

@@ -33,17 +33,32 @@ export default function useDashboardData() {
       getTodos(),
       getCreditHistory(),
     ]);
-    const ok = r => (r.status === 'fulfilled' ? r.value : []);
-    const failed = [pat, apt, todo].find(r => r.status === 'rejected');
-    setState({
+    // A call that fails keeps what that list showed before (a refresh must not blank a card).
+    const SECTIONS = [
+      [pat, 'patients'],
+      [apt, 'appointments'],
+      [todo, 'to-dos'],
+    ];
+    const failed = SECTIONS.find(([r]) => r.status === 'rejected');
+    setState(prev => ({
       loading: false,
-      error: failed ? failed.reason.message : '',
-      patients: ok(pat),
-      procedures: ok(pat).map(mapPatient),
-      appointments: ok(apt).map(mapAppointment),
-      todos: ok(todo).map(mapTodo),
-      credits: creditBalance(ok(cred)),
-    });
+      error: failed
+        ? `Could not refresh ${failed[1]}. ${
+            (failed[0].reason && failed[0].reason.message) ||
+            'Something went wrong.'
+          }`
+        : '',
+      patients: pat.status === 'fulfilled' ? pat.value : prev.patients,
+      procedures:
+        pat.status === 'fulfilled' ? pat.value.map(mapPatient) : prev.procedures,
+      appointments:
+        apt.status === 'fulfilled'
+          ? apt.value.map(mapAppointment)
+          : prev.appointments,
+      todos: todo.status === 'fulfilled' ? todo.value.map(mapTodo) : prev.todos,
+      credits:
+        cred.status === 'fulfilled' ? creditBalance(cred.value) : prev.credits,
+    }));
   }, []);
 
   // Drawer screens stay mounted, so refresh every time the Dashboard is shown.

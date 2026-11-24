@@ -29,6 +29,7 @@ import useLeaveGuard from '../../hooks/useLeaveGuard';
 const ROUTE_ITEM = {
   Dashboard: 'dashboard',
   Home: 'dashboard',
+  ProcedureList: 'dashboard',
   Appointment: 'appointment',
   Profile: 'profile',
   ChangePassword: 'profile',

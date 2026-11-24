@@ -12,6 +12,7 @@ import TutorialScreen from '../screens/onboarding/TutorialScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
 import DashboardScreen from '../screens/dashboard/DashboardScreen';
+import ProcedureListScreen from '../screens/dashboard/ProcedureListScreen';
 import AppointmentScreen from '../screens/appointments/AppointmentScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
 import ChangePasswordScreen from '../screens/profile/ChangePasswordScreen';
@@ -68,6 +69,7 @@ function MainDrawerNavigator({ route }) {
     >
       <Drawer.Screen name="Dashboard" component={DashboardScreen} />
       <Drawer.Screen name="Home" component={DashboardScreen} />
+      <Drawer.Screen name="ProcedureList" component={ProcedureListScreen} />
       <Drawer.Screen name="Appointment" component={AppointmentScreen} />
       <Drawer.Screen name="Profile" component={ProfileScreen} />
       <Drawer.Screen name="ChangePassword" component={ChangePasswordScreen} />

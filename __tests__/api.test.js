@@ -1,6 +1,8 @@
 import { post, setSession, setSessionExpiredHandler, ApiError } from '../src/api/client';
+import { addTodo } from '../src/api/endpoints';
 import {
   mapAppointment,
+  mapTodo,
   appointmentToApi,
   to12h,
   to24h,
@@ -92,6 +94,49 @@ describe('api mappers', () => {
     expect(appointmentToApi(ui, 'A1')).toMatchObject({
       ID: 'A1', from: '09:00', to: '3', doctorName: 'Dr M', status: 'Closed',
     });
+  });
+
+  test('appointments made by the old app (Active / Close / Cancel, associatedDoctor) read correctly', () => {
+    const old = {
+      ID: 'A2', patientName: 'Sita', title: 'Hernia', from: '14:30', to: '2',
+      date: '2026-11-25T00:00:00.000Z', associatedDoctor: 'Dr Rao',
+    };
+    expect(mapAppointment({ ...old, status: 'Active' })).toMatchObject({
+      status: 'Active', associatedDoctor: 'Dr Rao', date: '2026-11-25',
+    });
+    expect(mapAppointment({ ...old, status: 'Close' }).status).toBe('Close');
+    expect(mapAppointment({ ...old, status: 'Cancel' }).status).toBe('Cancel');
+  });
+
+  test('an old-app appointment with an end time in `to` becomes whole hours', () => {
+    const base = { ID: 'A3', patientName: 'Ravi', from: '12:30', status: 'Active' };
+    expect(mapAppointment({ ...base, to: '14:30' })).toMatchObject({
+      hours: '2', to: '02:30 PM',
+    });
+    expect(mapAppointment({ ...base, to: '15:10' }).hours).toBe('3');
+    expect(mapAppointment({ ...base, from: '23:00', to: '01:00' }).hours).toBe('2');
+    expect(mapAppointment({ ...base, to: '3' })).toMatchObject({ hours: '3', to: '03:30 PM' });
+    expect(mapAppointment({ ...base, to: '' }).hours).toBe('1');
+  });
+
+  test('to-dos read both the documented and the real server field names', () => {
+    expect(mapTodo({ ID: 'T1', todo: 'Call lab', completed: true })).toEqual({
+      id: 'T1', text: 'Call lab', done: true,
+    });
+    expect(mapTodo({ id: 7, taskText: ' Check list ', completed: false })).toEqual({
+      id: '7', text: 'Check list', done: false,
+    });
+    expect(mapTodo({ id: 8, taskText: null }).text).toBe('');
+  });
+
+  test('adding a to-do sends the text under both names the server may read', async () => {
+    setSession({ token: 'abc', email: 'a@h.com', userName: 'doc' });
+    global.fetch = jest.fn(() => Promise.resolve(reply({ code: 2000, data: {} })));
+    await addTodo('Prepare checklist');
+    const body = JSON.parse(global.fetch.mock.calls[0][1].body);
+    expect(body).toMatchObject({ todo: 'Prepare checklist', taskText: 'Prepare checklist' });
+    setSession(null);
+    delete global.fetch;
   });
 
   test('credit balance adds top-ups and subtracts the rest', () => {

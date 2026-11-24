@@ -64,5 +64,32 @@ test('one appointment is counted in the singular, and a missing surgeon leaves n
 test('no appointments shows the empty message and no list', () => {
   const tree = render([]);
   expect(tree.root.findAllByType(ScrollView)).toHaveLength(0);
-  expect(textOf(tree)).toContain('No matching upcoming appointments');
+  expect(textOf(tree)).toContain('No upcoming appointments');
+  expect(textOf(tree)).not.toContain('No matching');
+});
+
+test('a past-dated active appointment shows as Overdue; cancelled ones stay hidden', () => {
+  const list = make(3);
+  list[0].date = '2020-01-01';
+  list[0].patientName = 'Missed';
+  list[2].status = 'Cancel';
+  list[2].patientName = 'Gone';
+  const text = textOf(render(list));
+  expect(text).toContain('Overdue');
+  expect(text).toContain('Scheduled');
+  expect(text).not.toContain('Gone');
+  expect(text.indexOf('Missed')).toBeLessThan(text.indexOf('Patient 2'));
+});
+
+test('appointments are listed by day, then by time of day', () => {
+  const list = make(3);
+  list[0].from = '02:00 PM';
+  list[0].patientName = 'Afternoon';
+  list[1].from = '08:30 AM';
+  list[1].patientName = 'Morning';
+  list[2].date = '2999-01-01';
+  list[2].patientName = 'Later';
+  const text = textOf(render(list));
+  expect(text.indexOf('Morning')).toBeLessThan(text.indexOf('Afternoon'));
+  expect(text.indexOf('Afternoon')).toBeLessThan(text.indexOf('Later'));
 });
