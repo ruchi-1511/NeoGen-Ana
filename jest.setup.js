@@ -49,3 +49,11 @@ jest.mock('react-native-linear-gradient', () => 'LinearGradient');
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest'),
 );
+
+// Offline mode: the phone database is replaced by an in-memory one, and the network watcher by NetInfo's own mock.
+jest.mock('./src/offline/sqliteStore', () => ({
+  createSqliteStore: () => require('./src/offline/memoryStore').createMemoryStore(),
+}));
+jest.mock('@react-native-community/netinfo', () =>
+  require('@react-native-community/netinfo/jest/netinfo-mock.js'),
+);

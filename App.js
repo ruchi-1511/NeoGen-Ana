@@ -18,6 +18,7 @@ import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { ToastProvider } from './src/context/ToastContext';
 import { AuthProvider } from './src/context/AuthContext';
 import { CaseProvider } from './src/context/CaseContext';
+import { SyncProvider } from './src/context/SyncContext';
 import AppNavigator from './src/navigation/AppNavigator';
 import AppStatusBar from './src/components/layout/AppStatusBar';
 
@@ -40,9 +41,11 @@ function RootApp() {
       <AppStatusBar background={colors.background} />
       <ToastProvider>
         <AuthProvider>
-          <CaseProvider>
-            <AppNavigator />
-          </CaseProvider>
+          <SyncProvider>
+            <CaseProvider>
+              <AppNavigator />
+            </CaseProvider>
+          </SyncProvider>
         </AuthProvider>
       </ToastProvider>
     </SafeAreaView>

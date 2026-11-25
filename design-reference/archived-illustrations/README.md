@@ -8,3 +8,6 @@ syringe, report card with hospital), kept at the user's request when they were r
 
 To restore: copy `TutorialIllustrations.v1.js` over `src/components/illustrations/TutorialIllustrations.js`
 (and `useBackdrop.v1.js` over `useBackdrop.js`). The pictures are drawn with react-native-svg and use only fixed colours.
+
+## Also archived
+- `LoginHeroIllustration.v1.js` - an older Login artwork component nothing imported (moved out of `src`, unused).

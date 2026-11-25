@@ -1,12 +1,16 @@
 import { BASE_URL, REQUEST_TIMEOUT_MS } from './config';
+import { setServerReachable } from '../offline/network';
 
 export const SUCCESS_CODE = 2000;
 
 export class ApiError extends Error {
-  constructor(message, code = 0) {
+  // `network` is true when the server could not be reached at all (no connection, timeout),
+  // as opposed to the server answering with an error. Offline mode keys off this flag.
+  constructor(message, code = 0, { network = false } = {}) {
     super(message);
     this.name = 'ApiError';
     this.code = code;
+    this.network = network;
   }
 }
 
@@ -48,6 +52,7 @@ export async function post(path, body = {}, { auth = true } = {}) {
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let json;
   let status = 200;
+  let answered = false;
   try {
     const res = await fetch(`${BASE_URL}${path}`, {
       method: 'POST',
@@ -55,6 +60,8 @@ export async function post(path, body = {}, { auth = true } = {}) {
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
+    answered = true;
+    setServerReachable(true);
     status = res.status;
     json = await res.json();
   } catch (e) {
@@ -63,10 +70,14 @@ export async function post(path, body = {}, { auth = true } = {}) {
       if (onSessionExpired) onSessionExpired();
       throw new ApiError(SESSION_EXPIRED_MESSAGE, 401);
     }
+    // A reply that is not JSON still means the server answered; only silence means unreachable.
+    if (!answered) setServerReachable(false);
     throw new ApiError(
       e && e.name === 'AbortError'
         ? 'The server took too long to respond.'
         : 'Cannot reach the server. Check your connection.',
+      0,
+      { network: true },
     );
   } finally {
     clearTimeout(timer);

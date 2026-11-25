@@ -1,6 +1,6 @@
 # Offline mode — plan (not built yet)
 
-Status: **planning only, no code written.** Written 2026-11-20.
+Status: **built 2026-11-25 (all rollout steps in one go), tested in Jest only; needs one full Android rebuild, then a phone test in airplane mode.** Written 2026-11-20; see `CLAUDE.md` (Offline mode) for how it works.
 Nothing about offline existed before this file (checked `docs/`, `CLAUDE.md`, `design-reference/`, `src/Reference/api`, `src/` and `package.json`: no mention, no network-status / database / encryption library).
 
 ## Decisions made (by the user)
@@ -10,7 +10,9 @@ Nothing about offline existed before this file (checked `docs/`, `CLAUDE.md`, `d
 | Typical outage | **Whole shifts with no network** |
 | Same case changed on the server while the phone was offline | **Ask the doctor** (per stage: keep mine / use server's), never overwrite silently |
 
-Still open: (1) is it acceptable to store patient records on the phone, and must they be encrypted? (2) can step 1 and 2 of the rollout ship before offline new patients and appointments?
+Decided 2026-11-25: build everything at once, no encryption for now, add native libraries (`@op-engineering/op-sqlite`, `@react-native-community/netinfo`).
+
+Was open: (1) is it acceptable to store patient records on the phone, and must they be encrypted? (2) can step 1 and 2 of the rollout ship before offline new patients and appointments?
 
 ## What the server allows (read from `D:\suriya\patientMgtAPI-nestjs`, read-only)
 - `patient.service.ts save()`: `const ID = data.ID || uuidv4()`, key `PAT-<ID>`. **The phone can create the ID itself**; the first save with a new ID creates the patient, later saves update it.
@@ -89,3 +91,7 @@ Still open: (1) is it acceptable to store patient records on the phone, and must
 - Which database library (check React Native 0.87 support and encryption options before choosing).
 - Whether doctors can sign out offline while changes are waiting (suggested: warn, then keep the queue).
 - How long to keep closed cases in the local store.
+
+## Built vs. still to do (2026-11-25)
+- Built: SQLite store with a memory fallback for tests, cached lists and cases, prefetch of every open case, outbox with coalescing, automatic sync (sign-in, reconnect, app foreground, 45 s timer), offline new patients and appointments with client IDs, three-way merge with a per-stage conflict screen, banner and Sync screen, sign-out keeps unsynced work.
+- To do: rebuild the Android app, then test on a phone in airplane mode (open case, edit, close case, new patient, new appointment, reconnect, force a conflict from a second device); SQLCipher encryption later; a closed-case retention rule (closed cases are only cached when opened); To-Do tick / delete still local.

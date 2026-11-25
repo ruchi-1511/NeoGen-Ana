@@ -17,6 +17,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useCase } from '../../context/CaseContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { useSync } from '../../context/SyncContext';
 import { STAGES } from '../../navigation/stages';
 import { DrawerRow } from './DrawerItem';
 import { font } from '../../utils/typography';
@@ -30,6 +31,7 @@ const ROUTE_ITEM = {
   Dashboard: 'dashboard',
   Home: 'dashboard',
   ProcedureList: 'dashboard',
+  SyncStatus: 'dashboard',
   Appointment: 'appointment',
   Profile: 'profile',
   ChangePassword: 'profile',
@@ -49,6 +51,7 @@ export default function AppDrawerContent(props) {
   const { last } = useCase();
   const { user, signOut, displayName, profile } = useAuth();
   const toast = useToast();
+  const { items: waitingChanges } = useSync();
 
   useEffect(() => {
     if (ROUTE_ITEM[currentRouteName]) {
@@ -88,7 +91,11 @@ export default function AppDrawerContent(props) {
   const handleLogout = () =>
     confirm({
       title: 'Sign out?',
-      message: 'You will need to log in again to continue.',
+      message: waitingChanges.length
+        ? `${waitingChanges.length} ${
+            waitingChanges.length === 1 ? 'change is' : 'changes are'
+          } not synced yet. They stay on this phone and are sent after you sign in again.`
+        : 'You will need to log in again to continue.',
       confirmLabel: 'Sign out',
       icon: 'signout',
       onConfirm: () => {

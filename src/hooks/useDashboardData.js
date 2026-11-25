@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import { useSync } from '../context/SyncContext';
 import {
   getPatients,
   getAppointments,
@@ -15,6 +16,7 @@ import {
 
 /** Loads everything the Dashboard shows. Each list fails on its own, so one bad call does not blank the page. */
 export default function useDashboardData() {
+  const { prefetch } = useSync();
   const [state, setState] = useState({
     loading: true,
     error: '',
@@ -59,7 +61,9 @@ export default function useDashboardData() {
       credits:
         cred.status === 'fulfilled' ? creditBalance(cred.value) : prev.credits,
     }));
-  }, []);
+    // With the list fresh, keep every open case on the phone for a shift without network.
+    if (pat.status === 'fulfilled') prefetch();
+  }, [prefetch]);
 
   // Drawer screens stay mounted, so refresh every time the Dashboard is shown.
   useFocusEffect(

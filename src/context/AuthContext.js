@@ -11,6 +11,7 @@ import { getItemWithRetry } from '../utils/storage';
 import { clearAllDrafts } from '../utils/drafts';
 import { fullNameOf } from '../utils/names';
 import { setSession } from '../api/client';
+import { ownerOf, purgeOwnerCache } from '../offline/cache';
 import { login, getUsers } from '../api/endpoints';
 
 const KEY = 'userdata';
@@ -95,6 +96,7 @@ export function AuthProvider({ children }) {
   // Signing out on purpose also removes the unsaved-entry drafts; a session that expired keeps them
   // (`keepDrafts`) so the doctor finds them after signing in again.
   const signOut = useCallback(async ({ keepDrafts = false } = {}) => {
+    const owner = ownerOf();
     setSession(null);
     setUser(null);
     try {
@@ -102,7 +104,15 @@ export function AuthProvider({ children }) {
     } catch (e) {
       // ignore
     }
-    if (!keepDrafts) await clearAllDrafts();
+    if (!keepDrafts) {
+      await clearAllDrafts();
+      // The saved copy of this doctor's data goes too, except cases (and outbox rows) that are not synced yet.
+      try {
+        await purgeOwnerCache(owner);
+      } catch (e) {
+        // ignore
+      }
+    }
   }, []);
 
   // The name shown in the app: the doctor's real name, the login name until the user list arrives.

@@ -15,6 +15,7 @@ jest.mock('@react-navigation/native', () => {
   return {
     useFocusEffect: cb => R.useEffect(cb, [cb]),
     useNavigation: () => ({}),
+    useRoute: () => ({ name: 'ProcedureList' }),
   };
 });
 jest.mock('../src/navigation/flow', () => ({ useHardwareBack: jest.fn() }));

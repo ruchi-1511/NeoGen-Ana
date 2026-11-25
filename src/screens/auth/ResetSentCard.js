@@ -98,6 +98,8 @@ export default function ResetSentCard({ email, onReturn, onResend }) {
       <TouchableOpacity
         onPress={onResend}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="Resend reset link"
         hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
         style={{ marginTop: 16 }}
       >

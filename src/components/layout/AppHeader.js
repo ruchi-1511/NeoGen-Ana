@@ -5,6 +5,7 @@ import { Menu, ChevronLeft } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { font } from '../../utils/typography';
 import StatusPill from '../ui/StatusPill';
+import SyncBanner from '../feedback/SyncBanner';
 
 /** 44px square icon button used in the header (menu, notifications...). */
 export function HeaderIconButton({ onPress, accessibilityLabel, children }) {
@@ -37,7 +38,7 @@ export function HeaderIconButton({ onPress, accessibilityLabel, children }) {
  * Top bar: menu button (opens the drawer) or, with `onBack`, a back button;
  * centered title with optional subtitle (`badge` = { label, tone } puts a slim status pill to its right), and a right-side slot.
  */
-export default function AppHeader({ title, subtitle, right, onBack, badge }) {
+function HeaderBar({ title, subtitle, right, onBack, badge }) {
   const { colors } = useTheme();
   const navigation = useNavigation();
 
@@ -103,5 +104,15 @@ export default function AppHeader({ title, subtitle, right, onBack, badge }) {
 
       {right || <View style={{ width: 38, height: 38 }} />}
     </View>
+  );
+}
+
+/** The top bar, with the offline / sync banner under it when there is something to say. */
+export default function AppHeader(props) {
+  return (
+    <>
+      <HeaderBar {...props} />
+      <SyncBanner />
+    </>
   );
 }

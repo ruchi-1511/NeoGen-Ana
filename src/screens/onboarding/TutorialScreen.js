@@ -154,6 +154,8 @@ export default function TutorialScreen({ navigation }) {
             <TouchableOpacity
               onPress={handleComplete}
               activeOpacity={0.6}
+              accessibilityRole="button"
+              accessibilityLabel="Skip the tutorial"
               style={{
                 position: 'absolute',
                 right: 20,
@@ -224,6 +226,9 @@ export default function TutorialScreen({ navigation }) {
                   key={index}
                   onPress={() => handleDotPress(index)}
                   activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Go to slide ${index + 1} of ${SLIDES.length}`}
+                  accessibilityState={{ selected: isActive }}
                   hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
                   style={{
                     height: 5,

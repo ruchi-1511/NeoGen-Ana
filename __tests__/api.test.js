@@ -1,5 +1,11 @@
 import { post, setSession, setSessionExpiredHandler, ApiError } from '../src/api/client';
-import { addTodo } from '../src/api/endpoints';
+import { addTodo } from '../src/api/remote';
+import {
+  isOnline,
+  onNetworkChange,
+  probeServer,
+  setOnlineForTest,
+} from '../src/offline/network';
 import {
   mapAppointment,
   mapTodo,
@@ -15,6 +21,7 @@ describe('api client', () => {
   afterEach(() => {
     setSession(null);
     delete global.fetch;
+    setOnlineForTest(true);
   });
 
   test('returns data on code 2000 and sends token + login fields', async () => {
@@ -74,6 +81,31 @@ describe('api client', () => {
   test('network failure becomes an ApiError', async () => {
     global.fetch = jest.fn(() => Promise.reject(new Error('down')));
     await expect(post('/x')).rejects.toBeInstanceOf(ApiError);
+  });
+
+  test('a failed request marks the server unreachable; any answer, or a probe, brings it back', async () => {
+    const changes = [];
+    const stop = onNetworkChange(value => changes.push(value));
+    global.fetch = jest.fn(() => Promise.reject(new Error('down')));
+    await expect(post('/x')).rejects.toMatchObject({ network: true });
+    expect(isOnline()).toBe(false);
+    // the server answers a probe (even with an error page): the app is online again
+    global.fetch = jest.fn(() => Promise.resolve({ status: 404 }));
+    expect(await probeServer()).toBe(true);
+    expect(isOnline()).toBe(true);
+    // a server error is an answer, not an outage
+    global.fetch = jest.fn(() => Promise.resolve({ status: 500, json: () => Promise.reject(new SyntaxError('x')) }));
+    await expect(post('/x')).rejects.toBeInstanceOf(ApiError);
+    expect(isOnline()).toBe(true);
+    expect(changes).toEqual([false, true]);
+    stop();
+  });
+
+  test('a probe that gets no answer leaves the app offline', async () => {
+    global.fetch = jest.fn(() => Promise.reject(new Error('down')));
+    await expect(post('/x')).rejects.toBeInstanceOf(ApiError);
+    expect(await probeServer()).toBe(false);
+    expect(isOnline()).toBe(false);
   });
 });
 
