@@ -12,12 +12,21 @@ import {
   getCase,
   setCase,
   getDirtyCases,
+  keepInList,
   markSynced,
 } from '../offline/cache';
 import { enqueue, findItem, listItems } from '../offline/outbox';
 import { makeId } from '../offline/ids';
+import { appointmentSaved } from '../offline/appointmentEvents';
 
-export { flattenList, login, forgotPassword, changePassword } from './remote';
+export {
+  flattenList,
+  login,
+  forgotPassword,
+  getLiveSession,
+  changePassword,
+  NO_CREDITS_CODE,
+} from './remote';
 
 const offlineError = () =>
   new ApiError(
@@ -93,6 +102,8 @@ export async function getTodos() {
 
 export const getUsers = () => readList('users', remote.getUsers);
 export const getCreditHistory = () => readList('credits', remote.getCreditHistory);
+/** `{ sufficient, totalCredits, usedCredits, remainingCredits }`; offline, the last answer kept on the phone. */
+export const checkCredits = () => readList('creditCheck', remote.checkCredits);
 
 // --- Appointments and to-dos ---
 /** Create, or update when `appointment.ID` is set. A new appointment gets its ID here, so it works offline. */
@@ -103,24 +114,30 @@ export async function saveAppointment(appointment) {
   if (isOnline() && !waiting) {
     try {
       await remote.saveAppointment(body);
+      await keepInList('appointments', body);
+      appointmentSaved();
       return { ID };
     } catch (e) {
       if (!e.network) throw e;
     }
   }
   await enqueue('appointment.save', ID, body, { isNew: !appointment.ID });
+  appointmentSaved();
   return { ID, queued: true };
 }
 
 export async function addTodo(todo, completed = false) {
+  // A send that dies on the way (timeout, dropped signal) may still have reached the server.
+  let mayBeSent = false;
   if (isOnline()) {
     try {
       return await remote.addTodo(todo, completed);
     } catch (e) {
       if (!e.network) throw e;
+      mayBeSent = true;
     }
   }
-  await enqueue('todo.add', makeId(), { todo, taskText: todo, completed });
+  await enqueue('todo.add', makeId(), { todo, taskText: todo, completed, mayBeSent });
   return { queued: true };
 }
 
@@ -162,6 +179,9 @@ export async function savePatient(record) {
         base: { ...((entry && entry.base) || {}), ...body },
         dirty: false,
       });
+      await keepInList('patients', body);
+      // A new case uses a credit: refresh the saved count, without holding up the save.
+      if (!record.ID) checkCredits().catch(() => {});
       return { ID };
     } catch (e) {
       if (!e.network) throw e;
@@ -177,3 +197,46 @@ export async function savePatient(record) {
   });
   return { ID, queued: true };
 }
+
+/**
+ * Cancels a procedure (the server refunds 1 credit). Never queued: it changes the credit balance,
+ * so it needs the server now, and a case with changes still waiting must be uploaded first.
+ */
+export async function cancelPatient(id, reason = '') {
+  const ID = String(id);
+  if (!isOnline()) {
+    throw new ApiError('You need to be online to cancel a procedure.', 0, { network: true });
+  }
+  if (await findItem('patient.save', ID)) {
+    throw new ApiError('Upload this case\'s changes first, then cancel it.', 0);
+  }
+  try {
+    await remote.cancelPatient(ID, reason.trim());
+  } catch (e) {
+    if (e.status === 404) {
+      throw new ApiError('Cancelling is not available on this server yet.', 0, { status: 404 });
+    }
+    throw e;
+  }
+  const changed = { procedureCompleted: 'cancelled' };
+  await keepInList('patients', { ID, ...changed });
+  const entry = await getCase(ID);
+  if (entry) {
+    await setCase(ID, {
+      ...entry,
+      record: { ...entry.record, ...changed },
+      base: { ...entry.base, ...changed },
+    });
+  }
+  // The refunded credit: refresh the saved count.
+  checkCredits().catch(() => {});
+}
+
+export {
+  getNotifications,
+  getUnreadCount,
+  markNotificationRead,
+  markAllNotificationsRead,
+  registerPushToken,
+  unregisterPushToken,
+} from './remote';

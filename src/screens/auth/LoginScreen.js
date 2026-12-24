@@ -27,6 +27,8 @@ import {
   compactErrors,
   hasErrors,
 } from '../../utils/validators';
+import InlineWarning from '../../components/feedback/InlineWarning';
+import { SESSION_MESSAGES } from '../../utils/accountStatus';
 import ThemedInput from '../../components/form/ThemedInput';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import LoginHeroBackgroundSvg from '../../components/illustrations/LoginHeroBackgroundSvg';
@@ -37,7 +39,7 @@ import BrandLogo from '../../components/ui/BrandLogo';
 import LoadingOverlay from '../../components/feedback/LoadingOverlay';
 import KeyboardAvoider from '../../components/layout/KeyboardAvoider';
 
-export default function LoginScreen({ navigation }) {
+export default function LoginScreen({ navigation, route }) {
   const { colors, isDark } = useTheme();
   const { width } = useWindowDimensions();
 
@@ -48,6 +50,8 @@ export default function LoginScreen({ navigation }) {
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  // Why the app signed the doctor out, shown until they sign in again.
+  const [reason, setReason] = useState(route?.params?.reason);
   const { signIn } = useAuth();
   const toast = useToast();
 
@@ -58,6 +62,7 @@ export default function LoginScreen({ navigation }) {
   };
 
   const handleLogin = async () => {
+    setReason(undefined);
     const found = compactErrors({
       email: checkEmail(email),
       userName: checkUsername(userName),
@@ -166,6 +171,8 @@ export default function LoginScreen({ navigation }) {
                 Sign in to manage perioperative anesthesia records
               </Text>
             </View>
+
+            <InlineWarning message={SESSION_MESSAGES[reason]} marginBottom={16} />
 
             <ThemedInput
               kind="email"

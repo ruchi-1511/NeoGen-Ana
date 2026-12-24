@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { withRequiredStar } from './labelText';
 import {
   View,
@@ -18,6 +18,7 @@ import { font } from '../../utils/typography';
 import { radius, shadow, FIELD_BORDER } from '../../utils/theme';
 import { placeholderColor } from '../../utils/colors';
 import ThemedInput from './ThemedInput';
+import { ReadOnlyContext, EMPTY_MARK } from './ReadOnlyContext';
 
 // Lists longer than this get a search box.
 const SEARCH_FROM = 8;
@@ -33,7 +34,7 @@ const EDGE = 8;
  */
 export default function SelectField({
   label,
-  value,
+  value: rawValue,
   options,
   onChange,
   placeholder = 'Select',
@@ -45,7 +46,11 @@ export default function SelectField({
   error,
   marginBottom,
 }) {
+  // A record may hold a number where the option is text ("2").
+  const value = typeof rawValue === 'number' ? String(rawValue) : rawValue;
   const { colors } = useTheme();
+  const readOnly = useContext(ReadOnlyContext);
+  const hint = readOnly ? EMPTY_MARK : placeholder;
   const { height: windowHeight } = useWindowDimensions();
   const { bottom: navBottom } = useSafeAreaInsets();
   const anchorRef = useRef(null);
@@ -126,9 +131,9 @@ export default function SelectField({
                 strongIcon={strongIcon}
                 iconTone={iconTone}
                 leftIcon={leftIcon}
-                rightIcon={ChevronDown}
+                rightIcon={readOnly ? undefined : ChevronDown}
                 value={value}
-                placeholder={placeholder}
+                placeholder={hint}
                 editable={false}
                 error={error}
                 {...(marginBottom != null ? { marginBottom } : null)}
@@ -172,13 +177,15 @@ export default function SelectField({
                       : placeholderColor(colors),
                   }}
                 >
-                  {value || placeholder}
+                  {value || hint}
                 </Text>
-                <ChevronDown
-                  size={16}
-                  color={colors.textMuted}
-                  strokeWidth={2.4}
-                />
+                {readOnly ? null : (
+                  <ChevronDown
+                    size={16}
+                    color={colors.textMuted}
+                    strokeWidth={2.4}
+                  />
+                )}
               </View>
             </View>
           )}

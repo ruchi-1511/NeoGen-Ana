@@ -1,7 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Keyboard, KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
 
-const GAP = 12; // space kept between the focused field and the keyboard
+const GAP = 12; // space kept above a lifted field
+// Space kept under the typed line: the input is measured, not its box, so this covers the box's
+// bottom edge and the error message under it.
+const GAP_BELOW = 40;
 
 /**
  * Keeps the focused field visible above the keyboard (every screen and bottom
@@ -45,7 +48,7 @@ export default function KeyboardAvoider({ children, style }) {
           // position the field would have without any lift
           const top = y + target.current;
           const bottom = top + h;
-          const need = Math.max(0, bottom + GAP - kbTop.current);
+          const need = Math.max(0, bottom + GAP_BELOW - kbTop.current);
           const room = Math.max(0, top - boxY - GAP); // never push the field above the box
           setLift(Math.min(need, room));
         });

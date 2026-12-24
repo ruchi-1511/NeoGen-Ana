@@ -196,8 +196,13 @@ export default function TutorialScreen({ navigation }) {
               transform: [{ translateX }],
             }}
           >
-            {SLIDES.map(item => (
-              <TutorialSlide key={item.id} item={item} width={width} />
+            {SLIDES.map((item, index) => (
+              <TutorialSlide
+                key={item.id}
+                item={item}
+                width={width}
+                active={index === currentIndex}
+              />
             ))}
           </Animated.View>
         </View>

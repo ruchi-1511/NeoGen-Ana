@@ -9,10 +9,13 @@ import { BASE_URL, PROBE_TIMEOUT_MS } from '../api/config';
 // It starts as "online" so the first request is always tried.
 let connected = true;
 let serverReachable = true;
+// The doctor's own choice ("Work offline" in the drawer): while on, the app acts as if there were no
+// connection, whatever the phone or the server says, and the API client sends nothing.
+let workOffline = false;
 const listeners = new Set();
 let stop = null;
 
-const effective = () => connected && serverReachable;
+const effective = () => !workOffline && connected && serverReachable;
 
 const emitIfChanged = before => {
   const after = effective();
@@ -33,8 +36,19 @@ export const setServerReachable = value => {
   emitIfChanged(before);
 };
 
+/** Turns the doctor's "Work offline" choice on or off (listeners hear the change like any other). */
+export const setWorkOffline = value => {
+  const next = Boolean(value);
+  if (next === workOffline) return;
+  const before = effective();
+  workOffline = next;
+  emitIfChanged(before);
+};
+export const isWorkOffline = () => workOffline;
+
 /** A quick check that the server answers (any HTTP answer counts). Marks it reachable when it does. */
 export const probeServer = async () => {
+  if (workOffline) return false;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
   try {
@@ -66,6 +80,7 @@ export const onNetworkChange = fn => {
 /** Used by tests. */
 export const setOnlineForTest = value => {
   connected = value;
+  workOffline = false;
   serverReachable = true;
   listeners.forEach(fn => fn(effective()));
 };

@@ -37,3 +37,21 @@ test('asks first when a step holds unsaved entries', () => {
   act(() => guard(go));
   expect(go).not.toHaveBeenCalled();
 });
+
+test('after Leave it does not ask again, until something new is typed or a case screen is back', () => {
+  mount();
+  act(() => ctx.setStageUnsaved('Monitoring:lost', true));
+  act(() => ctx.acceptLeave());
+  const go = jest.fn();
+  act(() => guard(go));
+  expect(go).toHaveBeenCalledTimes(1);
+
+  act(() => ctx.resumeCase());
+  act(() => guard(go));
+  expect(go).toHaveBeenCalledTimes(1);
+
+  act(() => ctx.acceptLeave());
+  act(() => ctx.setStageUnsaved('Duration', true));
+  act(() => guard(go));
+  expect(go).toHaveBeenCalledTimes(1);
+});

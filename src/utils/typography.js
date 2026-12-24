@@ -13,8 +13,19 @@ const FAMILY_BY_WEIGHT = {
 // whole app; screens keep writing the design size.
 export const SMALL_LIMIT = 13;
 export const SMALL_BOOST = 1;
+
+// Text size chosen in Profile > Appearance (the phone's own font size is ignored, see App.js). Every
+// size drawn through font() and `typography` is multiplied by it; ThemeContext sets it before the
+// screens draw again, so a change shows at once.
+export const TEXT_SIZES = { small: 0.9, normal: 1, large: 1.15 };
+let textScale = 1;
+export const setTextScale = name => {
+  textScale = TEXT_SIZES[name] || 1;
+};
+const scaled = size => (textScale === 1 ? size : Math.round(size * textScale * 2) / 2);
+
 export const readable = size =>
-  size <= SMALL_LIMIT ? size + SMALL_BOOST : size;
+  scaled(size <= SMALL_LIMIT ? size + SMALL_BOOST : size);
 
 /**
  * font(size, weight) -> { fontSize, fontFamily, fontWeight }
@@ -90,11 +101,17 @@ const baseTypography = {
   },
 };
 
-export const typography = Object.fromEntries(
-  Object.entries(baseTypography).map(([name, style]) => [
-    name,
-    { ...style, fontSize: readable(style.fontSize) },
-  ]),
-);
+// Getters, so each read follows the current text size.
+export const typography = {};
+Object.entries(baseTypography).forEach(([name, style]) => {
+  Object.defineProperty(typography, name, {
+    enumerable: true,
+    get: () => ({
+      ...style,
+      fontSize: readable(style.fontSize),
+      lineHeight: scaled(style.lineHeight),
+    }),
+  });
+});
 
 export default typography;

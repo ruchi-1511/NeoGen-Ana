@@ -8,9 +8,13 @@ import SectionCard, { EmptyState } from '../../components/ui/SectionCard';
 import SearchBar from '../../components/form/SearchBar';
 import FilterChip from '../../components/ui/FilterChip';
 import StatusPill from '../../components/ui/StatusPill';
-import { STATUS_FILTERS, STATUS_TONE } from './appointmentHelpers';
+import { STATUS_FILTERS, STATUS_TONE, statusLabel } from './appointmentHelpers';
+import { useAuth } from '../../context/AuthContext';
+import { doctorLabel } from '../../utils/names';
+import Animated from 'react-native-reanimated';
+import { rowEntering } from '../../utils/motion';
 
-/** All Appointments card: search, status chips and the list with edit / delete. */
+/** Appointments card (the picked day, or all): search, status chips and the list with edit / delete. */
 export default function AppointmentList({
   filteredAppointments,
   filterByDate,
@@ -24,9 +28,10 @@ export default function AppointmentList({
   onDelete,
 }) {
   const { colors } = useTheme();
+  const { users } = useAuth();
   return (
     <SectionCard
-      title="All Appointments"
+      title={filterByDate ? "Day's Appointments" : 'All Appointments'}
       subtitle={
         filterByDate
           ? `${formatDateLabel(selectedKey)} • ${
@@ -48,7 +53,7 @@ export default function AppointmentList({
               <FilterChip
                 soft
                 key={filter}
-                label={filter}
+                label={statusLabel(filter)}
                 selected={selectedStatus === filter}
                 onPress={() => onStatusChange(filter)}
               />
@@ -63,8 +68,8 @@ export default function AppointmentList({
         filteredAppointments.map((item, index) => {
           const isLast = index === filteredAppointments.length - 1;
           return (
+            <Animated.View key={item.id} entering={rowEntering(index)}>
             <View
-              key={item.id}
               className="flex-row items-center justify-between"
               style={{
                 paddingHorizontal: 16,
@@ -133,14 +138,16 @@ export default function AppointmentList({
                     marginTop: 2,
                   }}
                 >
-                  {item.hospitalName} • Doctor: {item.associatedDoctor}
+                  {[item.hospitalName, item.associatedDoctor ? `Doctor: ${doctorLabel(item.associatedDoctor, users)}` : '']
+                    .filter(Boolean)
+                    .join(' • ') || '—'}
                 </Text>
               </View>
 
               <View className="items-end" style={{ gap: 8 }}>
                 <View style={{ alignSelf: 'flex-end' }}>
                   <StatusPill
-                    label={item.status}
+                    label={statusLabel(item.status)}
                     tone={STATUS_TONE[item.status]}
                   />
                 </View>
@@ -168,27 +175,31 @@ export default function AppointmentList({
                     />
                   </TouchableOpacity>
 
-                  <TouchableOpacity
-                    onPress={() => onDelete(item.id)}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Delete appointment for ${item.patientName}`}
-                    hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-                    className="items-center justify-center"
-                    style={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: 8,
-                      backgroundColor: colors.errorSoft,
-                      borderWidth: 1,
-                      borderColor: colors.errorBorder,
-                    }}
-                  >
-                    <Trash2 size={14} color={colors.error} strokeWidth={2.4} />
-                  </TouchableOpacity>
+                  {/* A cancelled appointment has nothing left to delete. */}
+                  {item.status === 'Cancel' ? null : (
+                    <TouchableOpacity
+                      onPress={() => onDelete(item.id)}
+                      activeOpacity={0.7}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Delete appointment for ${item.patientName}`}
+                      hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+                      className="items-center justify-center"
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 8,
+                        backgroundColor: colors.errorSoft,
+                        borderWidth: 1,
+                        borderColor: colors.errorBorder,
+                      }}
+                    >
+                      <Trash2 size={14} color={colors.error} strokeWidth={2.4} />
+                    </TouchableOpacity>
+                  )}
                 </View>
               </View>
             </View>
+            </Animated.View>
           );
         })
       )}

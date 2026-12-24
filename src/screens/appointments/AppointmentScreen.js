@@ -4,12 +4,14 @@ import { useFocusEffect } from '@react-navigation/native';
 import { getAppointments, saveAppointment } from '../../api/endpoints';
 import { mapAppointment, appointmentToApi } from '../../utils/apiMappers';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
+import { doctorLabel } from '../../utils/names';
 import SafeAreaView from '../../components/layout/SafeArea';
 import { Clock, Calendar, CheckCircle2, XCircle } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import AppHeader from '../../components/layout/AppHeader';
 import { formatDateLabel, formatLongDate } from '../../components/form/CalendarPicker';
-import StatCard from '../../components/ui/StatCard';
+import StatCard, { StatRow } from '../../components/ui/StatCard';
 import AppointmentFormModal, {
   EMPTY_APPOINTMENT,
 } from '../../components/appointment/AppointmentFormModal';
@@ -25,6 +27,7 @@ import usePullRefresh from '../../hooks/usePullRefresh';
 // Sample data. Dates are relative to today so the calendar always has something to show.
 export default function AppointmentScreen({ navigation, route }) {
   const { colors } = useTheme();
+  const { users } = useAuth();
   // Set when opened from another screen (Dashboard); from the drawer it is empty.
   const from = route?.params?.from;
 
@@ -66,9 +69,14 @@ export default function AppointmentScreen({ navigation, route }) {
   // Id of the appointment being edited; null while adding a new one.
   const [editingId, setEditingId] = useState(null);
 
-  const markedKeys = useMemo(
-    () => [...new Set(appointments.map(a => a.date))],
+  // A cancelled appointment stays in the list but no longer books its day.
+  const booked = useMemo(
+    () => appointments.filter(a => a.status !== 'Cancel'),
     [appointments],
+  );
+  const markedKeys = useMemo(
+    () => [...new Set(booked.map(a => a.date))],
+    [booked],
   );
 
   const filteredAppointments = useMemo(() => {
@@ -79,13 +87,13 @@ export default function AppointmentScreen({ navigation, route }) {
         item.patientName.toLowerCase().includes(q) ||
         item.title.toLowerCase().includes(q) ||
         item.hospitalName.toLowerCase().includes(q) ||
-        item.associatedDoctor.toLowerCase().includes(q);
+        doctorLabel(item.associatedDoctor, users).toLowerCase().includes(q);
       const matchesStatus =
         selectedStatus === 'All' || item.status === selectedStatus;
       const matchesDate = !filterByDate || item.date === selectedKey;
       return matchesSearch && matchesStatus && matchesDate;
     });
-  }, [appointments, searchQuery, selectedStatus, selectedKey, filterByDate]);
+  }, [appointments, searchQuery, selectedStatus, selectedKey, filterByDate, users]);
 
   const counts = useMemo(
     () => ({
@@ -98,13 +106,18 @@ export default function AppointmentScreen({ navigation, route }) {
   );
 
   const selectedCount = useMemo(
-    () => appointments.filter(a => a.date === selectedKey).length,
+    () => booked.filter(a => a.date === selectedKey).length,
+    [booked, selectedKey],
+  );
+  // Still listed for the day, so the summary names them too.
+  const cancelledCount = useMemo(
+    () => appointments.filter(a => a.date === selectedKey && a.status === 'Cancel').length,
     [appointments, selectedKey],
   );
   const isTodaySelected = selectedKey === dayKey(0);
   const todayCount = useMemo(
-    () => appointments.filter(a => a.date === dayKey(0)).length,
-    [appointments],
+    () => booked.filter(a => a.date === dayKey(0)).length,
+    [booked],
   );
 
   const handleSelectDay = key => {
@@ -197,13 +210,13 @@ export default function AppointmentScreen({ navigation, route }) {
             title="Plan your day."
             subtitle="Pick a date on the calendar to review or schedule OT appointments."
             icon={Calendar}
-            tag={`${String(todayCount).padStart(2, '0')} today`}
+            tag={todayCount ? `${todayCount} today` : 'None today'}
           />
 
           {/* ── Stats (same tiles as Dashboard) ────────────────── */}
-          <View
-            className="flex-row"
-            style={{ marginHorizontal: 16, marginTop: 12, gap: 8 }}
+          <StatRow
+            values={[counts.total, counts.Active, counts.Close, counts.Cancel]}
+            style={{ marginHorizontal: 16, marginTop: 12 }}
           >
             <StatCard
               value={counts.total}
@@ -225,11 +238,11 @@ export default function AppointmentScreen({ navigation, route }) {
             />
             <StatCard
               value={counts.Cancel}
-              label="Cancelled"
+              label={'Cancel\u00ADled'}
               icon={XCircle}
               tone="error"
             />
-          </View>
+          </StatRow>
 
           <CalendarCard
             selectedKey={selectedKey}
@@ -238,6 +251,7 @@ export default function AppointmentScreen({ navigation, route }) {
             filterByDate={filterByDate}
             onToggleFilter={() => setFilterByDate(prev => !prev)}
             selectedCount={selectedCount}
+            cancelledCount={cancelledCount}
             isTodaySelected={isTodaySelected}
           />
 

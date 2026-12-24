@@ -1,7 +1,5 @@
 import React, { useEffect } from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { ThemeProvider } from '../src/context/ThemeContext';
-import TodoCard from '../src/screens/dashboard/TodoCard';
 
 jest.mock('@react-navigation/native', () => {
   const R = require('react');
@@ -12,6 +10,7 @@ jest.mock('../src/api/endpoints', () => ({
   getAppointments: jest.fn(),
   getTodos: jest.fn(),
   getCreditHistory: jest.fn(),
+  checkCredits: jest.fn(),
 }));
 
 const endpoints = require('../src/api/endpoints');
@@ -42,8 +41,38 @@ describe('useDashboardData', () => {
     endpoints.getAppointments.mockResolvedValue([
       { ID: 'A1', patientName: 'Ravi', date: '2999-01-01', from: '09:00', to: '1', status: 'Open' },
     ]);
-    endpoints.getTodos.mockResolvedValue([{ id: 1, taskText: 'Call lab', completed: false }]);
     endpoints.getCreditHistory.mockResolvedValue([{ credits: 10, type: 'Added' }]);
+    endpoints.checkCredits.mockResolvedValue({
+      sufficient: true,
+      totalCredits: 10,
+      usedCredits: 7,
+      remainingCredits: 3,
+    });
+  });
+
+  test('Credits shows what is left after used credits, falling back to the top-up history', async () => {
+    const seen = mount();
+    await flush();
+    await flush();
+    expect(seen.current.credits).toBe(3);
+    expect(seen.current.creditCheck).toEqual({ sufficient: true, total: 10, used: 7, remaining: 3 });
+
+    // A server without the check: the balance from the history, as before.
+    endpoints.checkCredits.mockRejectedValue(new Error('Not found'));
+    await act(async () => {
+      await seen.current.reload();
+    });
+    expect(seen.current.credits).toBe(10);
+  });
+
+  test('Credits is unknown, not 0, when neither the server nor the phone has a number', async () => {
+    endpoints.checkCredits.mockRejectedValue(new Error('No connection'));
+    endpoints.getCreditHistory.mockRejectedValue(new Error('No connection'));
+    const seen = mount();
+    await flush();
+    await flush();
+    expect(seen.current.loaded).toBe(true);
+    expect(seen.current.credits).toBeNull();
   });
 
   test('a failed call keeps that card\'s earlier list and names the card in the error', async () => {
@@ -51,7 +80,6 @@ describe('useDashboardData', () => {
     await flush();
     await flush();
     expect(seen.current.appointments).toHaveLength(1);
-    expect(seen.current.todos).toEqual([{ id: '1', text: 'Call lab', done: false }]);
     expect(seen.current.error).toBe('');
 
     endpoints.getAppointments.mockRejectedValue(new Error('The server took too long to respond.'));
@@ -64,50 +92,5 @@ describe('useDashboardData', () => {
     expect(seen.current.error).toBe(
       'Could not refresh appointments. The server took too long to respond.',
     );
-  });
-});
-
-describe('TodoCard', () => {
-  const textOf = tree =>
-    tree.root
-      .findAll(n => n.type === 'Text')
-      .map(n => n.props.children)
-      .flat(3)
-      .filter(t => typeof t === 'string')
-      .join('|');
-
-  const render = todos => {
-    let tree;
-    const el = list => (
-      <ThemeProvider restore={false}>
-        <TodoCard scrollRef={{ current: null }} initialTodos={list} onAddTodo={jest.fn()} />
-      </ThemeProvider>
-    );
-    act(() => {
-      tree = renderer.create(el(todos));
-    });
-    return { tree, update: list => act(() => tree.update(el(list))) };
-  };
-
-  test('an item with no text is not shown', () => {
-    const { tree } = render([
-      { id: '1', text: '', done: false },
-      { id: '2', text: 'Check list', done: false },
-    ]);
-    expect(textOf(tree)).toContain('Check list');
-    const rows = tree.root.findAll(
-      n => typeof n.type === 'string' && n.props.accessibilityRole === 'checkbox',
-    );
-    expect(rows).toHaveLength(1);
-  });
-
-  test('a tick survives a refresh that brings a new list', () => {
-    const first = [{ id: '2', text: 'Check list', done: false }];
-    const { tree, update } = render(first);
-    const box = () => tree.root.findByProps({ accessibilityRole: 'checkbox' });
-    act(() => box().props.onPress());
-    expect(box().props.accessibilityState.checked).toBe(true);
-    update([{ id: '2', text: 'Check list', done: false }]);
-    expect(box().props.accessibilityState.checked).toBe(true);
   });
 });

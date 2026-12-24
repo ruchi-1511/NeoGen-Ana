@@ -8,7 +8,13 @@ import {
   ScrollView,
 } from 'react-native';
 import SafeAreaView from '../../components/layout/SafeArea';
-import { Mail, ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react-native';
+import {
+  Mail,
+  ArrowRight,
+  ArrowLeft,
+  ShieldCheck,
+  User,
+} from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { forgotPassword } from '../../api/endpoints';
 import { useToast } from '../../context/ToastContext';
@@ -30,6 +36,7 @@ export default function ForgotPasswordScreen({ navigation }) {
   const { width } = useWindowDimensions();
 
   const [email, setEmail] = useState('');
+  const [userName, setUserName] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -45,11 +52,15 @@ export default function ForgotPasswordScreen({ navigation }) {
     }
     setLoading(true);
     try {
-      await forgotPassword(email.trim());
+      await forgotPassword(email.trim(), userName.trim());
       toast.success('Reset link sent. Check your inbox.');
       setSubmitted(true);
     } catch (e) {
-      toast.error(e.message || 'Could not send the reset link.');
+      toast.error(
+        e.status === 404
+          ? 'Password reset is not available yet. Please contact your hospital administrator.'
+          : e.message || 'Could not send the reset link.',
+      );
     } finally {
       setLoading(false);
     }
@@ -180,6 +191,22 @@ export default function ForgotPasswordScreen({ navigation }) {
                   placeholder="Enter your email address"
                   autoCapitalize="none"
                   autoComplete="email"
+                  containerStyle={{ marginBottom: 16 }}
+                />
+
+                <ThemedInput
+                  kind="username"
+                  large
+                  label="Username (optional)"
+                  uppercaseLabel
+                  strongIcon
+                  iconTone="info"
+                  leftIcon={User}
+                  value={userName}
+                  onChangeText={setUserName}
+                  placeholder="If your account has more users"
+                  autoCapitalize="none"
+                  autoComplete="username"
                   containerStyle={{ marginBottom: 16 }}
                 />
 

@@ -1,5 +1,6 @@
 import React from 'react';
-import { TouchableOpacity, Text } from 'react-native';
+import { Text } from 'react-native';
+import PressScale from './PressScale';
 import { useTheme } from '../../context/ThemeContext';
 import { font } from '../../utils/typography';
 import { radius, TOUCH_TARGET } from '../../utils/theme';
@@ -40,14 +41,16 @@ export default function ToneButton({
   const sizeStyle = SIZES[size] || SIZES.md;
 
   return (
-    <TouchableOpacity
+    <PressScale
       onPress={onPress}
       activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || title}
-      className="flex-row items-center justify-center"
       style={[
         {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
           minHeight: sizeStyle.minHeight,
           paddingHorizontal: sizeStyle.paddingHorizontal,
           borderRadius: sizeStyle.borderRadius,
@@ -67,6 +70,6 @@ export default function ToneButton({
         />
       ) : null}
       <Text style={{ ...sizeStyle.text, color: toneStyle.color }}>{title}</Text>
-    </TouchableOpacity>
+    </PressScale>
   );
 }

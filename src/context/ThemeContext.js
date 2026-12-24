@@ -10,9 +10,11 @@ import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { mergeTheme } from '../utils/colors';
 import { getItemWithRetry } from '../utils/storage';
+import { TEXT_SIZES, setTextScale } from '../utils/typography';
 
 const ThemeContext = createContext(null);
 const PREFERENCE_KEY = 'themePreference';
+const TEXT_SIZE_KEY = 'textSize';
 
 const PREFERENCES = ['light', 'dark', 'system'];
 
@@ -35,6 +37,7 @@ export const ThemeProvider = ({
     PREFERENCES.includes(initialPreference) ? initialPreference : 'system',
   );
   const systemScheme = useColorScheme();
+  const [textSize, setTextSizeState] = useState('normal');
 
   const setTheme = useCallback(next => setApiColors(next || null), []);
   const [loaded, setLoaded] = useState(!restore);
@@ -43,9 +46,17 @@ export const ThemeProvider = ({
   useEffect(() => {
     if (!restore) return undefined;
     let alive = true;
-    getItemWithRetry(PREFERENCE_KEY)
-      .then(saved => {
-        if (alive && PREFERENCES.includes(saved)) setPreferenceState(saved);
+    Promise.all([
+      getItemWithRetry(PREFERENCE_KEY).catch(() => null),
+      getItemWithRetry(TEXT_SIZE_KEY).catch(() => null),
+    ])
+      .then(([saved, size]) => {
+        if (!alive) return;
+        if (PREFERENCES.includes(saved)) setPreferenceState(saved);
+        if (TEXT_SIZES[size]) {
+          setTextScale(size);
+          setTextSizeState(size);
+        }
       })
       .catch(() => {})
       .then(() => {
@@ -64,6 +75,13 @@ export const ThemeProvider = ({
     });
   }, []);
 
+  const setTextSize = useCallback(next => {
+    if (!TEXT_SIZES[next]) return;
+    setTextScale(next); // before the redraw, so every screen draws with the new size
+    setTextSizeState(next);
+    AsyncStorage.setItem(TEXT_SIZE_KEY, next).catch(() => {});
+  }, []);
+
   let mode = preference;
   if (preference === 'system') {
     mode = systemScheme === 'dark' ? 'dark' : 'light';
@@ -77,8 +95,10 @@ export const ThemeProvider = ({
       preference,
       setPreference,
       setTheme,
+      textSize,
+      setTextSize,
     }),
-    [apiColors, mode, preference, setPreference, setTheme],
+    [apiColors, mode, preference, setPreference, setTheme, textSize, setTextSize],
   );
 
   return (

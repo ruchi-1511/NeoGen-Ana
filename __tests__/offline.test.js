@@ -1,11 +1,12 @@
 import { setSession, ApiError } from '../src/api/client';
-import { setOnlineForTest } from '../src/offline/network';
+import { setOnlineForTest, setWorkOffline, isOnline, probeServer } from '../src/offline/network';
 import { setStore } from '../src/offline/store';
 import { createMemoryStore } from '../src/offline/memoryStore';
-import { threeWay, groupConflicts } from '../src/offline/merge';
+import { threeWay, groupConflicts, labelOfKey } from '../src/offline/merge';
 import { listItems } from '../src/offline/outbox';
 import { getCase } from '../src/offline/cache';
-import { runSync, resolveConflict, prefetchOpenCases } from '../src/offline/sync';
+import { runSync, resolveConflict, prefetchOpenCases, countOpenCases } from '../src/offline/sync';
+import { savedCases } from '../src/context/SyncContext';
 import * as api from '../src/api/endpoints';
 
 jest.mock('../src/api/remote', () => ({
@@ -22,6 +23,7 @@ jest.mock('../src/api/remote', () => ({
   addTodo: jest.fn(),
   openPatient: jest.fn(),
   savePatient: jest.fn(),
+  checkCredits: jest.fn(),
 }));
 const remote = require('../src/api/remote');
 
@@ -70,6 +72,13 @@ describe('three-way merge', () => {
     expect(conflicts).toHaveLength(0);
   });
 
+  test('keys are shown as readable names', () => {
+    expect(labelOfKey('PP_Weight')).toBe('Weight');
+    expect(labelOfKey('GE_PulseRate')).toBe('Pulse rate');
+    expect(labelOfKey('Monitor_N_Stimulare')).toBe('N stimulare');
+    expect(labelOfKey('comment')).toBe('Comment');
+  });
+
   test('conflicts are grouped under friendly stage names', () => {
     const groups = groupConflicts([{ key: 'PP_Age' }, { key: 'Monitor_HR' }, { key: 'Mystery' }]);
     expect(groups.map(g => g.name)).toEqual([
@@ -87,6 +96,53 @@ describe('saving offline', () => {
     expect(res).toEqual({ ID: 'p1' });
     expect(await listItems()).toHaveLength(0);
     expect((await getCase('p1')).dirty).toBe(false);
+  });
+
+  test('an uploaded or saved patient stays in the list when the phone goes offline again', async () => {
+    remote.getPatients.mockResolvedValue([{ ID: 'p1', PP_Name: 'Sita', PP_Age: '30' }]);
+    await api.getPatients();
+
+    // one new patient saved offline and uploaded later, one edit saved directly
+    remote.savePatient.mockRejectedValueOnce(down()).mockResolvedValue({});
+    const { ID } = await api.savePatient({ PP_Name: 'Ravi' });
+    setOnlineForTest(true);
+    expect((await runSync()).sent).toBe(1);
+    await api.savePatient({ ID: 'p1', PP_Name: 'Sita Devi' });
+
+    remote.getPatients.mockRejectedValue(down());
+    const list = await api.getPatients();
+    expect(list).toHaveLength(2);
+    expect(list[0]).toMatchObject({ ID: 'p1', PP_Name: 'Sita Devi', PP_Age: '30' });
+    expect(list[1]).toMatchObject({ ID, PP_Name: 'Ravi' });
+  });
+
+  test('an uploaded or saved appointment stays in the list when the phone goes offline again', async () => {
+    remote.getAppointments.mockResolvedValue([{ ID: 'a1', patientName: 'Sita', status: 'Open' }]);
+    await api.getAppointments();
+
+    // one new appointment saved offline and uploaded later, one edit saved directly
+    remote.saveAppointment.mockRejectedValueOnce(down()).mockResolvedValue({});
+    const { ID } = await api.saveAppointment({ patientName: 'Ravi', status: 'Open' });
+    setOnlineForTest(true);
+    expect((await runSync()).sent).toBe(1);
+    await api.saveAppointment({ ID: 'a1', patientName: 'Sita', status: 'Cancelled' });
+
+    remote.getAppointments.mockRejectedValue(down());
+    const list = await api.getAppointments();
+    expect(list).toHaveLength(2);
+    expect(list[0]).toMatchObject({ ID: 'a1', status: 'Cancelled' });
+    expect(list[1]).toMatchObject({ ID, patientName: 'Ravi' });
+  });
+
+  test('uploading a new case refreshes the saved credit count', async () => {
+    remote.checkCredits.mockResolvedValue({ remainingCredits: 498 });
+    remote.savePatient.mockRejectedValueOnce(down()).mockResolvedValue({});
+    await api.savePatient({ PP_Name: 'Ravi' });
+    setOnlineForTest(true);
+    await runSync();
+
+    remote.checkCredits.mockRejectedValue(down());
+    expect(await api.checkCredits()).toEqual({ remainingCredits: 498 });
   });
 
   test('server out of reach: a new patient gets an ID, is kept and queued', async () => {
@@ -243,6 +299,53 @@ describe('sync', () => {
     expect((await getCase('r1')).dirty).toBe(true);
   });
 
+  test('a to-do whose send died on the way is not added twice', async () => {
+    remote.addTodo.mockRejectedValueOnce(down()); // reached the server, but the reply was lost
+    await api.addTodo('Call lab');
+    expect((await listItems())[0].payload.mayBeSent).toBe(true);
+    remote.getTodos.mockResolvedValue([{ id: 1, taskText: 'call lab ' }]);
+    remote.addTodo.mockResolvedValue({});
+    expect((await runSync()).sent).toBe(1);
+    expect(remote.addTodo).toHaveBeenCalledTimes(1); // only the first try
+    expect(await listItems()).toHaveLength(0);
+  });
+
+  test('a to-do queued with no network is sent without asking the server first', async () => {
+    setOnlineForTest(false);
+    await api.addTodo('Order blood');
+    setOnlineForTest(true);
+    remote.addTodo.mockResolvedValue({});
+    await runSync();
+    expect(remote.getTodos).not.toHaveBeenCalled();
+    expect(remote.addTodo).toHaveBeenCalledWith('Order blood');
+  });
+
+  test('a conflict decision waits for a sync that is running', async () => {
+    const serverNow = { ID: 'c3', PP_Age: '30' };
+    remote.openPatient.mockResolvedValue(serverNow);
+    await api.openPatient('c3');
+    setOnlineForTest(false);
+    await api.savePatient({ ...serverNow, PP_Age: '31' });
+    setOnlineForTest(true);
+    remote.openPatient.mockResolvedValue({ ...serverNow, PP_Age: '32' });
+    await runSync();
+    const [item] = await listItems();
+    const order = [];
+    let release;
+    remote.getTodos.mockReturnValue(new Promise(r => (release = r)));
+    remote.addTodo.mockRejectedValueOnce(down());
+    remote.savePatient.mockImplementation(async () => order.push('decision'));
+    // A waiting to-do that may already be sent makes the sync stop to ask the server.
+    await api.addTodo('Slow one');
+    const syncing = runSync().then(() => order.push('sync'));
+    const deciding = resolveConflict(item.seq, { PP_Age: 'mine' });
+    await Promise.resolve();
+    expect(order).toEqual([]);
+    release([]);
+    await Promise.all([syncing, deciding]);
+    expect(order).toEqual(['sync', 'decision']);
+  });
+
   test('prefetch stores every open case and skips closed ones', async () => {
     remote.getPatients.mockResolvedValue([
       { ID: 'o1' },
@@ -254,5 +357,59 @@ describe('sync', () => {
     expect(await prefetchOpenCases({ force: true })).toBe(2);
     expect((await getCase('o1')).record.PP_Name).toBe('Po1');
     expect(await getCase('c1')).toBeNull();
+  });
+});
+
+describe('work offline (chosen by the doctor)', () => {
+  afterEach(() => setWorkOffline(false));
+
+  test('with a good connection, nothing is sent: saves wait and lists use the phone copy', async () => {
+    remote.getPatients.mockResolvedValue([{ ID: 'p1', PP_Name: 'Sita' }]);
+    await api.getPatients(); // keeps a copy on the phone
+    setWorkOffline(true);
+    expect(isOnline()).toBe(false);
+    const res = await api.savePatient({ ID: 'p1', PP_Name: 'Sita B' });
+    expect(res.queued).toBe(true);
+    expect(remote.savePatient).not.toHaveBeenCalled();
+    const list = await api.getPatients();
+    expect(remote.getPatients).toHaveBeenCalledTimes(1);
+    expect(list.find(r => r.ID === 'p1').PP_Name).toBe('Sita B');
+  });
+
+  test('the server is never probed, and going online lets the outbox be sent', async () => {
+    global.fetch = jest.fn();
+    setWorkOffline(true);
+    await expect(probeServer()).resolves.toBe(false);
+    expect(global.fetch).not.toHaveBeenCalled();
+    delete global.fetch;
+
+    await api.savePatient({ ID: 'p2', PP_Name: 'Ravi' });
+    setWorkOffline(false);
+    expect(isOnline()).toBe(true);
+    remote.savePatient.mockResolvedValue({});
+    const out = await runSync();
+    expect(out.sent).toBe(1);
+    expect(await listItems()).toHaveLength(0);
+  });
+});
+
+describe('which cases go offline', () => {
+  test('the newest open cases are taken first, up to the limit', async () => {
+    const day = n => `2026-0${Math.floor(n / 28) + 1}-${String((n % 28) + 1).padStart(2, '0')}`;
+    // Oldest first, as a server list may come: ids 0 to 44, a later date for each.
+    remote.getPatients.mockResolvedValue(
+      Array.from({ length: 45 }, (_, n) => ({ ID: `n${n}`, POA_DOO: day(n) })),
+    );
+    await api.getPatients();
+    remote.openPatient.mockImplementation(async id => ({ ID: id }));
+    expect(await prefetchOpenCases({ force: true })).toBe(40);
+    expect(await countOpenCases()).toBe(45);
+    expect(await getCase('n44')).not.toBeNull();
+    expect(await getCase('n4')).toBeNull();
+  });
+
+  test('the message says how many of all open cases were saved', () => {
+    expect(savedCases(40, 1285)).toBe('40 of 1,285 open cases (newest first)');
+    expect(savedCases(2, 2)).toBe('2 open cases');
   });
 });

@@ -60,7 +60,7 @@ function sectionHtml(section) {
 
 /** `preview` is what `buildPreview(record)` returns. */
 export function buildPrintHtml(preview) {
-  const { PATIENT, HIGHLIGHTS, SECTIONS, closed, signature } = preview;
+  const { PATIENT, HIGHLIGHTS, SECTIONS, closed, cancelled, signature } = preview;
   const figures = HIGHLIGHTS.map(
     item => `<td><b>${escapeHtml(item.value)}</b>${escapeHtml(item.label)}</td>`,
   ).join('');
@@ -76,7 +76,7 @@ export function buildPrintHtml(preview) {
   <p class="meta">${escapeHtml(PATIENT.meta)}${PATIENT.place ? ` &middot; ${escapeHtml(PATIENT.place)}` : ''}</p>
   <div>Surgeon: <b>${escapeHtml(PATIENT.surgeon)}</b> &nbsp;&nbsp; Anesthetist: <b>${escapeHtml(
     PATIENT.anesthetist,
-  )}</b> &nbsp;&nbsp; Status: <b>${closed ? 'Closed' : 'Open'}</b></div>
+  )}</b> &nbsp;&nbsp; Status: <b>${cancelled ? 'Cancelled' : closed ? 'Closed' : 'Open'}</b></div>
 </div>
 <table class="figures"><tr>${figures}</tr></table>
 ${SECTIONS.map(sectionHtml).join('')}

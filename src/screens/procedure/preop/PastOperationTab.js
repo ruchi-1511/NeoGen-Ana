@@ -5,6 +5,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import OptionGroup from '../../../components/form/OptionGroup';
 import { YES_BAD } from '../../../utils/severity';
 import ToneButton from '../../../components/ui/ToneButton';
+import { useCase } from '../../../context/CaseContext';
 import { useConfirm } from '../../../components/feedback/ConfirmDialog';
 import DateField from '../../../components/form/DateField';
 import {
@@ -30,6 +31,7 @@ export default function PastOperationTab({ data, set, pastOps, setPastOps }) {
   const { colors } = useTheme();
   const o = bindOption(data, set);
   const { confirm, dialog } = useConfirm();
+  const { readOnly } = useCase();
 
   const update = (index, key, value) =>
     setPastOps(prev =>
@@ -57,7 +59,7 @@ export default function PastOperationTab({ data, set, pastOps, setPastOps }) {
               icon={Scissors}
               tone={PANEL_TONES[index % PANEL_TONES.length]}
               right={
-                index > 0 ? (
+                index > 0 && !readOnly ? (
                   <TouchableOpacity
                     onPress={() =>
                       confirm({
@@ -109,7 +111,7 @@ export default function PastOperationTab({ data, set, pastOps, setPastOps }) {
               </Row>
             </Panel>
           ))}
-          {pastOps.length < MAX_PAST_OPS ? (
+          {pastOps.length < MAX_PAST_OPS && !readOnly ? (
             <ToneButton
               title="Add Another Entry"
               tone={PANEL_TONES[pastOps.length % PANEL_TONES.length]}

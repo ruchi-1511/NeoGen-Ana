@@ -6,6 +6,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { font } from '../../utils/typography';
 import StatusPill from '../ui/StatusPill';
 import SyncBanner from '../feedback/SyncBanner';
+import HeaderDecor from './HeaderDecor';
 
 /** 44px square icon button used in the header (menu, notifications...). */
 export function HeaderIconButton({ onPress, accessibilityLabel, children }) {
@@ -37,8 +38,9 @@ export function HeaderIconButton({ onPress, accessibilityLabel, children }) {
 /**
  * Top bar: menu button (opens the drawer) or, with `onBack`, a back button;
  * centered title with optional subtitle (`badge` = { label, tone } puts a slim status pill to its right), and a right-side slot.
+ * `decor`: faint medical artwork behind the title, 'pattern' (default, main screens), 'plus' (case screens) or 'none'.
  */
-function HeaderBar({ title, subtitle, right, onBack, badge }) {
+function HeaderBar({ title, subtitle, right, onBack, badge, decor = 'pattern' }) {
   const { colors } = useTheme();
   const navigation = useNavigation();
 
@@ -60,6 +62,8 @@ function HeaderBar({ title, subtitle, right, onBack, badge }) {
         backgroundColor: colors.surface,
       }}
     >
+      {/* Drawn first so the buttons and the title sit on top of it. */}
+      <HeaderDecor kind={decor} />
       {onBack ? (
         <HeaderIconButton onPress={onBack} accessibilityLabel="Go back">
           <ChevronLeft size={22} color={colors.primaryDark} strokeWidth={2.4} />

@@ -15,6 +15,7 @@ import {
   Hash,
   Hourglass,
   Flag,
+  CalendarPlus,
 } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
@@ -27,7 +28,12 @@ import DateField from '../form/DateField';
 import SelectField from '../form/SelectField';
 import { toDateKey } from '../form/CalendarPicker';
 import FilterChip from '../ui/FilterChip';
-import { AccentBar, SheetBackdrop, useSheetBottom } from '../layout/SheetHeader';
+import {
+  AccentBar,
+  SheetBackdrop,
+  SheetDecor,
+  useSheetBottom,
+} from '../layout/SheetHeader';
 import PrimaryButton from '../ui/PrimaryButton';
 import { useConfirm } from '../feedback/ConfirmDialog';
 import { MAX_HOURS, endTime, hoursBetween } from '../../utils/timeMath';
@@ -35,6 +41,8 @@ import KeyboardAvoider from '../layout/KeyboardAvoider';
 import { fullNameOf } from '../../utils/names';
 
 export const STATUS_OPTIONS = ['Active', 'Close', 'Cancel'];
+/** What each status is called on screen (the stored values stay as above). */
+export const STATUS_LABELS = { Active: 'Active', Close: 'Closed', Cancel: 'Cancelled' };
 
 export const EMPTY_APPOINTMENT = {
   patientName: '',
@@ -137,6 +145,10 @@ export default function AppointmentFormModal({
         title: form.title.trim(),
         accountId: form.accountId,
         associatedDoctor: (fixedDoctor || form.associatedDoctor).trim(),
+        // Sent when booking, or when the doctor changes: on every edit it would notify again.
+        ...(fixedDoctor && (!editing || initial.associatedDoctor !== fixedDoctor)
+          ? { associatedUser: user.userName }
+          : {}),
         date: form.date,
         from: form.from,
         hours: form.hours,
@@ -186,6 +198,7 @@ export default function AppointmentFormModal({
             maxHeight: '92%',
           }}
         >
+          <SheetDecor icon={CalendarPlus} right={70} />
           <View
             className="flex-row items-center justify-between"
             style={{ marginBottom: 16 }}
@@ -357,7 +370,7 @@ export default function AppointmentFormModal({
                     <FilterChip
                       soft
                       key={status}
-                      label={status}
+                      label={STATUS_LABELS[status]}
                       selected={form.status === status}
                       onPress={() => setField('status')(status)}
                     />

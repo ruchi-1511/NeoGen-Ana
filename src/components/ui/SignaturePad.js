@@ -28,10 +28,22 @@ export default function SignaturePad({
   const saved = useRef(strokes);
   saved.current = strokes;
 
-  const point = event => ({
-    x: Math.round(event.nativeEvent.locationX * 10) / 10,
-    y: Math.round(event.nativeEvent.locationY * 10) / 10,
-  });
+  // Where the pad sits on the screen, taken when a stroke starts. Later points are worked out from the
+  // screen position: once the finger leaves the pad, `locationX/Y` belong to whatever is under it, which
+  // drew a stray line to the pad's corner.
+  const origin = useRef({ x: 0, y: 0 });
+  const start = event => {
+    const { pageX = 0, pageY = 0, locationX, locationY } = event.nativeEvent;
+    origin.current = { x: pageX - locationX, y: pageY - locationY };
+    return point(event);
+  };
+
+  const point = event => {
+    const { pageX, pageY, locationX, locationY } = event.nativeEvent;
+    const x = pageX === undefined ? locationX : pageX - origin.current.x;
+    const y = pageY === undefined ? locationY : pageY - origin.current.y;
+    return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+  };
 
   const change = useRef(onChange);
   change.current = onChange;
@@ -50,7 +62,7 @@ export default function SignaturePad({
       onMoveShouldSetPanResponder: () => true,
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: event => {
-        current.current = [point(event)];
+        current.current = [start(event)];
         setLive(current.current);
       },
       onPanResponderMove: event => {

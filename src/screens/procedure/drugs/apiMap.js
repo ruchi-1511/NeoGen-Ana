@@ -74,6 +74,12 @@ const has = value => value !== undefined && value !== null;
 const isBlank = row =>
   !row.name && !row.Dosage && !row.unit && !row.Frequency && !row.time;
 
+/** True when a drug row has details but no name (such a row must not be saved). */
+export const missingName = row => !isBlank(row) && !String(row.name || '').trim();
+
+export const hasUnnamedRow = data =>
+  LISTS.some(([ui]) => (data[ui] || []).some(missingName));
+
 function rowToApi(row, timed) {
   const out = { name: row.name || '', Dosage: row.Dosage || '', unit: row.unit || '' };
   if (timed) {

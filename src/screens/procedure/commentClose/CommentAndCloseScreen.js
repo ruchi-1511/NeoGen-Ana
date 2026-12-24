@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
 import {
   MessageSquarePlus,
@@ -23,25 +23,18 @@ import { Row, NoteField, Field, Panel } from '../common/formKit';
 import { goPrev, goNext } from '../../../navigation/flow';
 import { useAuth } from '../../../context/AuthContext';
 import { useCase } from '../../../context/CaseContext';
+import { signerName } from '../../../utils/names';
+import { commentStamp, shownStamp } from '../../../utils/apiFormat';
 import { useToast } from '../../../context/ToastContext';
 import useStageForm from '../common/useStageForm';
 import { fromRecord, toPayload } from './apiMap';
 
-const stamp = () => {
-  const now = new Date();
-  const time = now.toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  return `${now.toISOString().split('T')[0]} - ${time}`;
-};
-
 export default function CommentAndCloseScreen({ navigation, route }) {
   const { colors } = useTheme();
   // The signed-in doctor signs and comments.
-  const { doctorName: DOCTOR, user } = useAuth();
+  const { doctorName: DOCTOR, user, users } = useAuth();
   const userName = user?.userName || '';
-  const { savePatient } = useCase();
+  const { savePatient, record, caseKey, readOnly, setStageUnsaved } = useCase();
   const toast = useToast();
   // Loads from and saves to the shared case record (`/patient/open`, `/patient/save`).
   const { data, set, save } = useStageForm({
@@ -56,6 +49,26 @@ export default function CommentAndCloseScreen({ navigation, route }) {
   const [strokes, setStrokes] = useState([]);
   const [problem, setProblem] = useState('');
   const [saved, setSaved] = useState(false);
+  // A new case starts clean: a signature or typed comment must never follow the doctor to another patient.
+  // Done while rendering (as `useStageForm` does), so the old values never show for a frame.
+  const [shownKey, setShownKey] = useState(caseKey);
+  if (shownKey !== caseKey) {
+    setShownKey(caseKey);
+    setStrokes([]);
+    setDraft('');
+    setAdding(false);
+    setProblem('');
+    setSaved(false);
+  }
+  // A drawn signature or a new comment that is not submitted is kept in no draft, so leaving asks
+  // first. ':lost' tells the leave prompt that these entries would not come back.
+  const unsent =
+    !readOnly && ((adding && draft.trim() !== '') || (!signed && strokes.length > 0));
+  useEffect(() => {
+    setStageUnsaved('CommentAndClose:lost', unsent);
+  }, [unsent, caseKey, setStageUnsaved]);
+  // Who signed: the name saved with the record, the signed-in doctor until it is saved.
+  const signer = signerName(record.Name, users) || DOCTOR;
 
   // Signing or adding a comment saves at once, as the old panel did (`next` = the data after the change).
   const persist = async next => {
@@ -79,7 +92,7 @@ export default function CommentAndCloseScreen({ navigation, route }) {
       return;
     }
     setProblem('');
-    const next = { ...data, signed: { strokes, dateTime: stamp() } };
+    const next = { ...data, signed: { strokes, dateTime: commentStamp() } };
     if (await persist(next)) {
       set('signed', next.signed);
       setSaved(false);
@@ -91,7 +104,7 @@ export default function CommentAndCloseScreen({ navigation, route }) {
     if (!draft.trim()) return;
     const added = [
       ...comments,
-      { userName: DOCTOR, newComment: draft.trim(), DateTime: stamp() },
+      { userName: DOCTOR, newComment: draft.trim(), DateTime: commentStamp() },
     ];
     if (await persist({ ...data, comments: added })) {
       set('comments', added);
@@ -149,7 +162,7 @@ export default function CommentAndCloseScreen({ navigation, route }) {
 
       <Panel
         title="Signature"
-        note={signed ? 'Signed' : 'Sign with your finger'}
+        note={signed ? 'Signed' : readOnly ? undefined : 'Sign with your finger'}
         icon={PenLine}
         tone="secondary"
         large
@@ -168,9 +181,11 @@ export default function CommentAndCloseScreen({ navigation, route }) {
                 marginTop: 8,
               }}
             >
-              Signed by {DOCTOR} on {signed.dateTime}
+              Signed by {signer} on {shownStamp(signed.dateTime)}
             </Text>
           </>
+        ) : readOnly ? (
+          <EmptyState message="Not signed" />
         ) : (
           <>
             <SignaturePad strokes={strokes} onChange={setStrokes} />
@@ -233,12 +248,12 @@ export default function CommentAndCloseScreen({ navigation, route }) {
                 style={{ marginBottom: 4 }}
               >
                 <Text style={{ ...font(13, '700'), color: colors.primaryDark }}>
-                  {item.userName}
+                  {signerName(item.userName, users)}
                 </Text>
                 <Text
                   style={{ ...font(11.5, '600'), color: colors.textSecondary }}
                 >
-                  {item.DateTime}
+                  {shownStamp(item.DateTime)}
                 </Text>
               </View>
               <Text style={{ ...font(13.5, '400'), color: colors.textPrimary }}>
@@ -248,7 +263,7 @@ export default function CommentAndCloseScreen({ navigation, route }) {
           ))
         )}
 
-        {adding ? (
+        {readOnly ? null : adding ? (
           <View style={{ marginTop: 4 }}>
             <Field
               label="New Comment"
@@ -284,13 +299,15 @@ export default function CommentAndCloseScreen({ navigation, route }) {
         )}
       </Panel>
 
-      <PrimaryButton
-        title={saved ? 'Saved' : 'Save'}
-        variant="soft"
-        size="md"
-        icon={saved ? Check : Save}
-        onPress={saveAll}
-      />
+      {readOnly ? null : (
+        <PrimaryButton
+          title={saved ? 'Saved' : 'Save'}
+          variant="soft"
+          size="md"
+          icon={saved ? Check : Save}
+          onPress={saveAll}
+        />
+      )}
     </WizardShell>
   );
 }

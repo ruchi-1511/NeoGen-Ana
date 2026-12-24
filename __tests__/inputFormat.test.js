@@ -4,6 +4,7 @@ import {
   formatName,
   formatFrequency,
   checkRange,
+  checkAbove,
   checkBP,
   splitBP,
   joinBP,
@@ -71,4 +72,11 @@ describe('blood pressure', () => {
     expect(checkBP('80/120')).toMatch(/higher/);
     expect(checkBP('400/80')).toMatch(/50 to 300/);
   });
+});
+
+test('while typing, only a value above the maximum is flagged', () => {
+  expect(checkAbove('999', { min: 0, max: 120 })).toMatch(/0 to 120/);
+  expect(checkAbove('12', { min: 20, max: 250 })).toBe(''); // height 12 may become 120
+  expect(checkAbove('', { max: 120 })).toBe('');
+  expect(checkAbove('80', { max: 120 })).toBe('');
 });

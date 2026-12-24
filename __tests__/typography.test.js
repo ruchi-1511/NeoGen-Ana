@@ -15,3 +15,19 @@ describe('typography', () => {
     expect(typography.h1.fontSize).toBe(28);
   });
 });
+
+test('text size setting scales font() and the typography tokens', () => {
+  const { font: f, typography: t, setTextScale } = require('../src/utils/typography');
+  try {
+    setTextScale('large');
+    expect(f(20).fontSize).toBe(23);
+    expect(t.body.fontSize).toBe(16);
+    expect(t.body.lineHeight).toBe(23);
+    setTextScale('small');
+    expect(f(20).fontSize).toBe(18);
+  } finally {
+    setTextScale('normal');
+  }
+  expect(f(20).fontSize).toBe(20);
+  expect(t.body.lineHeight).toBe(20);
+});

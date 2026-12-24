@@ -41,3 +41,15 @@ export const boolToYesNo = value => {
   if (value === false || value === 'false') return 'No';
   return '';
 };
+
+/** A saved comment time (`2026-12-23 - 04:05 PM`) as shown: `23/12/2026 - 04:05 PM`. */
+export const shownStamp = value =>
+  String(value || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1');
+
+/** The time saved with a comment or signature, on the phone's own clock: `2026-12-23 - 04:05 PM`. */
+export const commentStamp = (now = new Date()) => {
+  const two = n => String(n).padStart(2, '0');
+  const date = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return `${date} - ${time}`;
+};

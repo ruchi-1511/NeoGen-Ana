@@ -19,6 +19,7 @@ export default function CalendarCard({
   filterByDate,
   onToggleFilter,
   selectedCount,
+  cancelledCount = 0,
   isTodaySelected,
 }) {
   const { colors } = useTheme();
@@ -90,7 +91,7 @@ export default function CalendarCard({
           </View>
           <View className="flex-1">
             <Text
-              numberOfLines={1}
+              numberOfLines={2}
               style={{ ...font(14, '700'), color: colors.textPrimary }}
             >
               {formatLongDate(selectedKey)}
@@ -105,6 +106,7 @@ export default function CalendarCard({
               {selectedCount === 0
                 ? 'No appointments'
                 : `${selectedCount} appointment${selectedCount > 1 ? 's' : ''}`}
+              {cancelledCount ? ` • ${cancelledCount} cancelled` : ''}
             </Text>
           </View>
         </View>

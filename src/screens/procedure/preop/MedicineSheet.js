@@ -7,13 +7,13 @@ import {
   useWindowDimensions,
   ScrollView,
 } from 'react-native';
-import { Plus, Trash2 } from 'lucide-react-native';
+import { Plus, Trash2, Pill } from 'lucide-react-native';
 import { useTheme } from '../../../context/ThemeContext';
 import { font } from '../../../utils/typography';
 import { radius } from '../../../utils/theme';
 import PrimaryButton from '../../../components/ui/PrimaryButton';
 import OptionGroup from '../../../components/form/OptionGroup';
-import { SheetBackdrop, useSheetBottom } from '../../../components/layout/SheetHeader';
+import { SheetBackdrop, SheetDecor, useSheetBottom } from '../../../components/layout/SheetHeader';
 import { useConfirm } from '../../../components/feedback/ConfirmDialog';
 import { Row, Field } from '../common/formKit';
 import KeyboardAvoider from '../../../components/layout/KeyboardAvoider';
@@ -105,6 +105,7 @@ export default function MedicineSheet({
             paddingBottom: sheetBottom,
           }}
         >
+          <SheetDecor icon={Pill} />
           <Text style={{ ...font(18, '700'), color: colors.textPrimary }}>
             {title}
           </Text>

@@ -3,6 +3,8 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { font } from '../../utils/typography';
+import { Plus } from 'lucide-react-native';
+import { DecorLayer, FloatingIcon } from '../ui/MedicalDecor';
 
 /** The two-tone accent bar (primary + accent) used under every heading. */
 export function AccentBar({ marginTop = 6, marginBottom = 14 }) {
@@ -40,6 +42,26 @@ export default function SheetHeader({ title, marginBottom = 14 }) {
       </Text>
       <AccentBar marginBottom={marginBottom} />
     </>
+  );
+}
+
+/**
+ * Two faint icons (a plus sign and `icon`) drifting near the top right of a bottom sheet, beside its
+ * title. Put it first inside the sheet's container; `right` keeps clear of a close button.
+ */
+export function SheetDecor({ icon, right = 24 }) {
+  const { colors } = useTheme();
+  return (
+    <DecorLayer style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}>
+      <FloatingIcon icon={Plus} size={13} color={colors.primary} place={{ right, top: 16 }} />
+      <FloatingIcon
+        icon={icon}
+        size={17}
+        color={colors.primary}
+        place={{ right: right + 28, top: 24 }}
+        delay={2000}
+      />
+    </DecorLayer>
   );
 }
 

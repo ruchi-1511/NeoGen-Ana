@@ -15,6 +15,8 @@ import { useHardwareBack } from '../../navigation/flow';
 import usePullRefresh from '../../hooks/usePullRefresh';
 import ProcedureFilters from './ProcedureFilters';
 import ProcedureRow from './ProcedureRow';
+import useCancelProcedure from './useCancelProcedure';
+import LoadingOverlay from '../../components/feedback/LoadingOverlay';
 import { filterProcedures, newestFirst } from './dashboardHelpers';
 
 /** All Procedures: every patient case with search, status chips and a date range. Opened from the Dashboard's "View all". */
@@ -61,6 +63,7 @@ export default function ProcedureListScreen({ navigation, route }) {
     }, [load]),
   );
   const refreshControl = usePullRefresh(load);
+  const { ask, dialog } = useCancelProcedure(load);
 
   const goBack = useCallback(() => {
     navigation.navigate('Dashboard');
@@ -81,16 +84,42 @@ export default function ProcedureListScreen({ navigation, route }) {
     [procedures, query, status, rangeFrom, rangeTo],
   );
 
-  const openCase = (item, target) => {
-    // Open this patient's case first, so the stage (or chart) shows and saves to this patient.
-    startCase(item.patientName, item.id);
-    navigation.navigate(
-      target,
-      target === 'PreOperative'
-        ? { tab: 0, from: 'ProcedureList' }
-        : { from: 'ProcedureList' },
-    );
-  };
+  const openCase = useCallback(
+    (item, target) => {
+      // Open this patient's case first, so the stage (or chart) shows and saves to this patient.
+      startCase(item.patientName, item.id);
+      navigation.navigate(
+        target,
+        target === 'PreOperative'
+          ? { tab: 0, from: 'ProcedureList' }
+          : { from: 'ProcedureList' },
+      );
+    },
+    [startCase, navigation],
+  );
+
+  // Stable handlers and renderItem: thousands of rows, so a row redraws only when it changes.
+  const toggle = useCallback(
+    item => setSelectedId(id => (id === item.id ? null : item.id)),
+    [],
+  );
+  const start = useCallback(item => openCase(item, 'PreOperative'), [openCase]);
+  const chart = useCallback(item => openCase(item, 'MonitoringGraph'), [openCase]);
+  const lastIndex = filtered.length - 1;
+  const renderItem = useCallback(
+    ({ item, index }) => (
+      <ProcedureRow
+        item={item}
+        isLast={index === lastIndex}
+        selected={selectedId === item.id}
+        onToggle={toggle}
+        onStart={start}
+        onChart={chart}
+        onCancel={ask}
+      />
+    ),
+    [lastIndex, selectedId, toggle, start, chart, ask],
+  );
 
   const countText = !loaded
     ? 'Loading patients...'
@@ -147,25 +176,20 @@ export default function ProcedureListScreen({ navigation, route }) {
           keyExtractor={item => item.id}
           refreshControl={refreshControl}
           keyboardShouldPersistTaps="handled"
+          // Keep many rows drawn around the screen, so a fast scroll does not outrun them.
           initialNumToRender={12}
-          windowSize={7}
+          maxToRenderPerBatch={20}
+          updateCellsBatchingPeriod={30}
+          windowSize={21}
+          removeClippedSubviews={false}
           contentContainerStyle={{ paddingBottom: 24 }}
           ListEmptyComponent={
             loaded ? <EmptyState message="No matching patient procedures" /> : null
           }
-          renderItem={({ item, index }) => (
-            <ProcedureRow
-              item={item}
-              isLast={index === filtered.length - 1}
-              selected={selectedId === item.id}
-              onToggle={() =>
-                setSelectedId(selectedId === item.id ? null : item.id)
-              }
-              onStart={() => openCase(item, 'PreOperative')}
-              onChart={() => openCase(item, 'MonitoringGraph')}
-            />
-          )}
+          renderItem={renderItem}
         />
+        <LoadingOverlay visible={!loaded} message="Loading patients" />
+        {dialog}
       </SafeAreaView>
     </View>
   );

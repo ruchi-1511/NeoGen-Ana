@@ -24,3 +24,29 @@ export const countLabel = (count, one, many = `${one}s`) =>
 
 /** First word of a name, for a short greeting: "Meera Nair" -> "Meera" (the whole text when it has no space). */
 export const firstNameOf = name => String(name || '').trim().split(/\s+/)[0] || '';
+
+/**
+ * Who signed a case, as a name. The record keeps the login name (as the old panel did); it becomes
+ * "Dr. First Last" when the hospital user list has that login.
+ */
+export const signerName = (value, users = []) => {
+  const text = String(value || '').trim();
+  const match = (users || []).find(
+    u => u && String(u.userName || '').trim().toLowerCase() === text.toLowerCase(),
+  );
+  const full = text ? fullNameOf(match) : '';
+  return full ? `Dr. ${full}` : text;
+};
+
+/**
+ * The doctor of an appointment as a name. The old app stored the doctor's e-mail; that becomes the
+ * hospital user's "First Last" when the user list has them (otherwise the text is shown as it is).
+ */
+export const doctorLabel = (value, users = []) => {
+  const text = String(value || '').trim();
+  if (!text.includes('@')) return text;
+  const match = (users || []).find(
+    u => u && String(u.email || '').trim().toLowerCase() === text.toLowerCase(),
+  );
+  return fullNameOf(match) || text;
+};

@@ -15,7 +15,7 @@ export const CRITERIA = [
     options: [
       {
         val: '2',
-        text: 'Can breath deeply and cough',
+        text: 'Can breathe deeply and cough',
         note: 'Breathes deeply and coughs freely',
       },
       {

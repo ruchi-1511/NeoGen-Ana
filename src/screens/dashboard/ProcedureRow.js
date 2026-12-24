@@ -1,29 +1,33 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { MapPin } from 'lucide-react-native';
+import { Ban, MapPin } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import StatusPill from '../../components/ui/StatusPill';
 import PrimaryButton from '../../components/ui/PrimaryButton';
+import ToneButton from '../../components/ui/ToneButton';
 import { font } from '../../utils/typography';
 
 /**
  * One patient procedure in a list. Tapping it opens Start Anesthesia Case / View Chart.
- * `onStart(item)` and `onChart(item)` open the case; `selected` / `onToggle` control the open row.
+ * `onStart(item)` and `onChart(item)` open the case; `selected` / `onToggle(item)` control the open row.
+ * `onCancel(item)` (open procedures only) adds Cancel Procedure.
+ * Memoised: with stable handlers, a long list redraws only the rows that changed.
  */
-export default function ProcedureRow({
+function ProcedureRow({
   item,
   isLast,
   selected,
   onToggle,
   onStart,
   onChart,
+  onCancel,
 }) {
   const { colors } = useTheme();
   const isOpen = item.status === 'Open';
 
   return (
     <TouchableOpacity
-      onPress={onToggle}
+      onPress={() => onToggle(item)}
       activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityState={{ expanded: selected }}
@@ -79,7 +83,7 @@ export default function ProcedureRow({
         </View>
         <StatusPill
           label={item.status}
-          tone={isOpen ? 'info' : 'success'}
+          tone={isOpen ? 'info' : item.status === 'Cancelled' ? 'error' : 'success'}
           dot
           bordered
         />
@@ -119,7 +123,7 @@ export default function ProcedureRow({
       {selected ? (
         <View className="flex-row" style={{ marginTop: 12, gap: 8 }}>
           <PrimaryButton
-            title="Start Anesthesia Case"
+            title={isOpen ? 'Start Anesthesia Case' : 'View Case'}
             variant="soft"
             size="sm"
             onPress={() => onStart(item)}
@@ -134,6 +138,19 @@ export default function ProcedureRow({
           />
         </View>
       ) : null}
+
+      {selected && isOpen && onCancel ? (
+        <ToneButton
+          title="Cancel Procedure"
+          tone="error"
+          size="sm"
+          icon={Ban}
+          onPress={() => onCancel(item)}
+          style={{ marginTop: 8 }}
+        />
+      ) : null}
     </TouchableOpacity>
   );
 }
+
+export default React.memo(ProcedureRow);

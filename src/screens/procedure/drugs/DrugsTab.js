@@ -6,6 +6,7 @@ import TimeField from '../../../components/form/TimeField';
 import FormHeading from '../../../components/ui/FormHeading';
 import { Row, Field } from '../common/formKit';
 import { SelectField, RowList, DOSAGE_UNITS } from '../common/rowList';
+import { missingName } from './apiMap';
 
 const DRUG_NAMES = [
   'Adrenaline',
@@ -46,7 +47,8 @@ const EMPTY_DOSE = { name: '', Dosage: '', unit: '', Frequency: '' };
 const EMPTY_TIMED = { name: '', Dosage: '', unit: '', time: '' };
 
 /** One drug row: name (typed or picked), dosage, unit pills, then frequency or time of giving. */
-function DrugRow({ row, update, nameOptions, timed }) {
+function DrugRow({ row, update, nameOptions, timed, check }) {
+  const error = check && missingName(row) ? 'Name is required' : undefined;
   return (
     <View>
       <Row>
@@ -55,12 +57,14 @@ function DrugRow({ row, update, nameOptions, timed }) {
             label="Name"
             value={row.name}
             options={nameOptions}
+            error={error}
             onChange={v => update('name', v)}
           />
         ) : (
           <Field
             label="Name"
             placeholder="Name"
+            error={error}
             value={row.name}
             onChangeText={v => update('name', v)}
           />
@@ -103,7 +107,7 @@ function DrugRow({ row, update, nameOptions, timed }) {
   );
 }
 
-export default function DrugsTab({ data, set }) {
+export default function DrugsTab({ data, set, check }) {
   const list = (key, empty) => (data[key]?.length ? data[key] : [empty]);
 
   return (
@@ -116,7 +120,7 @@ export default function DrugsTab({ data, set }) {
         items={list('antibiotic', EMPTY_DOSE)}
         onChange={rows => set('antibiotic', rows)}
         emptyRow={EMPTY_DOSE}
-        renderRow={(row, update) => <DrugRow row={row} update={update} />}
+        renderRow={(row, update) => <DrugRow row={row} update={update} check={check} />}
       />
 
       <FormHeading title="Intraoperative medicines" />
@@ -128,7 +132,7 @@ export default function DrugsTab({ data, set }) {
         onChange={rows => set('intraMeds', rows)}
         emptyRow={EMPTY_TIMED}
         renderRow={(row, update) => (
-          <DrugRow row={row} update={update} nameOptions={DRUG_NAMES} timed />
+          <DrugRow row={row} update={update} nameOptions={DRUG_NAMES} timed check={check} />
         )}
       />
 
@@ -146,6 +150,7 @@ export default function DrugsTab({ data, set }) {
             update={update}
             nameOptions={ANESTHESIA_DRUGS}
             timed
+            check={check}
           />
         )}
       />
@@ -158,7 +163,7 @@ export default function DrugsTab({ data, set }) {
         items={list('others', EMPTY_DOSE)}
         onChange={rows => set('others', rows)}
         emptyRow={EMPTY_DOSE}
-        renderRow={(row, update) => <DrugRow row={row} update={update} />}
+        renderRow={(row, update) => <DrugRow row={row} update={update} check={check} />}
       />
     </View>
   );

@@ -10,7 +10,7 @@ import {
   FileCheck,
 } from 'lucide-react-native';
 import WizardShell from '../../../components/layout/WizardShell';
-import ProfileTab from './ProfileTab';
+import ProfileTab, { AGE_MAX } from './ProfileTab';
 import MedicalHistoryTab from './MedicalHistoryTab';
 import PastOperationTab, { EMPTY_PAST_OP } from './PastOperationTab';
 import PersonalHistoryTab from './PersonalHistoryTab';
@@ -26,6 +26,7 @@ import useLeaveGuard from '../../../hooks/useLeaveGuard';
 import LoadingOverlay from '../../../components/feedback/LoadingOverlay';
 import { useToast } from '../../../context/ToastContext';
 import { required, compactErrors } from '../../../utils/validators';
+import { checkRange, resolveKind } from '../../../utils/inputFormat';
 import { useAuth } from '../../../context/AuthContext';
 import { toApiDate, fromApiDate, todayDate } from '../../../utils/apiFormat';
 
@@ -62,6 +63,13 @@ const REQUIRED = [
   ['PP_Id_No', 'Patient ID No'],
   ['PP_DateOfProcedure', 'Pre-op assessment date'],
 ];
+// Values that cannot be right (age 999, weight 0) block Next on Patient Profile like a missing field.
+const rangeOf = (kind, max) => resolveKind(kind, max != null ? { max } : undefined);
+const outOfRange = data => ({
+  PP_Age: checkRange(data.PP_Age, rangeOf('age', AGE_MAX[data.PP_Age_Unit] || 120)),
+  PP_Weight: checkRange(data.PP_Weight, rangeOf('weight')),
+  PP_Height: checkRange(data.PP_Height, rangeOf('height')),
+});
 const hasText = row => Object.values(row || {}).some(v => String(v || '').trim());
 
 /** Splits a saved record into the screen's three pieces of state. */
@@ -78,7 +86,8 @@ function fromRecord(record, doctorName, hospitalName) {
     if (isMedicineKey(key)) {
       if (Array.isArray(record[key])) medicines[key] = record[key];
     } else if (OWNED.test(key) && record[key] !== null) {
-      data[key] = record[key];
+      // Records written by other tools may hold numbers (age 32); inputs show text only.
+      data[key] = typeof record[key] === 'number' ? String(record[key]) : record[key];
     }
   });
   if (data.PP_DateOfProcedure) data.PP_DateOfProcedure = fromApiDate(data.PP_DateOfProcedure);
@@ -131,7 +140,10 @@ export default function PreOperativeScreen({ navigation, route }) {
   const toast = useToast();
   const { doctorName, user } = useAuth();
   const hospitalName = (user && user.hospital && user.hospital.name) || '';
-  const [loading, setLoading] = useState(false);
+  // The case whose record is in the form. Until it matches `caseKey` the case is loading, so the form
+  // of the previous case (or an empty one) is never drawn behind the loader.
+  const [loadedKey, setLoadedKey] = useState(patientId ? null : caseKey);
+  const loading = Boolean(patientId) && loadedKey !== caseKey;
   const [errors, setErrors] = useState({});
   // Entries not saved yet stay on the phone (restored with a toast after a restart) until a save succeeds.
   const savedForm = fromRecord(savedRecord, doctorName, hospitalName);
@@ -161,12 +173,15 @@ export default function PreOperativeScreen({ navigation, route }) {
       setPastOps(next.pastOps);
     };
     apply({});
-    if (!patientId) return undefined;
-    setLoading(true);
+    setErrors({});
+    if (!patientId) {
+      setLoadedKey(caseKey);
+      return undefined;
+    }
     loadPatient()
       .then(record => alive && apply(record))
       .catch(e => alive && toast.error(e.message || 'Could not load the patient.'))
-      .finally(() => alive && setLoading(false));
+      .finally(() => alive && setLoadedKey(caseKey));
     return () => {
       alive = false;
     };
@@ -185,12 +200,20 @@ export default function PreOperativeScreen({ navigation, route }) {
   // Like the old panel: Patient Profile must be complete before anything is saved or left.
   // Shows the missing fields (on the Profile tab) and returns false when something is missing.
   const profileComplete = () => {
+    const missing = Object.fromEntries(
+      REQUIRED.map(([key, label]) => [key, required(data[key], label)]),
+    );
+    const wrong = outOfRange(data);
     const found = compactErrors(
-      Object.fromEntries(REQUIRED.map(([key, label]) => [key, required(data[key], label)])),
+      Object.fromEntries(Object.keys(missing).map(key => [key, missing[key] || wrong[key] || ''])),
     );
     setErrors(found);
     if (!Object.keys(found).length) return true;
-    toast.error('Please complete the Patient Profile.');
+    toast.error(
+      Object.values(missing).some(Boolean)
+        ? 'Please complete the Patient Profile.'
+        : 'Please check the highlighted Patient Profile values.',
+    );
     if (tab !== 0) navigation.setParams({ tab: 0 });
     return false;
   };
@@ -253,15 +276,18 @@ export default function PreOperativeScreen({ navigation, route }) {
         </>
       }
     >
-      <Component
-        data={data}
-        set={set}
-        errors={errors}
-        pastOps={pastOps}
-        setPastOps={setPastOps}
-        medicines={medicines}
-        onAddMedicine={(title, key) => setSheet({ title, key })}
-      />
+      {/* While the record loads, the loader covers the page: drawing the form then only costs time. */}
+      {loading ? null : (
+        <Component
+          data={data}
+          set={set}
+          errors={errors}
+          pastOps={pastOps}
+          setPastOps={setPastOps}
+          medicines={medicines}
+          onAddMedicine={(title, key) => setSheet({ title, key })}
+        />
+      )}
     </WizardShell>
   );
 }

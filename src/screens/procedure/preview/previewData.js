@@ -1,3 +1,5 @@
+import { isCancelled } from '../../../utils/apiMappers';
+import { signerName } from '../../../utils/names';
 import {
   UserRound,
   FileClock,
@@ -27,7 +29,7 @@ import {
   Heart,
   Blocks,
 } from 'lucide-react-native';
-import { fromApiDate } from '../../../utils/apiFormat';
+import { fromApiDate, shownStamp } from '../../../utils/apiFormat';
 import { fromRecord as intraop } from '../intraop/apiMap';
 import { fromRecord as general } from '../general/apiMap';
 import { fromRecord as regional } from '../regional/apiMap';
@@ -122,7 +124,7 @@ const lastReading = (record, key, unit) => {
 };
 
 /** { PATIENT, HIGHLIGHTS, SECTIONS, closed } for a saved record (an empty one gives dashes). */
-export function buildPreview(record = {}) {
+export function buildPreview(record = {}, { users } = {}) {
   const s = stages(record);
   const { pre, intra, ga, ra, dg, ic, du, pp, pc, rc, cc } = s;
   const durationSaved = record.DurationOfAnesathesia || {};
@@ -136,10 +138,10 @@ export function buildPreview(record = {}) {
     .map(w => w[0].toUpperCase())
     .join('');
   const meta = [
-    pre.PP_Age ? `${pre.PP_Age} ${text(pre.PP_Age_Unit)}`.trim() : '',
+    pre.PP_Age ? `${pre.PP_Age}\u00a0${text(pre.PP_Age_Unit)}`.trim() : '',
     text(pre.PP_Sex),
-    pre.PP_Weight ? `${pre.PP_Weight} kg` : '',
-    pre.PP_Height ? `${pre.PP_Height} cm` : '',
+    pre.PP_Weight ? `${pre.PP_Weight}\u00a0kg` : '',
+    pre.PP_Height ? `${pre.PP_Height}\u00a0cm` : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -485,7 +487,7 @@ export function buildPreview(record = {}) {
           rows: [
             row('Medication Notes', intra.POA_Medication),
             row('Special Investigation', intra.POA_Special_Investigation),
-            row('NRM Hrs', intra.POA_NRM_Hrs),
+            row('NBM Hrs', intra.POA_NRM_Hrs),
             row('Surgery Name', intra.POA_Surgery_Name),
           ],
         },
@@ -625,7 +627,7 @@ export function buildPreview(record = {}) {
             row('Kind', ga_.GA_Kind),
             row('OT/NT (Cm)', ga_.GA_Otnt),
             row('Cuff', ga_.GA_Cuff),
-            row('Rapid Seque', picked(ga_.GA_Flags, 'Rapid Seque')),
+            row('Rapid Sequence', picked(ga_.GA_Flags, 'Rapid Seque')),
             row('Awake', picked(ga_.GA_Flags, 'Awake')),
             row('Difficult', picked(ga_.GA_Flags, 'Difficult')),
             row('Attempt', picked(ga_.GA_Flags, 'Attempt')),
@@ -886,8 +888,8 @@ export function buildPreview(record = {}) {
       icon: MessageSquare,
       rows: [
         row('Comments', cc.comment),
-        row('Signed By', record.Name),
-        row('Signed on', record.dateTime),
+        row('Signed By', signerName(record.Name, users)),
+        row('Signed on', shownStamp(record.dateTime)),
         row('Comment History', (cc.comments || []).length ? `${cc.comments.length} comment${cc.comments.length === 1 ? '' : 's'}` : ''),
       ],
     },
@@ -904,6 +906,7 @@ export function buildPreview(record = {}) {
     HIGHLIGHTS,
     SECTIONS,
     closed: Boolean(record.procedureCompleted),
+    cancelled: isCancelled(record.procedureCompleted),
     // The doctor's signature picture (for the printed report only).
     signature: typeof record.signatureField1 === 'string' ? record.signatureField1 : '',
   };

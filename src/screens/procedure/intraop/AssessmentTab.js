@@ -33,7 +33,7 @@ export default function AssessmentTab({ data, set }) {
           <Field
             kind="decimal"
             max={72}
-            label="NRM Hrs"
+            label="NBM Hrs"
             placeholder="Hours"
             {...t('POA_NRM_Hrs')}
           />

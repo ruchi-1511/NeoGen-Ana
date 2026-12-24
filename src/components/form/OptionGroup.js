@@ -9,6 +9,7 @@ import { radius } from '../../utils/theme';
 import { toneColors } from '../../utils/toneColors';
 import { severityTone } from '../../utils/severity';
 import { OnTintContext } from '../ui/OnTintContext';
+import { ReadOnlyContext, FADED } from './ReadOnlyContext';
 
 // Inside a tinted card the selected pill takes the card's tone (white with a tone border); in
 // `Panel large` each option has its own tone by position, shown only when selected, on a light fill.
@@ -35,6 +36,7 @@ export default function OptionGroup({
 }) {
   const { colors } = useTheme();
   const onTint = useContext(OnTintContext);
+  const readOnly = useContext(ReadOnlyContext);
   const colorful = Boolean(onTint && onTint.colorful);
   const rootRef = useRef(null);
   useScrollToError(error, rootRef);
@@ -56,7 +58,8 @@ export default function OptionGroup({
         {options.map((option, index) => {
           const optValue = typeof option === 'string' ? option : option.value;
           const optLabel = typeof option === 'string' ? option : option.label;
-          const isOn = value === optValue;
+          // A record may hold the number 2 where the option is "2".
+          const isOn = value != null && value !== '' && String(value) === String(optValue);
           // This option's own tone (colorful cards only), used when it is selected.
           const sevName = severityTone(severity, optValue);
           const optTone = sevName
@@ -81,6 +84,7 @@ export default function OptionGroup({
               hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
               className="flex-row items-center justify-center"
               style={{
+                opacity: readOnly && !isOn ? FADED : 1,
                 minHeight: 36,
                 paddingHorizontal: compact ? 10 : 14,
                 borderRadius: radius.sm,

@@ -27,7 +27,7 @@ export default function RegionalAnesthesiaScreen({ navigation, route }) {
     toPayload,
     initial: { blocks: [{}] },
   });
-  const { savePatient } = useCase();
+  const { savePatient, readOnly } = useCase();
   const toast = useToast();
   const [active, setActive] = useState(0);
 
@@ -96,13 +96,15 @@ export default function RegionalAnesthesiaScreen({ navigation, route }) {
             onPress={() => setActive(index)}
           />
         ))}
-        <PrimaryButton
-          title="Add"
-          variant="ghost"
-          size="sm"
-          icon={Plus}
-          onPress={addBlock}
-        />
+        {readOnly ? null : (
+          <PrimaryButton
+            title="Add"
+            variant="ghost"
+            size="sm"
+            icon={Plus}
+            onPress={addBlock}
+          />
+        )}
       </View>
 
       <Panel

@@ -10,14 +10,40 @@ import React, {
 import { AppState } from 'react-native';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
-import { isOnline, onNetworkChange, probeServer, startNetworkWatch } from '../offline/network';
+import {
+  isOnline,
+  isWorkOffline,
+  onNetworkChange,
+  probeServer,
+  setWorkOffline as setNetworkWorkOffline,
+  startNetworkWatch,
+} from '../offline/network';
 import { listItems, subscribeOutbox } from '../offline/outbox';
-import { getLastSync } from '../offline/cache';
-import { runSync, resolveConflict, prefetchOpenCases } from '../offline/sync';
+import {
+  getLastSync,
+  setMeta,
+  savedWorkOffline,
+  WORK_OFFLINE_META,
+} from '../offline/cache';
+import { getPatients, getAppointments, getUsers, checkCredits } from '../api/endpoints';
+import {
+  runSync,
+  resolveConflict,
+  prefetchOpenCases,
+  countOpenCases,
+} from '../offline/sync';
 import { countLabel } from '../utils/names';
 
 const RETRY_MS = 45 * 1000;
 const PROBE_MS = 10 * 1000;
+
+// "40 of 1,285 open cases" when the newest ones only were saved, else "3 open cases".
+export const savedCases = (stored, total) => {
+  const grouped = String(total).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return total > stored
+    ? `${stored} of ${grouped} open cases (newest first)`
+    : countLabel(stored, 'open case');
+};
 const QUEUED_TOAST_GAP_MS = 8000;
 
 const SyncContext = createContext({
@@ -28,10 +54,14 @@ const SyncContext = createContext({
   failed: 0,
   conflicts: 0,
   lastSync: 0,
+  refresh: async () => {},
   syncNow: async () => {},
   retryFailed: async () => {},
   resolve: async () => ({ ok: true }),
   prefetch: async () => {},
+  workOffline: false,
+  preparing: false,
+  setWorkOffline: async () => {},
 });
 
 /**
@@ -46,6 +76,8 @@ export function SyncProvider({ children }) {
   const [syncing, setSyncing] = useState(false);
   const [items, setItems] = useState([]);
   const [lastSync, setLastSync] = useState(0);
+  const [workOffline, setWorkOfflineState] = useState(isWorkOffline());
+  const [preparing, setPreparing] = useState(false);
   const toastRef = useRef(toast);
   toastRef.current = toast;
   const lastQueuedToast = useRef(0);
@@ -64,7 +96,7 @@ export function SyncProvider({ children }) {
   }, [user]);
 
   const sync = useCallback(
-    async ({ retryFailed = false, quiet = false, prefetch = true } = {}) => {
+    async ({ retryFailed = false, quiet = false, prefetch = true, lists = false } = {}) => {
       if (!user) return null;
       setSyncing(true);
       try {
@@ -72,13 +104,19 @@ export function SyncProvider({ children }) {
         if (!res.offline && !res.expired && prefetch) {
           await prefetchOpenCases().catch(() => {});
         }
+        // "Sync now" also reads the lists again, so it does something with nothing waiting to upload.
+        if (lists && !res.offline && !res.expired) {
+          await Promise.allSettled([getPatients(), getAppointments()]);
+        }
         if (!quiet) {
           if (res.sent > 0) {
             toastRef.current.success(`${countLabel(res.sent, 'change')} synced.`);
           }
           if (res.conflicts > 0) {
             toastRef.current.error(
-              `${countLabel(res.conflicts, 'change')} need your decision. Open the sync screen.`,
+              `${countLabel(res.conflicts, 'change')} ${
+                res.conflicts === 1 ? 'needs' : 'need'
+              } your decision. Open the sync screen.`,
             );
           } else if (res.failed > 0) {
             toastRef.current.error(
@@ -99,12 +137,24 @@ export function SyncProvider({ children }) {
     startNetworkWatch();
   }, []);
 
-  // Signing in (or restoring a session): show the outbox and send whatever waits.
+  // Signing in (or restoring a session): restore the doctor's "Work offline" choice first (so nothing
+  // is sent when they left it on), then show the outbox and send whatever waits. Signed out: off.
   useEffect(() => {
-    refresh();
-    if (user) sync({ quiet: true });
+    let cancelled = false;
+    (async () => {
+      const saved = user ? await savedWorkOffline() : false;
+      if (cancelled) return;
+      setNetworkWorkOffline(saved);
+      setWorkOfflineState(saved);
+      refresh();
+      if (user && !saved) sync({ quiet: true });
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Keyed on the login, so a live session update does not start another upload.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user && user.token]);
 
   useEffect(
     () =>
@@ -128,7 +178,11 @@ export function SyncProvider({ children }) {
         refresh();
         if (type === 'enqueued' && Date.now() - lastQueuedToast.current > QUEUED_TOAST_GAP_MS) {
           lastQueuedToast.current = Date.now();
-          toastRef.current.info('Saved on this phone. It will sync when the connection is back.');
+          toastRef.current.info(
+            isWorkOffline()
+              ? 'Saved on this phone. It will upload when you go online.'
+              : 'Saved on this phone. It will sync when the connection is back.',
+          );
         }
       }),
     [refresh],
@@ -146,19 +200,66 @@ export function SyncProvider({ children }) {
 
   // While something waits, try again now and then (the server may be reachable although the phone reported no signal).
   useEffect(() => {
-    if (!user || pending === 0) return undefined;
+    if (!user || pending === 0 || workOffline) return undefined;
     const timer = setInterval(() => sync({ quiet: true, prefetch: false }), RETRY_MS);
     return () => clearInterval(timer);
-  }, [user, pending, sync]);
+  }, [user, pending, sync, workOffline]);
 
   // Offline: the phone may have a connection while the server does not answer. Ask it every few
   // seconds; the first answer flips the app back online (which starts a sync).
   useEffect(() => {
-    if (!user || online) return undefined;
+    if (!user || online || workOffline) return undefined;
     probeServer();
     const timer = setInterval(probeServer, PROBE_MS);
     return () => clearInterval(timer);
-  }, [user, online]);
+  }, [user, online, workOffline]);
+
+  /**
+   * The drawer's "Work offline" switch.
+   * On: with a connection, first bring the lists up to date and copy every open case onto the phone
+   * (`preparing`), then stop talking to the server. Off: talk to the server again; the connection
+   * listener then uploads what waits (with its own toasts).
+   */
+  const setWorkOffline = useCallback(
+    async on => {
+      if (!user || preparing) return;
+      if (on) {
+        let stored = null;
+        let total = 0;
+        if (isOnline()) {
+          setPreparing(true);
+          try {
+            await Promise.allSettled([getPatients(), getAppointments(), getUsers(), checkCredits()]);
+            stored = await prefetchOpenCases({ force: true }).catch(() => null);
+            total = await countOpenCases().catch(() => 0);
+          } finally {
+            setPreparing(false);
+          }
+        }
+        setNetworkWorkOffline(true);
+        setWorkOfflineState(true);
+        await setMeta(WORK_OFFLINE_META, { on: true, since: Date.now() }).catch(() => {});
+        toastRef.current.info(
+          stored === null
+            ? 'Working offline. Only cases opened before are on this phone.'
+            : `Working offline. ${savedCases(stored, total)} saved on this phone.`,
+        );
+        refresh();
+        return;
+      }
+      setNetworkWorkOffline(false);
+      setWorkOfflineState(false);
+      await setMeta(WORK_OFFLINE_META, { on: false }).catch(() => {});
+      const waiting = items.length;
+      if (!isOnline()) {
+        toastRef.current.info('Online mode is on. Changes will upload when the connection is back.');
+      } else if (waiting === 0) {
+        toastRef.current.success('Back online. Everything is synced.');
+      }
+      refresh();
+    },
+    [user, preparing, items.length, refresh],
+  );
 
   const resolve = useCallback(
     async (seq, choices) => {
@@ -180,12 +281,31 @@ export function SyncProvider({ children }) {
       failed,
       conflicts,
       lastSync,
-      syncNow: () => sync({ quiet: false }),
+      refresh,
+      syncNow: () => sync({ quiet: false, lists: true }),
       retryFailed: () => sync({ retryFailed: true, quiet: false }),
       resolve,
       prefetch,
+      workOffline,
+      preparing,
+      setWorkOffline,
     }),
-    [online, syncing, items, pending, failed, conflicts, lastSync, sync, resolve, prefetch],
+    [
+      online,
+      syncing,
+      items,
+      pending,
+      failed,
+      conflicts,
+      lastSync,
+      refresh,
+      sync,
+      resolve,
+      prefetch,
+      workOffline,
+      preparing,
+      setWorkOffline,
+    ],
   );
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }

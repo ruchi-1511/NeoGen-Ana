@@ -25,6 +25,20 @@ import { radius } from '../../utils/theme';
 import { initialsOf, roleLabel } from '../../utils/names';
 import { useConfirm } from '../feedback/ConfirmDialog';
 import useLeaveGuard from '../../hooks/useLeaveGuard';
+import useCreditGate from '../../hooks/useCreditGate';
+import OfflineCard from './OfflineCard';
+import LoadingOverlay from '../feedback/LoadingOverlay';
+import { useDrawerStatus } from '@react-navigation/drawer';
+import { Plus as PlusIcon, Pill, Stethoscope } from 'lucide-react-native';
+import { DecorLayer, FloatingSet } from '../ui/MedicalDecor';
+
+// Right half of the drawer header, around the name (the close button and hospital bar sit on top).
+const DRAWER_DECOR = [
+  { icon: PlusIcon, size: 14, place: { right: 62, top: 10 }, delay: 0 },
+  { icon: Stethoscope, size: 18, place: { right: 100, top: 46 }, delay: 3000 },
+  { icon: Pill, size: 14, place: { right: 22, top: 52 }, delay: 1000 },
+  { icon: PlusIcon, size: 10, place: { right: 140, top: 14 }, delay: 4000 },
+];
 
 // Drawer row that owns each screen, so the highlight follows the current route.
 const ROUTE_ITEM = {
@@ -32,6 +46,7 @@ const ROUTE_ITEM = {
   Home: 'dashboard',
   ProcedureList: 'dashboard',
   SyncStatus: 'dashboard',
+  Notifications: 'dashboard',
   Appointment: 'appointment',
   Profile: 'profile',
   ChangePassword: 'profile',
@@ -44,11 +59,14 @@ export default function AppDrawerContent(props) {
   const { colors, isDark, setPreference } = useTheme();
   const { confirm, dialog } = useConfirm();
   const { guard, dialog: leaveDialog } = useLeaveGuard();
+  const drawerOpen = useDrawerStatus() === 'open';
 
   const currentRoute = state?.routes?.[state?.index];
   const currentRouteName = currentRoute?.name;
   const [activeItem, setActiveItem] = useState('dashboard');
-  const { last } = useCase();
+  const { startCase } = useCase();
+  // The Procedure row always starts a new procedure, which needs a credit (as New Procedure).
+  const credit = useCreditGate();
   const { user, signOut, displayName, profile } = useAuth();
   const toast = useToast();
   const { items: waitingChanges } = useSync();
@@ -63,8 +81,21 @@ export default function AppDrawerContent(props) {
     setActiveItem(itemId);
     navigation.closeDrawer();
     if (itemId === 'procedure') {
-      // Reopens the stage the doctor was last on; `from: undefined` keeps the menu button.
-      navigation.navigate(last, { tab: 0, from: undefined, prev: undefined });
+      // Always a new procedure (an existing case is opened from the Dashboard or All Procedures).
+      // Unsaved entries ask first; `from: undefined` keeps the menu button. Out of credits: the toast,
+      // then the Dashboard, whose Start New Procedure card shows the paused strip.
+      guard(() =>
+        credit.gate(
+          () => {
+            startCase();
+            navigation.navigate('PreOperative', { tab: 0, from: undefined, prev: undefined });
+          },
+          () => {
+            setActiveItem('dashboard');
+            navigation.navigate('Dashboard');
+          },
+        ),
+      );
     } else if (itemId === 'dashboard') {
       // Leaving a step with entries that are not saved asks first.
       guard(() => {
@@ -125,6 +156,10 @@ export default function AppDrawerContent(props) {
           backgroundColor: colors.surfaceAlt,
         }}
       >
+        {/* Faint medical pattern behind the doctor card, moving only while the drawer is open. */}
+        <DecorLayer>
+          <FloatingSet items={DRAWER_DECOR} color={colors.primary} active={drawerOpen} />
+        </DecorLayer>
         <View
           className="flex-row items-center justify-between"
           style={{ marginBottom: 14 }}
@@ -199,6 +234,8 @@ export default function AppDrawerContent(props) {
               {profile && profile.userEmail ? (
                 <Text
                   numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
                   style={{
                     ...font(11, '600'),
                     color: colors.textMuted,
@@ -285,6 +322,14 @@ export default function AppDrawerContent(props) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingVertical: 8 }}
       >
+        {/* Work offline: state, changes kept on the phone, and the way back online. */}
+        <OfflineCard
+          onOpenSync={() => {
+            navigation.closeDrawer();
+            navigation.navigate('SyncStatus');
+          }}
+        />
+
         <DrawerRow
           label="Dashboard"
           icon={LayoutDashboard}
@@ -394,6 +439,7 @@ export default function AppDrawerContent(props) {
       </View>
       {dialog}
       {leaveDialog}
+      <LoadingOverlay visible={credit.checking} message="Checking credits" />
     </SafeAreaView>
   );
 }

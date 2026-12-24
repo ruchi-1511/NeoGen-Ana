@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { WifiOff, RefreshCw, TriangleAlert, ChevronRight } from 'lucide-react-native';
+import { WifiOff, RefreshCw, TriangleAlert, ChevronRight, CloudOff } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useSync } from '../../context/SyncContext';
 import { toneColors } from '../../utils/toneColors';
@@ -9,16 +9,43 @@ import { countLabel } from '../../utils/names';
 import { font } from '../../utils/typography';
 
 // "08:10" style time of the last successful contact with the server.
-export const timeLabel = at =>
-  at
-    ? new Date(at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
-    : '';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "7:34 PM" today; an earlier day is named too ("22 Dec, 7:34 PM"), so it does not pass for today's. */
+export const timeLabel = (at, now = new Date()) => {
+  if (!at) return '';
+  const d = new Date(at);
+  const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? time : `${d.getDate()} ${MONTHS[d.getMonth()]}, ${time}`;
+};
 
 /** What the banner says, from the sync state (also used by the Sync screen's header). */
-export const bannerState = ({ online, syncing, pending, failed, conflicts, lastSync }) => {
+export const bannerState = ({
+  online,
+  syncing,
+  pending,
+  failed,
+  conflicts,
+  lastSync,
+  workOffline = false,
+}) => {
   const waiting = pending + failed + conflicts;
+  // The doctor chose to work offline: say so (not "no connection"), with what waits to upload.
+  if (workOffline) {
+    return {
+      tone: 'warning',
+      icon: 'manual',
+      text: waiting
+        ? `Working offline · ${countLabel(waiting, 'change')} to upload`
+        : 'Working offline · changes stay on this phone',
+    };
+  }
   if (conflicts > 0) {
-    return { tone: 'warning', icon: 'alert', text: `${countLabel(conflicts, 'change')} need your decision` };
+    return {
+      tone: 'warning',
+      icon: 'alert',
+      text: `${countLabel(conflicts, 'change')} ${conflicts === 1 ? 'needs' : 'need'} your decision`,
+    };
   }
   if (failed > 0) {
     return { tone: 'error', icon: 'alert', text: `${countLabel(failed, 'change')} could not be sent` };
@@ -45,7 +72,7 @@ export const bannerState = ({ online, syncing, pending, failed, conflicts, lastS
   return null;
 };
 
-const ICONS = { offline: WifiOff, sync: RefreshCw, alert: TriangleAlert };
+const ICONS = { offline: WifiOff, manual: CloudOff, sync: RefreshCw, alert: TriangleAlert };
 
 /** Slim bar under a screen's header: offline, changes waiting, or changes that need attention. Opens the Sync screen. */
 export default function SyncBanner() {

@@ -68,7 +68,7 @@ export default function PremedicationTab({ data, set }) {
                   kind="decimal"
                   key={key}
                   label={label}
-                  placeholder="0"
+                  placeholder={label.includes('(μg)') ? 'μg' : 'mg'}
                   {...t(key)}
                 />
               ))}

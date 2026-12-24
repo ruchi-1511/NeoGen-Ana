@@ -16,6 +16,7 @@ jest.mock('@react-navigation/native', () => {
     useFocusEffect: cb => R.useEffect(cb, [cb]),
     useNavigation: () => ({}),
     useRoute: () => ({ name: 'ProcedureList' }),
+    useIsFocused: () => true,
   };
 });
 jest.mock('../src/navigation/flow', () => ({ useHardwareBack: jest.fn() }));
@@ -132,5 +133,24 @@ describe('All Procedures screen', () => {
     // every 3rd of 30 is closed: 10 patients
     expect(textOf(tree)).toContain('10 of 30 patients');
     expect(tree.root.findByType(FlatList).props.data).toHaveLength(10);
+  });
+});
+
+describe('All Procedures while loading', () => {
+  test('shows the heart loader until the patient list arrives', async () => {
+    getPatients.mockReturnValue(new Promise(() => {}));
+    let tree;
+    await act(async () => {
+      tree = renderer.create(
+        <ThemeProvider restore={false}>
+          <ProcedureListScreen navigation={{ navigate: jest.fn() }} route={{}} />
+        </ThemeProvider>,
+      );
+    });
+    expect(
+      tree.root.findAll(n => n.props.accessibilityLabel === 'Loading patients')
+        .length,
+    ).toBeGreaterThan(0);
+    act(() => tree.unmount());
   });
 });

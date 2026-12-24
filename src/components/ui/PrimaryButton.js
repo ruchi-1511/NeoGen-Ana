@@ -1,5 +1,6 @@
 import React from 'react';
-import { TouchableOpacity, Text } from 'react-native';
+import { Text } from 'react-native';
+import PressScale from './PressScale';
 import { useTheme } from '../../context/ThemeContext';
 import HeartbeatLoader from '../feedback/HeartbeatLoader';
 import typography, { font } from '../../utils/typography';
@@ -39,7 +40,6 @@ export default function PrimaryButton({
   icon: Icon,
   iconPosition = 'left', // 'left' | 'right'
   accessibilityLabel,
-  className = '',
   style,
 }) {
   const { colors } = useTheme();
@@ -85,16 +85,18 @@ export default function PrimaryButton({
   ) : null;
 
   return (
-    <TouchableOpacity
+    <PressScale
       activeOpacity={0.8}
       onPress={onPress}
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || title}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
-      className={`flex-row items-center justify-center ${className}`}
       style={[
         {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
           minHeight: sizeStyle.minHeight,
           paddingHorizontal: sizeStyle.paddingHorizontal,
           borderRadius: sizeStyle.borderRadius,
@@ -122,6 +124,6 @@ export default function PrimaryButton({
           ) : null}
         </>
       )}
-    </TouchableOpacity>
+    </PressScale>
   );
 }

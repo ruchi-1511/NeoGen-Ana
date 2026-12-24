@@ -34,6 +34,16 @@ jest.mock('react-native-reanimated', () => {
     Image,
     runOnJS: (fn) => fn,
     runOnUI: (fn) => fn,
+    cancelAnimation: () => {},
+    Easing: { out: (f) => f, inOut: (f) => f, quad: (t) => t },
+    // Layout animations: chainable builders (FadeInDown.duration(..).delay(..)).
+    FadeInDown: (() => {
+      const builder = {};
+      ['duration', 'delay', 'springify', 'easing'].forEach((k) => {
+        builder[k] = () => builder;
+      });
+      return builder;
+    })(),
   };
 });
 

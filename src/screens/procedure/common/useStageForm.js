@@ -16,6 +16,13 @@ export default function useStageForm({ fromRecord, toPayload, initial = {} }) {
   const toast = useToast();
   const route = useRoute();
   const [data, setData] = useState({ ...initial, ...fromRecord(record) });
+  // A new case resets the form. Done while rendering (not in an effect) so a screen that was frozen
+  // out of sight never shows the previous case's values for a frame when it comes back.
+  const [formKey, setFormKey] = useState(caseKey);
+  if (formKey !== caseKey) {
+    setFormKey(caseKey);
+    setData({ ...initial, ...fromRecord(record) });
+  }
   // Entries not saved yet stay on the phone (restored with a toast after a restart) until a save succeeds.
   const { clear: clearDraft } = useDraft({
     stage: route.name,
@@ -24,12 +31,6 @@ export default function useStageForm({ fromRecord, toPayload, initial = {} }) {
     apply: saved => setData(prev => ({ ...prev, ...saved })),
     reset: () => setData({ ...initial, ...fromRecord(record) }),
   });
-
-  useEffect(() => {
-    setData({ ...initial, ...fromRecord(record) });
-    // Only a new case resets the form.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [caseKey]);
 
   useEffect(() => {
     if (record.ID) setData(prev => ({ ...prev, ...fromRecord(record) }));

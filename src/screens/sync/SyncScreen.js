@@ -1,7 +1,7 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import SafeAreaView from '../../components/layout/SafeArea';
-import { Wifi, WifiOff, RefreshCw, CircleCheck } from 'lucide-react-native';
+import { Wifi, WifiOff, RefreshCw, CloudCheck, CloudOff, CloudUpload } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useSync } from '../../context/SyncContext';
 import AppHeader from '../../components/layout/AppHeader';
@@ -10,11 +10,13 @@ import SectionCard, { EmptyState } from '../../components/ui/SectionCard';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import { timeLabel } from '../../components/feedback/SyncBanner';
 import { useHardwareBack } from '../../navigation/flow';
-import { groupConflicts } from '../../offline/merge';
+import { groupConflicts, labelOfKey } from '../../offline/merge';
 import { toneColors } from '../../utils/toneColors';
 import { countLabel } from '../../utils/names';
 import { font } from '../../utils/typography';
 import { radius } from '../../utils/theme';
+import Animated from 'react-native-reanimated';
+import { rowEntering } from '../../utils/motion';
 
 // A short, readable preview of a stored value for the "mine / server's" comparison.
 export const preview = value => {
@@ -41,11 +43,12 @@ export const describeItem = item => {
   return { title: `To-do: ${p.taskText || p.todo || ''}`, note: 'New to-do' };
 };
 
-function ItemRow({ item, last, children }) {
+function ItemRow({ item, last, index = 0, children }) {
   const { colors } = useTheme();
   const { title, note } = describeItem(item);
   return (
-    <View
+    <Animated.View
+      entering={rowEntering(index)}
       style={{
         paddingHorizontal: 16,
         paddingVertical: 12,
@@ -60,7 +63,7 @@ function ItemRow({ item, last, children }) {
         {note}
       </Text>
       {children}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -106,7 +109,7 @@ function ConflictCard({ item, last, onResolve }) {
                 key={c.key}
                 style={{ ...font(12, '500'), color: colors.textSecondary, marginTop: 4 }}
               >
-                {c.key}: this phone "{preview(c.mine)}", server "{preview(c.server)}"
+                {labelOfKey(c.key)}: this phone "{preview(c.mine)}", server "{preview(c.server)}"
               </Text>
             ))}
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
@@ -152,13 +155,19 @@ export default function SyncScreen({ navigation }) {
     return true;
   }, [navigation]);
   useHardwareBack(goBack);
+  // "Last updated" moves on every successful read, so read it again each time the screen is shown.
+  const { refresh } = sync;
+  useEffect(() => {
+    if (refresh) refresh();
+    return navigation.addListener?.('focus', () => refresh?.());
+  }, [navigation, refresh]);
 
   const conflicts = sync.items.filter(i => i.status === 'conflict');
   const failed = sync.items.filter(i => i.status === 'failed');
   const waiting = sync.items.filter(i => i.status === 'pending');
   const when = timeLabel(sync.lastSync);
   const tone = toneColors(colors, sync.online ? 'closed' : 'warning');
-  const StatusIcon = sync.online ? Wifi : WifiOff;
+  const StatusIcon = sync.workOffline ? CloudOff : sync.online ? Wifi : WifiOff;
   const allDone = sync.items.length === 0;
 
   return (
@@ -185,27 +194,38 @@ export default function SyncScreen({ navigation }) {
             <StatusIcon size={20} color={tone.color} strokeWidth={2.4} />
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={{ ...font(14, '700'), color: tone.color }}>
-                {sync.online ? 'Online' : 'Offline'}
+                {sync.workOffline ? 'Working offline' : sync.online ? 'Online' : 'Offline'}
               </Text>
               <Text style={{ ...font(12, '500'), color: colors.textSecondary, marginTop: 2 }}>
                 {when ? `Last updated ${when}` : 'Not updated yet on this phone'}
               </Text>
             </View>
-            <PrimaryButton
-              title="Sync now"
-              size="sm"
-              variant="soft"
-              icon={RefreshCw}
-              loading={sync.syncing}
-              disabled={!sync.online || sync.syncing}
-              onPress={sync.syncNow}
-              style={{ width: 'auto' }}
-            />
+            {sync.workOffline ? (
+              <PrimaryButton
+                title="Go online"
+                size="sm"
+                variant="soft"
+                icon={CloudUpload}
+                onPress={() => sync.setWorkOffline(false)}
+                style={{ width: 'auto' }}
+              />
+            ) : (
+              <PrimaryButton
+                title="Sync now"
+                size="sm"
+                variant="soft"
+                icon={RefreshCw}
+                loading={sync.syncing}
+                disabled={!sync.online || sync.syncing}
+                onPress={sync.syncNow}
+                style={{ width: 'auto' }}
+              />
+            )}
           </View>
 
           {allDone ? (
             <View style={{ marginHorizontal: 16 }}>
-              <EmptyState icon={CircleCheck} message="Everything is synced" />
+              <EmptyState icon={CloudCheck} message="Everything is synced" />
             </View>
           ) : null}
 
@@ -241,7 +261,7 @@ export default function SyncScreen({ navigation }) {
               }
             >
               {failed.map((item, i) => (
-                <ItemRow key={item.seq} item={item} last={i === failed.length - 1}>
+                <ItemRow key={item.seq} item={item} index={i} last={i === failed.length - 1}>
                   <Text style={{ ...font(12, '600'), color: colors.error, marginTop: 4 }}>
                     {item.error || 'The server refused this change.'}
                   </Text>
@@ -256,7 +276,7 @@ export default function SyncScreen({ navigation }) {
               subtitle="Saved on this phone. They are sent automatically when the connection is back."
             >
               {waiting.map((item, i) => (
-                <ItemRow key={item.seq} item={item} last={i === waiting.length - 1} />
+                <ItemRow key={item.seq} item={item} index={i} last={i === waiting.length - 1} />
               ))}
             </SectionCard>
           ) : null}

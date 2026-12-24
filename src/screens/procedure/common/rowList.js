@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Plus, Trash2 } from 'lucide-react-native';
 import { useTheme } from '../../../context/ThemeContext';
+import { useCase } from '../../../context/CaseContext';
 import ToneButton from '../../../components/ui/ToneButton';
 import { useConfirm } from '../../../components/feedback/ConfirmDialog';
 import { Panel, PANEL_TONES } from './formKit';
@@ -27,6 +28,7 @@ export function RowList({
 }) {
   const { colors } = useTheme();
   const { confirm, dialog } = useConfirm();
+  const { readOnly } = useCase();
   const update = (index, key, value) =>
     onChange(
       items.map((row, i) => (i === index ? { ...row, [key]: value } : row)),
@@ -49,7 +51,7 @@ export function RowList({
           icon={Icon}
           tone={tone || PANEL_TONES[index % PANEL_TONES.length]}
           right={
-            items.length > 1 ? (
+            items.length > 1 && !readOnly ? (
               <TouchableOpacity
                 onPress={() => remove(index)}
                 activeOpacity={0.7}
@@ -65,12 +67,14 @@ export function RowList({
           {renderRow(row, (key, value) => update(index, key, value))}
         </Panel>
       ))}
-      <ToneButton
-        title={addLabel || `Add ${title}`}
-        tone={tone || PANEL_TONES[items.length % PANEL_TONES.length]}
-        icon={Plus}
-        onPress={() => onChange([...items, emptyRow])}
-      />
+      {readOnly ? null : (
+        <ToneButton
+          title={addLabel || `Add ${title}`}
+          tone={tone || PANEL_TONES[items.length % PANEL_TONES.length]}
+          icon={Plus}
+          onPress={() => onChange([...items, emptyRow])}
+        />
+      )}
       {dialog}
     </View>
   );

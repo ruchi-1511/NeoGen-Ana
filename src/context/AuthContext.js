@@ -11,7 +11,10 @@ import { getItemWithRetry } from '../utils/storage';
 import { clearAllDrafts } from '../utils/drafts';
 import { fullNameOf } from '../utils/names';
 import { setSession } from '../api/client';
-import { ownerOf, purgeOwnerCache } from '../offline/cache';
+import { isAccountInactive, isDoctor, SESSION_MESSAGES } from '../utils/accountStatus';
+import { stopPush } from '../utils/push';
+import { ownerOf, purgeOwnerCache, savedWorkOffline } from '../offline/cache';
+import { setWorkOffline } from '../offline/network';
 import { login, getUsers } from '../api/endpoints';
 
 const KEY = 'userdata';
@@ -21,6 +24,7 @@ const AuthContext = createContext({
   ready: true,
   signIn: async () => {},
   signOut: async () => {},
+  updateUser: async () => {},
   doctorName: '',
   displayName: '',
   profile: null,
@@ -41,30 +45,38 @@ export function AuthProvider({ children }) {
   const [ready, setReady] = useState(false);
   const [doctorName, setDoctorName] = useState('');
   const [profile, setProfile] = useState(null); // this doctor's record from the hospital user list
+  const [users, setUsers] = useState([]); // every user of the hospital (doctor names for appointments)
 
   useEffect(() => {
-    read().then(saved => {
+    read().then(async saved => {
       if (saved && saved.token) {
         setSession(saved);
+        // Before any screen loads: with "Work offline" left on, nothing may be sent.
+        setWorkOffline(await savedWorkOffline());
         setUser(saved);
       }
       setReady(true);
     });
   }, []);
 
+  // Keyed on the name, not the whole record: a live session update must not reload the names.
+  const signedInAs = user ? user.userName : null;
+
   // "Dr. First Last" of the signed-in doctor (from the hospital user list), "Dr. <userName>" until then.
   useEffect(() => {
-    if (!user) {
+    if (!signedInAs) {
       setDoctorName('');
       setProfile(null);
+      setUsers([]);
       return undefined;
     }
     let alive = true;
-    setDoctorName(`Dr. ${user.userName}`);
+    setDoctorName(`Dr. ${signedInAs}`);
     getUsers()
-      .then(users => {
-        const me = users.find(u => u.userName === user.userName);
+      .then(list => {
+        const me = list.find(u => u.userName === signedInAs);
         const full = fullNameOf(me);
+        if (alive) setUsers(list);
         if (alive && me) setProfile(me);
         if (alive && full) setDoctorName(`Dr. ${full}`);
       })
@@ -72,14 +84,22 @@ export function AuthProvider({ children }) {
     return () => {
       alive = false;
     };
-  }, [user]);
+  }, [signedInAs]);
 
   const signIn = useCallback(async (credentials, remember = true) => {
     const data = await login(credentials);
     if (data && data.role === 'superadmin') {
-      throw new Error('This account cannot sign in to the app.');
+      throw new Error('Superadmin account is not permitted on this portal.');
+    }
+    if (!isDoctor(data)) {
+      throw new Error(SESSION_MESSAGES.not_doctor);
+    }
+    if (isAccountInactive(data)) {
+      throw new Error(SESSION_MESSAGES.inactive);
     }
     setSession(data);
+    // An expired session keeps the choice: apply it before the screens load.
+    setWorkOffline(await savedWorkOffline());
     setUser(data);
     try {
       if (remember) {
@@ -97,6 +117,8 @@ export function AuthProvider({ children }) {
   // (`keepDrafts`) so the doctor finds them after signing in again.
   const signOut = useCallback(async ({ keepDrafts = false } = {}) => {
     const owner = ownerOf();
+    // Before the login token goes: the server is told to stop sending to this phone.
+    stopPush();
     setSession(null);
     setUser(null);
     try {
@@ -115,12 +137,31 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  // Newer details from the live session check. It has no token or e-mail, so they are merged in.
+  const updateUser = useCallback(
+    async data => {
+      if (!user) return;
+      const next = { ...user, ...data, token: user.token, email: user.email };
+      setSession(next);
+      setUser(next);
+      try {
+        // Only a remembered login is kept on the phone.
+        if (await AsyncStorage.getItem(KEY)) {
+          await AsyncStorage.setItem(KEY, JSON.stringify(next));
+        }
+      } catch (e) {
+        // storage is optional
+      }
+    },
+    [user],
+  );
+
   // The name shown in the app: the doctor's real name, the login name until the user list arrives.
   const displayName = fullNameOf(profile) || (user && user.userName) || '';
 
   const value = useMemo(
-    () => ({ user, ready, signIn, signOut, doctorName, displayName, profile }),
-    [user, ready, signIn, signOut, doctorName, displayName, profile],
+    () => ({ user, ready, signIn, signOut, updateUser, doctorName, displayName, profile, users }),
+    [user, ready, signIn, signOut, updateUser, doctorName, displayName, profile, users],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

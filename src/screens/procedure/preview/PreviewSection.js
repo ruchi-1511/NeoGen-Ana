@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
 } from 'react-native';
-import { ChevronDown } from 'lucide-react-native';
+import TurnChevron from '../../../components/ui/TurnChevron';
 import { useTheme } from '../../../context/ThemeContext';
 import { font } from '../../../utils/typography';
 import { radius } from '../../../utils/theme';
@@ -149,18 +149,13 @@ export default function PreviewSection({ section, index, open, onToggle }) {
             <Icon size={16} color={tone.color} strokeWidth={2.4} />
           </View>
           <Text
-            numberOfLines={1}
+            numberOfLines={2}
             style={{ ...font(14, '700'), flex: 1, color: colors.textPrimary }}
           >
             {section.title}
           </Text>
         </View>
-        <ChevronDown
-          size={16}
-          color={colors.textMuted}
-          strokeWidth={2.4}
-          style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
-        />
+        <TurnChevron open={open} size={16} color={colors.textMuted} strokeWidth={2.4} />
       </TouchableOpacity>
 
       {open

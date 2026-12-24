@@ -1,15 +1,20 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Clock, Pencil, Trash2 } from 'lucide-react-native';
+import SkeletonRows from '../../components/feedback/SkeletonRows';
 import { useTheme } from '../../context/ThemeContext';
 import SectionCard, { EmptyState } from '../../components/ui/SectionCard';
 import SearchBar from '../../components/form/SearchBar';
 import StatusPill from '../../components/ui/StatusPill';
 import { font } from '../../utils/typography';
 import { useConfirm } from '../../components/feedback/ConfirmDialog';
+import { useAuth } from '../../context/AuthContext';
 import { toDateKey } from '../../components/form/CalendarPicker';
-import { countLabel } from '../../utils/names';
+import { countLabel, doctorLabel } from '../../utils/names';
+import { durationLabel } from '../../utils/apiMappers';
 import { matchesQuery, LIST_HEIGHT } from './dashboardHelpers';
+import Animated from 'react-native-reanimated';
+import { rowEntering } from '../../utils/motion';
 
 // '09:30 PM' -> minutes since midnight, so a day's appointments sort in time order.
 const minutesOf = text => {
@@ -25,8 +30,10 @@ export default function UpcomingCard({
   appointments,
   openAppointmentEditor,
   onCancelAppointment,
+  loaded = true,
 }) {
   const { colors } = useTheme();
+  const { users } = useAuth();
   const [upcomingSearch, setUpcomingSearch] = useState('');
   const { confirm, dialog } = useConfirm();
 
@@ -43,11 +50,11 @@ export default function UpcomingCard({
         id: a.id,
         source: a,
         time: a.to ? `${a.from} - ${a.to}` : a.from,
-        ot: `${a.hours} hr`,
+        ot: durationLabel(a.from, a.to, a.hours),
         patientName: a.patientName,
         procedure: a.title,
         hospital: a.hospitalName,
-        surgeon: a.associatedDoctor,
+        surgeon: doctorLabel(a.associatedDoctor, users),
         status: a.date < today ? 'Overdue' : 'Scheduled',
         tone: a.date < today ? 'warning' : 'secondary',
       }))
@@ -59,12 +66,12 @@ export default function UpcomingCard({
           item.surgeon,
         ]),
       );
-  }, [appointments, upcomingSearch]);
+  }, [appointments, upcomingSearch, users]);
 
   return (
     <SectionCard
       title="Upcoming Procedures"
-      subtitle="Today's scheduled appointments and operating rooms."
+      subtitle="Your upcoming appointments."
       actionLabel="Add Appointment"
       onActionPress={() =>
         navigation.navigate('Appointment', { from: 'Dashboard' })
@@ -77,7 +84,9 @@ export default function UpcomingCard({
         />
       }
     >
-      {filteredUpcoming.length === 0 ? (
+      {!loaded ? (
+        <SkeletonRows rows={3} label="Loading appointments" />
+      ) : filteredUpcoming.length === 0 ? (
         <EmptyState
           message={
             upcomingSearch.trim()
@@ -109,8 +118,8 @@ export default function UpcomingCard({
         {filteredUpcoming.map((item, index) => {
           const isLast = index === filteredUpcoming.length - 1;
           return (
+            <Animated.View key={item.id} entering={rowEntering(index)}>
             <View
-              key={item.id}
               className="flex-row items-center justify-between"
               style={{
                 paddingHorizontal: 16,
@@ -245,6 +254,7 @@ export default function UpcomingCard({
                 </View>
               </View>
             </View>
+            </Animated.View>
           );
         })}
           </ScrollView>

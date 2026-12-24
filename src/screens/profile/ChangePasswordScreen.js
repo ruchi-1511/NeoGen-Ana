@@ -6,9 +6,10 @@ import {
   ScrollView,
 } from 'react-native';
 import SafeAreaView from '../../components/layout/SafeArea';
-import { KeyRound, Eye, EyeOff, Check } from 'lucide-react-native';
+import { KeyRound, Eye, EyeOff } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { changePassword } from '../../api/endpoints';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import {
   required,
@@ -26,22 +27,21 @@ import { Row, Field, Panel } from '../procedure/common/formKit';
 import AppStatusBar from '../../components/layout/AppStatusBar';
 import KeyboardAvoider from '../../components/layout/KeyboardAvoider';
 
-/** Old / new / confirm password form, opened from My Profile. Design only: Update just confirms. */
+/** Old / new / confirm password form, opened from My Profile. A change signs the doctor out. */
 export default function ChangePasswordScreen({ navigation }) {
   const { colors } = useTheme();
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [show, setShow] = useState(false);
-  const [done, setDone] = useState(false);
   const [errors, setErrors] = useState({});
   const { confirm, dialog } = useConfirm();
   const toast = useToast();
+  const { signOut } = useAuth();
 
   const goBack = () => navigation.navigate('Profile');
   const edit = (key, setter) => value => {
     setter(value);
-    setDone(false);
     if (errors[key]) setErrors(prev => ({ ...prev, [key]: '' }));
   };
 
@@ -64,17 +64,19 @@ export default function ChangePasswordScreen({ navigation }) {
     }
     confirm({
       title: 'Change password?',
-      message: 'Use the new password the next time you log in.',
+      message: 'You will be signed out and need to log in with the new password.',
       confirmLabel: 'Change',
       tone: 'primary',
       onConfirm: async () => {
         try {
           await changePassword({ oldPassword, newPassword });
-          setDone(true);
-          setOldPassword('');
-          setNewPassword('');
-          setConfirmPassword('');
           toast.success('Password changed successfully.');
+          // The server ends every login on a new password, this one too. Unsynced work is kept.
+          signOut({ keepDrafts: true });
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login', params: { reason: 'password_changed' } }],
+          });
         } catch (e) {
           toast.error(e.message || 'Could not change password.');
         }
@@ -115,7 +117,7 @@ export default function ChangePasswordScreen({ navigation }) {
               <Panel title="Password" icon={KeyRound} tone="secondary" large>
                 <Row>
                   <Field
-                    label="Old Password"
+                    label="Old Password *"
                     placeholder="Enter old password"
                     value={oldPassword}
                     onChangeText={edit('oldPassword', setOldPassword)}
@@ -126,7 +128,7 @@ export default function ChangePasswordScreen({ navigation }) {
                 </Row>
                 <Row>
                   <Field
-                    label="New Password"
+                    label="New Password *"
                     placeholder="Enter new password"
                     value={newPassword}
                     onChangeText={edit('newPassword', setNewPassword)}
@@ -137,7 +139,7 @@ export default function ChangePasswordScreen({ navigation }) {
                 </Row>
                 <Row>
                   <Field
-                    label="Confirm Password"
+                    label="Confirm Password *"
                     placeholder="Re-enter new password"
                     value={confirmPassword}
                     onChangeText={edit('confirmPassword', setConfirmPassword)}
@@ -180,10 +182,9 @@ export default function ChangePasswordScreen({ navigation }) {
                 </View>
                 <View className="flex-1">
                   <PrimaryButton
-                    title={done ? 'Updated' : 'Update'}
+                    title="Update"
                     variant="soft"
                     size="md"
-                    icon={done ? Check : undefined}
                     onPress={submit}
                   />
                 </View>

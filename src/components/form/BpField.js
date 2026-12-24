@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { withRequiredStar } from './labelText';
 import {
   View,
@@ -13,6 +13,7 @@ import { radius } from '../../utils/theme';
 import { placeholderColor } from '../../utils/colors';
 import { splitBP, joinBP, checkBP } from '../../utils/inputFormat';
 import ThemedInput from './ThemedInput';
+import { ReadOnlyContext, EMPTY_MARK } from './ReadOnlyContext';
 
 /**
  * Blood pressure as two number boxes with a fixed "/" between them (no slash key needed).
@@ -33,6 +34,7 @@ export default function BpField({
 }) {
   const { colors } = useTheme();
   const inputRef = useRef(null);
+  const readOnly = useContext(ReadOnlyContext);
   const { sys, dia } = splitBP(value);
   const [active, setActive] = useState(dia ? 'dia' : 'sys');
   const [focused, setFocused] = useState(false);
@@ -172,7 +174,7 @@ export default function BpField({
               setTouched(true);
               if (onBlur) onBlur();
             }}
-            placeholder={active === 'sys' ? 'Sys' : 'Dia'}
+            placeholder={readOnly ? EMPTY_MARK : active === 'sys' ? 'Sys' : 'Dia'}
             placeholderTextColor={placeholderColor(colors)}
             keyboardType="number-pad"
             // The keyboard's action key: arrow (Next) in systolic moves to diastolic with the keyboard still up.

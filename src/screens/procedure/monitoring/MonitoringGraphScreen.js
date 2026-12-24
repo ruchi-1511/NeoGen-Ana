@@ -28,21 +28,30 @@ import { useCase } from '../../../context/CaseContext';
 import { useToast } from '../../../context/ToastContext';
 import LoadingOverlay from '../../../components/feedback/LoadingOverlay';
 import { fromRecord, newEntry, toPayload } from './apiMap';
+import useLeaveGuard from '../../../hooks/useLeaveGuard';
+import useScreenFocused from '../../../hooks/useScreenFocused';
 
 export default function MonitoringGraphScreen({ navigation, route }) {
   const { colors } = useTheme();
   // Set when opened from a procedure screen's Graph button; from the drawer it is empty.
   const from = route.params?.from;
-  useHardwareBack(() => {
-    if (from) {
-      navigation.navigate(from);
-      return true;
-    }
-    return false;
-  });
   // Readings come from the saved case record; adding one saves the monitor's list at once.
-  const { record, savePatient, readOnly, patientId, caseKey, loadPatient } =
-    useCase();
+  const {
+    record,
+    savePatient,
+    readOnly,
+    patientId,
+    caseKey,
+    loadPatient,
+    patientName,
+    setStageUnsaved,
+    resumeCase,
+  } = useCase();
+  const focused = useScreenFocused();
+  useEffect(() => {
+    if (focused) resumeCase?.();
+  }, [focused, resumeCase]);
+  const { guard, dialog } = useLeaveGuard();
   const toast = useToast();
   const readings = useMemo(() => fromRecord(record), [record]);
   const [saving, setSaving] = useState(false);
@@ -53,10 +62,39 @@ export default function MonitoringGraphScreen({ navigation, route }) {
   const [showMore, setShowMore] = useState(false);
 
   // A new case starts with empty boxes (typed text must not follow the user to another patient).
-  useEffect(() => {
+  // Done while rendering, so an old reading is never reported as unsaved for the new case.
+  const [shownKey, setShownKey] = useState(caseKey);
+  if (shownKey !== caseKey) {
+    setShownKey(caseKey);
     setEntry({});
     setProblems({});
-  }, [caseKey]);
+  }
+
+  // A typed reading that was not added is kept in no draft, so leaving the case asks first.
+  const unsent = !readOnly && Object.values(entry).some(value => String(value || '').trim() !== '');
+  useEffect(() => {
+    setStageUnsaved('Monitoring:lost', unsent);
+  }, [unsent, caseKey, setStageUnsaved]);
+
+  // Back to a procedure step keeps the typed reading; only leaving the case asks.
+  const goBack = () => {
+    const leave = () => navigation.navigate(from);
+    if (from !== 'Dashboard' && from !== 'ProcedureList') {
+      leave();
+      return;
+    }
+    guard(() => {
+      setEntry({});
+      leave();
+    });
+  };
+  useHardwareBack(() => {
+    if (from) {
+      goBack();
+      return true;
+    }
+    return false;
+  });
 
   // Opened from the Dashboard (View Chart): load this patient's record unless it is already here.
   useEffect(() => {
@@ -88,7 +126,7 @@ export default function MonitoringGraphScreen({ navigation, route }) {
     setProblems(prev => ({ ...prev, [key]: problem }));
     if (problem || saving) return;
     if (readOnly) {
-      toast.error('This case is closed, so readings cannot be added.');
+      toast.error('This case is read only, so readings cannot be added.');
       return;
     }
     if (!record.ID) {
@@ -122,8 +160,9 @@ export default function MonitoringGraphScreen({ navigation, route }) {
       >
         <AppHeader
           title="Monitoring Graph"
-          subtitle="Vitals during the procedure"
-          onBack={from ? () => navigation.navigate(from) : undefined}
+          subtitle={patientName || 'New patient'}
+          decor="plus"
+          onBack={from ? goBack : undefined}
         />
 
         <KeyboardAvoider>
@@ -219,30 +258,35 @@ export default function MonitoringGraphScreen({ navigation, route }) {
                 ))
               : null}
 
-            <FormHeading
-              title="Add reading"
-              note={
-                showAll
-                  ? 'Time is set to now'
-                  : `${monitor.label} · time is set to now`
-              }
-            />
-            {(showAll ? MONITORS.slice(0, ROUTINE) : [monitor]).map(item => (
-              <ReadingCard
-                key={item.key}
-                item={item}
-                index={MONITORS.indexOf(item)}
-                last={(readings[item.key] || []).slice(-1)[0]}
-                value={entry[item.key] || ''}
-                error={problems[item.key]}
-                onChange={value => setValue(item.key, value)}
-                onAdd={() => add(item)}
+            {readOnly ? null : (
+              <>
+              <FormHeading
+                title="Add reading"
+                note={
+                  showAll
+                    ? 'Time is set to now'
+                    : `${monitor.label} · time is set to now`
+                }
               />
-            ))}
+              {(showAll ? MONITORS.slice(0, ROUTINE) : [monitor]).map(item => (
+                <ReadingCard
+                  key={item.key}
+                  item={item}
+                  index={MONITORS.indexOf(item)}
+                  last={(readings[item.key] || []).slice(-1)[0]}
+                  value={entry[item.key] || ''}
+                  error={problems[item.key]}
+                  onChange={value => setValue(item.key, value)}
+                  onAdd={() => add(item)}
+                />
+              ))}
+              </>
+            )}
           </ScrollView>
         </KeyboardAvoider>
       </SafeAreaView>
       <LoadingOverlay visible={loading} message="Loading patient" />
+      {dialog}
     </View>
   );
 }

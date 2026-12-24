@@ -4,7 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import typography, { font } from '../../utils/typography';
 
 /** One tutorial page: illustration, tone badge, title and description. */
-export default function TutorialSlide({ item, width }) {
+export default function TutorialSlide({ item, width, active }) {
   const { colors } = useTheme();
   const SlideIcon = item.icon;
   const isGreen = item.tone === 'success';
@@ -29,7 +29,7 @@ export default function TutorialSlide({ item, width }) {
           justifyContent: 'center',
         }}
       >
-        {item.renderIllustration(width)}
+        {item.renderIllustration(width, active)}
       </View>
 
       {/* Editorial Features */}

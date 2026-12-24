@@ -109,6 +109,20 @@ export const groupOfKey = key => {
   return hit ? hit[1] : 'Other details';
 };
 
+/**
+ * A readable name for a stored key: drops the stage prefix and spells out the words,
+ * "PP_Weight" -> "Weight", "GE_PulseRate" -> "Pulse rate", "Monitor_N_Stimulare" -> "N stimulare".
+ */
+export const labelOfKey = key => {
+  const words = String(key)
+    .replace(/^[A-Za-z]{1,7}_(?=[A-Za-z0-9])/, '')
+    .replace(/_+/g, ' ')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .trim()
+    .toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : String(key);
+};
+
 /** Groups conflicts by stage, for the "keep mine / use server's" screen. */
 export const groupConflicts = conflicts => {
   const groups = {};

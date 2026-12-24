@@ -1,14 +1,15 @@
-import React, { useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { withRequiredStar, stripStar } from './labelText';
 import { useScrollToError } from '../layout/ScrollToError';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import { CalendarDays, ChevronDown } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedInput from './ThemedInput';
+import { ReadOnlyContext, EMPTY_MARK } from './ReadOnlyContext';
 import PrimaryButton from '../ui/PrimaryButton';
 import CalendarPicker, { formatDateLabel, toDateKey } from './CalendarPicker';
 import { font } from '../../utils/typography';
-import { AccentBar, SheetBackdrop, useSheetBottom } from '../layout/SheetHeader';
+import { AccentBar, SheetBackdrop, SheetDecor, useSheetBottom } from '../layout/SheetHeader';
 import { radius } from '../../utils/theme';
 import { placeholderColor } from '../../utils/colors';
 
@@ -49,6 +50,8 @@ export default function DateField({
 }) {
   const { colors } = useTheme();
   const sheetBottom = useSheetBottom();
+  const readOnly = useContext(ReadOnlyContext);
+  const hint = readOnly ? EMPTY_MARK : placeholder;
   const [open, setOpen] = useState(false);
   const toKey = v => (slash ? slashToKey(v) : v);
   const shown = slash ? value : value ? formatDateLabel(value) : '';
@@ -135,13 +138,15 @@ export default function DateField({
                   color: shown ? colors.textPrimary : placeholderColor(colors),
                 }}
               >
-                {shown || placeholder}
+                {shown || hint}
               </Text>
-              <CalendarDays
-                size={16}
-                color={placeholderColor(colors)}
-                style={{ marginLeft: 6 }}
-              />
+              {readOnly ? null : (
+                <CalendarDays
+                  size={16}
+                  color={placeholderColor(colors)}
+                  style={{ marginLeft: 6 }}
+                />
+              )}
             </View>
             {error ? (
               <Text
@@ -165,9 +170,9 @@ export default function DateField({
               strongIcon={strongIcon}
               iconTone={iconTone}
               leftIcon={CalendarDays}
-              rightIcon={ChevronDown}
+              rightIcon={readOnly ? undefined : ChevronDown}
               value={shown}
-              placeholder={placeholder}
+              placeholder={hint}
               editable={false}
               error={error}
               {...(marginBottom != null ? { marginBottom } : null)}
@@ -198,6 +203,7 @@ export default function DateField({
               paddingBottom: sheetBottom,
             }}
           >
+            <SheetDecor icon={CalendarDays} />
             <Text style={{ ...font(18, '700'), color: colors.textPrimary }}>
               {stripStar(label)}
             </Text>

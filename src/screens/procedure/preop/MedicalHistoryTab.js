@@ -16,6 +16,7 @@ import ThemedInput from '../../../components/form/ThemedInput';
 import OptionGroup from '../../../components/form/OptionGroup';
 import { YES_BAD } from '../../../utils/severity';
 import ToneButton from '../../../components/ui/ToneButton';
+import { useCase } from '../../../context/CaseContext';
 import { toneColors } from '../../../utils/toneColors';
 import {
   Row,
@@ -57,6 +58,7 @@ function IllnessCard({ title, tone, children, medicines, onAddEntry }) {
   const toneStyle = toneColors(colors, tone);
   const list = namedMedicines(medicines);
   const summary = list.length > 0;
+  const { readOnly } = useCase();
 
   return (
     <Panel
@@ -64,6 +66,7 @@ function IllnessCard({ title, tone, children, medicines, onAddEntry }) {
       icon={Pill}
       tone={tone}
       right={
+        readOnly ? null : (
         <ToneButton
           title={summary ? 'Edit Entry' : 'Add Entry'}
           tone={tone}
@@ -71,6 +74,7 @@ function IllnessCard({ title, tone, children, medicines, onAddEntry }) {
           icon={summary ? Pencil : Plus}
           onPress={onAddEntry}
         />
+        )
       }
     >
       {children}

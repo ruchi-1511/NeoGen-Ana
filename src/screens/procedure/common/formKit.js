@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { ChevronUp, ChevronDown } from 'lucide-react-native';
 import { useTheme } from '../../../context/ThemeContext';
 import { font } from '../../../utils/typography';
 import { radius } from '../../../utils/theme';
@@ -8,6 +7,8 @@ import { toneColors } from '../../../utils/toneColors';
 import ThemedInput from '../../../components/form/ThemedInput';
 import IconBadge from '../../../components/ui/IconBadge';
 import { OnTintContext } from '../../../components/form/OptionGroup';
+import TurnChevron from '../../../components/ui/TurnChevron';
+import { animateNextLayout } from '../../../utils/motion';
 
 export const YES_NO = ['Yes', 'No'];
 
@@ -140,7 +141,10 @@ export function Panel({
           </View>
           {right}
           <TouchableOpacity
-            onPress={() => setOpen(prev => !prev)}
+            onPress={() => {
+              animateNextLayout();
+              setOpen(prev => !prev);
+            }}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`${open ? 'Collapse' : 'Expand'} ${title}`}
@@ -156,15 +160,7 @@ export function Panel({
               backgroundColor: colors.surface,
             }}
           >
-            {open ? (
-              <ChevronUp size={14} color={toneStyle.color} strokeWidth={2.6} />
-            ) : (
-              <ChevronDown
-                size={14}
-                color={toneStyle.color}
-                strokeWidth={2.6}
-              />
-            )}
+            <TurnChevron open={open} color={toneStyle.color} />
           </TouchableOpacity>
         </View>
         {open ? body : null}

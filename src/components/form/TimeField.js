@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { withRequiredStar, stripStar } from './labelText';
 import { View, Text, TouchableOpacity, ScrollView, Modal } from 'react-native';
 import { Clock, ChevronDown } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedInput from './ThemedInput';
+import { ReadOnlyContext, EMPTY_MARK } from './ReadOnlyContext';
 import PrimaryButton from '../ui/PrimaryButton';
 import { font } from '../../utils/typography';
-import { AccentBar, SheetBackdrop, useSheetBottom } from '../layout/SheetHeader';
+import { AccentBar, SheetBackdrop, SheetDecor, useSheetBottom } from '../layout/SheetHeader';
 import { radius, FIELD_BORDER } from '../../utils/theme';
 import { placeholderColor } from '../../utils/colors';
 
@@ -85,7 +86,7 @@ export default function TimeField({
   value,
   onChange,
   error,
-  placeholder = '09:00 AM',
+  placeholder = 'Select time',
   compact = false,
   plainLabel = false,
   strongIcon = false,
@@ -93,6 +94,8 @@ export default function TimeField({
 }) {
   const { colors } = useTheme();
   const sheetBottom = useSheetBottom();
+  const readOnly = useContext(ReadOnlyContext);
+  const hint = readOnly ? EMPTY_MARK : placeholder;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(parseTime(value));
 
@@ -146,7 +149,7 @@ export default function TimeField({
                   color: value ? colors.textPrimary : placeholderColor(colors),
                 }}
               >
-                {value || placeholder}
+                {value || hint}
               </Text>
             </View>
           </View>
@@ -159,9 +162,9 @@ export default function TimeField({
               strongIcon={strongIcon}
               iconTone={iconTone}
               leftIcon={Clock}
-              rightIcon={ChevronDown}
+              rightIcon={readOnly ? undefined : ChevronDown}
               value={value}
-              placeholder={placeholder}
+              placeholder={hint}
               editable={false}
               error={error}
             />
@@ -190,6 +193,7 @@ export default function TimeField({
               paddingBottom: sheetBottom,
             }}
           >
+            <SheetDecor icon={Clock} />
             <Text style={{ ...font(18, '700'), color: colors.textPrimary }}>
               {stripStar(label)}
             </Text>

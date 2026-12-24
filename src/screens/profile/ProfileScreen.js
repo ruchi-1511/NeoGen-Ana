@@ -1,16 +1,13 @@
 import React, { useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../context/ToastContext';
+import { getUsers, getCreditHistory, checkCredits } from '../../api/endpoints';
 import {
-  required,
-  checkEmail,
-  checkPhone,
-  compactErrors,
-  hasErrors,
-} from '../../utils/validators';
-import { getUsers, getCreditHistory } from '../../api/endpoints';
-import { displayDate, creditBalance } from '../../utils/apiMappers';
+  creditBalance,
+  mapCreditHistory,
+  creditChangeLabel,
+  mapCreditCheck,
+} from '../../utils/apiMappers';
 import {
   View,
   Text,
@@ -22,19 +19,17 @@ import {
   UserRound,
   Building2,
   Coins,
-  Save,
-  Check,
   KeyRound,
   ChevronRight,
   Palette,
+  Activity,
+  Wallet,
 } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { font } from '../../utils/typography';
 import AppHeader from '../../components/layout/AppHeader';
 import FormHero from '../../components/ui/FormHero';
-import PrimaryButton from '../../components/ui/PrimaryButton';
-import DateField from '../../components/form/DateField';
-import StatCard from '../../components/ui/StatCard';
+import StatCard, { StatRow } from '../../components/ui/StatCard';
 import OptionGroup from '../../components/form/OptionGroup';
 import { EmptyState } from '../../components/ui/SectionCard';
 import { Row, Field, Panel } from '../procedure/common/formKit';
@@ -50,7 +45,7 @@ const EMPTY_DOCTOR = {
   dob: '',
   hospital: '',
   package: '',
-  credits: 0,
+  credits: '–',
 };
 
 const THEME_OPTIONS = [
@@ -59,12 +54,18 @@ const THEME_OPTIONS = [
   { value: 'system', label: 'System' },
 ];
 
+const TEXT_SIZE_OPTIONS = [
+  { value: 'small', label: 'Small' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'large', label: 'Large' },
+];
+
 const ACCOUNT_LINKS = [
   { route: 'ChangePassword', label: 'Change Password', icon: KeyRound },
 ];
 
 export default function ProfileScreen({ navigation }) {
-  const { colors, preference, setPreference } = useTheme();
+  const { colors, preference, setPreference, textSize, setTextSize } = useTheme();
   const { user } = useAuth();
   const [form, setForm] = useState({
     ...EMPTY_DOCTOR,
@@ -73,7 +74,9 @@ export default function ProfileScreen({ navigation }) {
     package: (user && user.hospital && user.hospital.package) || '',
   });
   const [creditHistory, setCreditHistory] = useState([]);
-  const [saved, setSaved] = useState(false);
+  // Total / used / left from the server's credit check; null until it answers (then only the
+  // top-up history's balance shows).
+  const [creditCheck, setCreditCheck] = useState(null);
 
   // The doctor's own record comes from the hospital user list; credits from the credit history.
   useFocusEffect(
@@ -99,44 +102,19 @@ export default function ProfileScreen({ navigation }) {
         .catch(() => {});
       getCreditHistory()
         .then(history => {
-          setCreditHistory(
-            history.map((h, i) => ({
-              id: i,
-              credits: h.credits,
-              date: displayDate(h.date) || String(h.date || ''),
-            })),
-          );
-          setForm(prev => ({ ...prev, credits: creditBalance(history) }));
+          setCreditHistory(mapCreditHistory(history));
+          setForm(prev => ({
+            ...prev,
+            credits: creditBalance(history, user && user.hospital && user.hospital.credits),
+          }));
         })
+        .catch(() => {});
+      checkCredits()
+        .then(check => setCreditCheck(mapCreditCheck(check)))
         .catch(() => {});
     }, [user]),
   );
 
-  const [errors, setErrors] = useState({});
-  const toast = useToast();
-
-  const setField = key => value => {
-    setForm(prev => ({ ...prev, [key]: value }));
-    setSaved(false);
-    setErrors(prev => (prev[key] ? { ...prev, [key]: '' } : prev));
-  };
-
-  // The API has no endpoint for a doctor to edit their own record yet, so Save only checks the form.
-  const handleSave = () => {
-    const found = compactErrors({
-      firstName: required(form.firstName, 'First name'),
-      lastName: required(form.lastName, 'Last name'),
-      email: checkEmail(form.email),
-      mobileNum: checkPhone(form.mobileNum),
-    });
-    setErrors(found);
-    if (hasErrors(found)) {
-      toast.error('Please fix the highlighted fields.');
-      return;
-    }
-    setSaved(true);
-    toast.info('Profile changes are kept on this screen only for now.');
-  };
   const fullName = `${form.firstName} ${form.lastName}`.trim();
   const initials = `${form.firstName[0] || ''}${
     form.lastName[0] || ''
@@ -170,57 +148,21 @@ export default function ProfileScreen({ navigation }) {
             <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
               <Panel
                 title="Doctor information"
+                note="Ask your hospital admin to change these details"
                 icon={UserRound}
                 tone="warning"
                 large
               >
                 <Row>
-                  <Field
-                    kind="name"
-                    label="First Name"
-                    placeholder="First name"
-                    value={form.firstName}
-                    onChangeText={setField('firstName')}
-                    error={errors.firstName}
-                  />
-                  <Field
-                    kind="name"
-                    label="Last Name"
-                    placeholder="Last name"
-                    value={form.lastName}
-                    onChangeText={setField('lastName')}
-                    error={errors.lastName}
-                  />
+                  <Field label="First Name" value={form.firstName} placeholder="–" editable={false} />
+                  <Field label="Last Name" value={form.lastName} placeholder="–" editable={false} />
                 </Row>
                 <Row>
-                  <Field
-                    kind="email"
-                    label="Email"
-                    placeholder="doctor@hospital.com"
-                    value={form.email}
-                    onChangeText={setField('email')}
-                    error={errors.email}
-                  />
+                  <Field label="Email" value={form.email} placeholder="–" editable={false} />
                 </Row>
                 <Row marginBottom={0}>
-                  <Field
-                    kind="phone"
-                    label="Mobile Number"
-                    placeholder="10 digit number"
-                    value={form.mobileNum}
-                    onChangeText={setField('mobileNum')}
-                    error={errors.mobileNum}
-                  />
-                  <DateField
-                    compact
-                    slash
-                    notFuture
-                    yearButtons
-                    label="Date Of Birth"
-                    placeholder="DD/MM/YYYY"
-                    value={form.dob}
-                    onChange={setField('dob')}
-                  />
+                  <Field label="Mobile Number" value={form.mobileNum} placeholder="–" editable={false} />
+                  <Field label="Date Of Birth" value={form.dob} placeholder="–" editable={false} />
                 </Row>
               </Panel>
 
@@ -246,14 +188,40 @@ export default function ProfileScreen({ navigation }) {
                 tone="secondary"
                 large
               >
-                <View style={{ marginBottom: 12 }}>
-                  <StatCard
-                    value={form.credits}
-                    label="Total credit"
-                    icon={Coins}
-                    tone="secondary"
-                  />
-                </View>
+                {/* A row, as on the Dashboard: StatCard is flex-1, which in a column could squash it flat. */}
+                <StatRow
+                  values={
+                    creditCheck
+                      ? [creditCheck.total, creditCheck.used, creditCheck.remaining]
+                      : [form.credits]
+                  }
+                  style={{ marginBottom: 12 }}
+                >
+                  {creditCheck ? (
+                    <>
+                      <StatCard
+                        value={creditCheck.total}
+                        label="Total"
+                        icon={Coins}
+                        tone="secondary"
+                      />
+                      <StatCard value={creditCheck.used} label="Used" icon={Activity} tone="info" />
+                      <StatCard
+                        value={creditCheck.remaining}
+                        label="Left"
+                        icon={Wallet}
+                        tone={creditCheck.sufficient ? 'closed' : 'error'}
+                      />
+                    </>
+                  ) : (
+                    <StatCard
+                      value={form.credits}
+                      label="Total credit"
+                      icon={Coins}
+                      tone="secondary"
+                    />
+                  )}
+                </StatRow>
                 {creditHistory.length === 0 ? (
                   <EmptyState message="No credit history" />
                 ) : (
@@ -274,7 +242,7 @@ export default function ProfileScreen({ navigation }) {
                           color: colors.textPrimary,
                         }}
                       >
-                        +{item.credits} credits
+                        {creditChangeLabel(item.change)}
                       </Text>
                       <Text
                         style={{
@@ -335,17 +303,15 @@ export default function ProfileScreen({ navigation }) {
                   options={THEME_OPTIONS}
                   value={preference}
                   onChange={next => setPreference(next || preference)}
+                />
+                <OptionGroup
+                  label="Text size"
+                  options={TEXT_SIZE_OPTIONS}
+                  value={textSize}
+                  onChange={next => setTextSize(next || textSize)}
                   marginBottom={0}
                 />
               </Panel>
-
-              <PrimaryButton
-                title={saved ? 'Saved' : 'Save Changes'}
-                variant="soft"
-                size="md"
-                icon={saved ? Check : Save}
-                onPress={handleSave}
-              />
             </View>
           </ScrollView>
         </KeyboardAvoider>

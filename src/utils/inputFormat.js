@@ -74,6 +74,15 @@ export const checkRange = (value, { min, max } = {}) => {
   return '';
 };
 
+/**
+ * While typing: only a number already above the maximum is wrong for sure (more digits only make it
+ * bigger); one still below the minimum may be half typed, so that waits until the field is left.
+ */
+export const checkAbove = (value, { min, max } = {}) => {
+  const n = parseFloat(String(value || '').trim());
+  return max != null && !Number.isNaN(n) && n > max ? rangeMessage(min, max) : '';
+};
+
 const parseDate = text => {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
   if (!m) return null;
@@ -108,6 +117,7 @@ const numeric = ({ decimals = 0, min, max } = {}) => ({
   max,
   format: decimals ? t => formatDecimal(t, decimals) : formatDigits,
   validate: (value, limits) => checkRange(value, limits),
+  live: (value, limits) => checkAbove(value, limits),
 });
 
 /**

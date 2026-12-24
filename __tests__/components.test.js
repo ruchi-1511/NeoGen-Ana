@@ -5,6 +5,8 @@ import { EmptyState } from '../src/components/ui/SectionCard';
 import ConfirmDialog from '../src/components/feedback/ConfirmDialog';
 import LoadingOverlay from '../src/components/feedback/LoadingOverlay';
 import SignaturePad from '../src/components/ui/SignaturePad';
+import ThemedInput from '../src/components/form/ThemedInput';
+import OptionGroup from '../src/components/form/OptionGroup';
 
 const render = element => {
   let tree;
@@ -138,5 +140,20 @@ describe('SignaturePad', () => {
     const tree = render(<SignaturePad readOnly strokes={[[{ x: 1, y: 1 }, { x: 5, y: 5 }]]} />);
     const images = tree.root.findAll(node => node.props && node.props.source && node.props.source.uri);
     expect(images.length).toBe(0);
+  });
+});
+
+describe('values saved as numbers', () => {
+  test('an input shows a number (age 32) as text', () => {
+    const tree = render(<ThemedInput label="Age" value={32} onChangeText={() => {}} />);
+    const input = tree.root.find(node => node.type === 'TextInput');
+    expect(input.props.value).toBe('32');
+  });
+  test('an option pill is selected when the record holds the number', () => {
+    const tree = render(<OptionGroup label="Score" options={['0', '1', '2']} value={2} onChange={() => {}} />);
+    const selected = tree.root
+      .findAll(node => node.props.accessibilityState && node.props.accessibilityState.selected)
+      .filter(node => typeof node.type !== 'string');
+    expect(selected.length).toBeGreaterThan(0);
   });
 });

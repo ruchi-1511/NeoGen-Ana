@@ -35,7 +35,11 @@ import SaveRetryBar from '../feedback/SaveRetryBar';
 import DraftBar from '../feedback/DraftBar';
 import { useConfirm } from '../feedback/ConfirmDialog';
 import useLeaveGuard from '../../hooks/useLeaveGuard';
+import useScreenFocused from '../../hooks/useScreenFocused';
 import { useToast } from '../../context/ToastContext';
+import { ReadOnlyContext } from '../form/ReadOnlyContext';
+
+const SAVED_TICK_MS = 400;
 
 /**
  * Frame for multi-step procedure forms: header (title + patient name, and a button on the right
@@ -76,15 +80,23 @@ export default function WizardShell({
   const errorY = useRef(null);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  // After a save on Next, the Next button shows a green "Saved" tick for a moment before moving on.
+  const [justSaved, setJustSaved] = useState(false);
   const caseState = useCase();
   const toast = useToast();
   const { guard, dialog: leaveDialog } = useLeaveGuard();
   const { confirm, dialog: confirmDialog } = useConfirm();
-  const { doneStages, markStage, visit, plan, canOpen, advance } = caseState;
+  const { doneStages, markStage, plan, canOpen, advance, resumeCase } = caseState;
+  // Back on a case screen: leaving it with unsaved entries asks again.
+  const focused = useScreenFocused();
+  useEffect(() => {
+    if (focused) resumeCase?.();
+  }, [focused, resumeCase]);
   const graphTone = toneColors(colors, 'warning');
   const name = patientName || caseState.patientName;
   // A closed case (from the API) is read only on every stage.
   const closed = readOnly || caseState.readOnly;
+  const cancelled = Boolean(caseState.cancelled);
   const stageIndex = STAGES.findIndex(stage => stage.route === route.name);
 
   // The Prev / Next bar is hidden while the keyboard is open, so the field being typed in gets the room.
@@ -133,11 +145,6 @@ export default function WizardShell({
     );
   }, []);
 
-  // The Procedure drawer row reopens the stage the doctor was last on.
-  useEffect(() => {
-    visit(route.name);
-  }, [visit, route.name]);
-
   // The stage Prev returns to when a stage is opened from the menu, by plan of anesthesia.
   const openedFrom = target => {
     if (target === 'GeneralAnesthesia') {
@@ -164,18 +171,24 @@ export default function WizardShell({
   const lastLabel = finishLabel || (hasTabs ? 'Finish' : 'Next');
 
   // Android back: step to the previous tab first, then return to where the screen was opened from.
+  // Leaving the case asks first when entries are not saved, like the header arrow.
   useHardwareBack(() => {
     if (hasTabs && activeIndex > 0) {
       onTabChange(activeIndex - 1);
       return true;
     }
     if (from) {
-      navigation.navigate(from);
+      guard(() => navigation.navigate(from));
       return true;
     }
     // Inside the flow the screen shows the drawer button, so Android back works like Prev.
     if (route.name !== 'PreOperative' && onPrevFromFirst) {
       onPrevFromFirst();
+      return true;
+    }
+    // Pre-Operative opened from the menu: back leaves the case for the screen before it.
+    if (route.name === 'PreOperative' && navigation.canGoBack()) {
+      guard(() => navigation.goBack());
       return true;
     }
     return false;
@@ -196,7 +209,7 @@ export default function WizardShell({
     if (ok) toast.success('Saved.');
   };
   const handleNext = async () => {
-    if (saving) return;
+    if (saving || justSaved) return;
     if (beforeNext && !closed) {
       setSaving(true);
       let ok = false;
@@ -206,6 +219,9 @@ export default function WizardShell({
         setSaving(false);
       }
       if (!ok) return;
+      setJustSaved(true);
+      await new Promise(resolve => setTimeout(resolve, SAVED_TICK_MS));
+      setJustSaved(false);
     }
     // The step after this one opens for a new patient's case.
     advance(route.name, activeIndex, hasTabs ? tabs.length : 1);
@@ -229,9 +245,10 @@ export default function WizardShell({
         <AppHeader
           title={title}
           subtitle={name || 'New patient'}
+          decor="plus"
           badge={{
-            label: closed ? 'Closed' : 'Open',
-            tone: closed ? 'success' : 'info',
+            label: cancelled ? 'Cancelled' : closed ? 'Closed' : 'Open',
+            tone: cancelled ? 'error' : closed ? 'success' : 'info',
           }}
           onBack={from ? () => guard(() => navigation.navigate(from)) : undefined}
           right={
@@ -300,7 +317,7 @@ export default function WizardShell({
                   marginBottom: 12,
                 }}
               >
-                This case is closed, so it is read only.
+                {`This case is ${cancelled ? 'cancelled' : 'closed'}, so it is read only.`}
               </Text>
             ) : null}
             <View
@@ -308,7 +325,7 @@ export default function WizardShell({
               collapsable={false}
               pointerEvents={closed ? 'none' : 'auto'}
             >
-              {children}
+              <ReadOnlyContext.Provider value={closed}>{children}</ReadOnlyContext.Provider>
             </View>
             </ScrollToErrorContext.Provider>,
           )}
@@ -339,9 +356,9 @@ export default function WizardShell({
                     }),
                 },
                 {
-                  label: isLast ? lastLabel : 'Next',
-                  icon: isLast && lastLabel !== 'Next' ? Check : ChevronRight,
-                  color: colors.primary,
+                  label: justSaved ? 'Saved' : isLast ? lastLabel : 'Next',
+                  icon: justSaved || (isLast && lastLabel !== 'Next') ? Check : ChevronRight,
+                  color: justSaved ? colors.closed : colors.primary,
                   weight: isLast && lastLabel.length > 6 ? 1.7 : 1,
                   onPress: handleNext,
                 },

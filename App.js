@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { Text, TextInput, LogBox } from 'react-native';
 import {
   SafeAreaProvider,
@@ -35,15 +35,21 @@ TextInput.defaultProps.allowFontScaling = false;
 
 function RootApp() {
   const { colors } = useTheme();
+  // Nothing is painted until the first screen is up, so the splash behind stays visible instead of white.
+  const [shown, setShown] = useState(false);
+  const onShown = useCallback(() => setShown(true), []);
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
+    <SafeAreaView
+      edges={['bottom']}
+      style={{ flex: 1, backgroundColor: shown ? colors.background : 'transparent' }}
+    >
       <AppStatusBar background={colors.background} />
       <ToastProvider>
         <AuthProvider>
           <SyncProvider>
             <CaseProvider>
-              <AppNavigator />
+              <AppNavigator onShown={onShown} />
             </CaseProvider>
           </SyncProvider>
         </AuthProvider>

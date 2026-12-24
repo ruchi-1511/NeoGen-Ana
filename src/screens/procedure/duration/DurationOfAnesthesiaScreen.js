@@ -65,7 +65,7 @@ function BalanceTile({ value }) {
 export default function DurationOfAnesthesiaScreen({ navigation, route }) {
   // Loads from and saves to the shared case record (`/patient/open`, `/patient/save`).
   const { data, set, save } = useStageForm({ fromRecord, toPayload });
-  const { record } = useCase();
+  const { record, readOnly } = useCase();
   const t = bindText(data, set);
   const o = bindOption(data, set);
 
@@ -73,6 +73,9 @@ export default function DurationOfAnesthesiaScreen({ navigation, route }) {
   const { ivFluidsTotal: ivTotal, bloodTotal } = fluidTotals(record);
   const starts = startTimes(record);
   const inputTotal = ivTotal + bloodTotal;
+  // A closed case shows the durations it was saved with (as Preview does), and no "check this" notes:
+  // nothing can be changed any more.
+  const saved = (readOnly && record.DurationOfAnesathesia) || {};
   const difference =
     inputTotal -
     num(data.DOA_UrineOP) -
@@ -189,30 +192,33 @@ export default function DurationOfAnesthesiaScreen({ navigation, route }) {
           />
         </Row>
         <InlineWarning
-          message={timeWarning(
-            data.Anaesthesia_End_Time,
-            starts.anesthesia,
-            'Anesthesia End Time',
-            'Anesthesia In Time',
-          )}
+          message={
+            readOnly
+              ? ''
+              : timeWarning(
+                  data.Anaesthesia_End_Time,
+                  starts.anesthesia,
+                  'Anesthesia End Time',
+                  'Anesthesia In Time',
+                )
+          }
         />
         <InlineWarning
-          message={timeWarning(
-            data.OT_End_Time,
-            starts.ot,
-            'OT End Time',
-            'OT In Time',
-          )}
+          message={
+            readOnly
+              ? ''
+              : timeWarning(data.OT_End_Time, starts.ot, 'OT End Time', 'OT In Time')
+          }
         />
         <View>
           <Row marginBottom={0}>
             <Computed
               label="OT Duration (HH:MM)"
-              value={duration(data.OT_End_Time, starts.ot)}
+              value={saved.OT_Duration || duration(data.OT_End_Time, starts.ot)}
             />
             <Computed
               label="Anesthesia (HH:MM)"
-              value={duration(data.Anaesthesia_End_Time, starts.anesthesia)}
+              value={saved.AT_Duration || duration(data.Anaesthesia_End_Time, starts.anesthesia)}
             />
           </Row>
         </View>

@@ -12,18 +12,21 @@ import { font } from '../../../utils/typography';
 import { radius } from '../../../utils/theme';
 import AppHeader from '../../../components/layout/AppHeader';
 import StatusPill from '../../../components/ui/StatusPill';
-import StatCard from '../../../components/ui/StatCard';
+import StatCard, { StatRow } from '../../../components/ui/StatCard';
 import { useHardwareBack } from '../../../navigation/flow';
 import ActionBar from '../../../components/layout/ActionBar';
 import { toneColors } from '../../../utils/toneColors';
 import { useConfirm } from '../../../components/feedback/ConfirmDialog';
 import PreviewSection from './PreviewSection';
 import { buildPreview } from './previewData';
+import { animateNextLayout } from '../../../utils/motion';
 import { buildPrintHtml } from './printHtml';
 import { printReport } from '../../../utils/printReport';
 import { useCase } from '../../../context/CaseContext';
+import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import LoadingOverlay from '../../../components/feedback/LoadingOverlay';
+import { SUCCESS_BURST_MS } from '../../../components/feedback/SuccessBurst';
 import AppStatusBar from '../../../components/layout/AppStatusBar';
 
 export default function PreviewScreen({ navigation }) {
@@ -33,13 +36,15 @@ export default function PreviewScreen({ navigation }) {
   const { record, patientId, loadPatient, savePatient } = useCase();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [closedDone, setClosedDone] = useState(false);
   // Always show the latest saved record (a case opened straight from the Dashboard loads it here).
   useEffect(() => {
     if (patientId) loadPatient().catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [patientId]);
-  const preview = useMemo(() => buildPreview(record), [record]);
-  const { PATIENT, HIGHLIGHTS, SECTIONS, closed } = preview;
+  const { users } = useAuth();
+  const preview = useMemo(() => buildPreview(record, { users }), [record, users]);
+  const { PATIENT, HIGHLIGHTS, SECTIONS, closed, cancelled } = preview;
   // Opens the phone's print dialog (print, or Save as PDF) with the full report.
   const printCase = async () => {
     try {
@@ -53,15 +58,22 @@ export default function PreviewScreen({ navigation }) {
   };
   const [openTitles, setOpenTitles] = useState([SECTIONS[0].title]);
   const allOpen = openTitles.length === SECTIONS.length;
-  const toggle = title =>
+  // One section opening or closing eases; Expand all / Collapse all (26 sections) stays instant.
+  const toggle = title => {
+    animateNextLayout();
     setOpenTitles(prev =>
       prev.includes(title) ? prev.filter(t => t !== title) : [...prev, title],
     );
+  };
   // Closing finalises the record (read-only afterwards), then returns to the Dashboard.
   const closeCase = async () => {
+    setClosedDone(false);
     setBusy(true);
     try {
       await savePatient({ procedureCompleted: true });
+      // The loader card turns into a green check with a small burst, then the Dashboard opens.
+      setClosedDone(true);
+      await new Promise(resolve => setTimeout(resolve, SUCCESS_BURST_MS));
       toast.success('Case closed.');
       navigation.navigate('Dashboard');
     } catch (e) {
@@ -83,7 +95,13 @@ export default function PreviewScreen({ navigation }) {
         className="flex-1"
         style={{ backgroundColor: colors.surface }}
       >
-        <AppHeader title="Preview" subtitle="Review before closing" />
+        <AppHeader
+          title="Preview"
+          subtitle={
+            cancelled ? 'Cancelled case record' : closed ? 'Closed case record' : 'Review before closing'
+          }
+          decor="plus"
+        />
 
         <ScrollView
           className="flex-1"
@@ -138,8 +156,8 @@ export default function PreviewScreen({ navigation }) {
                 </Text>
               </View>
               <StatusPill
-                label={closed ? 'Closed' : 'Open'}
-                tone={closed ? 'success' : 'info'}
+                label={cancelled ? 'Cancelled' : closed ? 'Closed' : 'Open'}
+                tone={cancelled ? 'error' : closed ? 'success' : 'info'}
                 dot
                 bordered
               />
@@ -182,9 +200,10 @@ export default function PreviewScreen({ navigation }) {
           </View>
 
           {/* Key figures */}
-          <View
-            className="flex-row"
-            style={{ marginHorizontal: 16, marginTop: 12, gap: 8 }}
+          <StatRow
+            values={HIGHLIGHTS.map(item => item.value)}
+            valueSize={13}
+            style={{ marginHorizontal: 16, marginTop: 12 }}
           >
             {HIGHLIGHTS.map(item => (
               <StatCard
@@ -196,7 +215,7 @@ export default function PreviewScreen({ navigation }) {
                 valueSize={13}
               />
             ))}
-          </View>
+          </StatRow>
 
           <View
             className="flex-row items-center justify-between"
@@ -246,7 +265,7 @@ export default function PreviewScreen({ navigation }) {
               onPress: printCase,
             },
             {
-              label: closed ? 'Closed' : 'Close',
+              label: closed ? 'Done' : 'Close',
               icon: Lock,
               color: toneColors(colors, 'closed').color,
               onPress: () =>
@@ -265,7 +284,12 @@ export default function PreviewScreen({ navigation }) {
           ]}
         />
         {dialog}
-        <LoadingOverlay visible={busy} message="Closing case" />
+        <LoadingOverlay
+          visible={busy}
+          message={closedDone ? 'Case closed' : 'Closing case'}
+          done={closedDone}
+          doneLabel="Case closed"
+        />
       </SafeAreaView>
     </View>
   );

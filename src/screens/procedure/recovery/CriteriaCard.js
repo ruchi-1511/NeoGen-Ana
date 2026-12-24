@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { useTheme } from '../../../context/ThemeContext';
@@ -6,9 +6,11 @@ import { font } from '../../../utils/typography';
 import { radius } from '../../../utils/theme';
 import { toneColors } from '../../../utils/toneColors';
 import { SCORE_TONE } from './criteria';
+import { ReadOnlyContext, FADED } from '../../../components/form/ReadOnlyContext';
 
 export default function CriteriaCard({ index, criterion, value, onChange }) {
   const { colors } = useTheme();
+  const readOnly = useContext(ReadOnlyContext);
 
   return (
     <View
@@ -42,7 +44,8 @@ export default function CriteriaCard({ index, criterion, value, onChange }) {
       </View>
 
       {criterion.options.map(option => {
-        const selected = value === option.val;
+        // A record may hold the number 2 where the option is "2".
+        const selected = value != null && String(value) === option.val;
         const tone = toneColors(colors, SCORE_TONE[option.val]);
         return (
           <TouchableOpacity
@@ -54,6 +57,7 @@ export default function CriteriaCard({ index, criterion, value, onChange }) {
             accessibilityState={{ selected }}
             className="flex-row items-center"
             style={{
+              opacity: readOnly && !selected ? FADED : 1,
               minHeight: 44,
               marginTop: 6,
               paddingVertical: 8,

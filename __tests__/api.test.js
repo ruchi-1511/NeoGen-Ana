@@ -1,10 +1,11 @@
-import { post, setSession, setSessionExpiredHandler, ApiError } from '../src/api/client';
-import { addTodo } from '../src/api/remote';
+import { post, setSession, setSessionEndedHandler, ApiError } from '../src/api/client';
+import { addTodo, checkCredits } from '../src/api/remote';
 import {
   isOnline,
   onNetworkChange,
   probeServer,
   setOnlineForTest,
+  setWorkOffline,
 } from '../src/offline/network';
 import {
   mapAppointment,
@@ -13,6 +14,11 @@ import {
   to12h,
   to24h,
   creditBalance,
+  mapCreditHistory,
+  creditChangeLabel,
+  durationLabel,
+  mapCreditCheck,
+  creditNotice,
 } from '../src/utils/apiMappers';
 
 const reply = json => ({ json: () => Promise.resolve(json) });
@@ -46,9 +52,9 @@ describe('api client', () => {
     });
   });
 
-  test('an HTTP 401 with a saved login signs out through the handler', async () => {
+  test('an HTTP 401 with a saved login signs out through the handler with a reason', async () => {
     const expired = jest.fn();
-    setSessionExpiredHandler(expired);
+    setSessionEndedHandler(expired);
     setSession({ token: 'old', email: 'a@h.com', userName: 'doc' });
     global.fetch = jest.fn(() =>
       Promise.resolve({
@@ -64,18 +70,41 @@ describe('api client', () => {
     );
     await expect(post('/patient/list')).rejects.toMatchObject({ code: 401 });
     expect(expired).toHaveBeenCalledTimes(2);
-    setSessionExpiredHandler(null);
+    setSessionEndedHandler(null);
   });
 
-  test('a 401 on sign-in (no saved login) is not a session expiry', async () => {
+  test('code 4001 with HTTP 200 on a signed-in request ends the session', async () => {
     const expired = jest.fn();
-    setSessionExpiredHandler(expired);
+    setSessionEndedHandler(expired);
+    setSession({ token: 'old', email: 'a@h.com', userName: 'doc' });
+    const serverReply = code =>
+      jest.fn(() =>
+        Promise.resolve({
+          status: 200,
+          json: () => Promise.resolve({ code, messageKey: 'Invalid credentials.' }),
+        }),
+      );
+    global.fetch = serverReply(4001);
+    await expect(post('/patient/list')).rejects.toMatchObject({ code: 401 });
+    expect(expired).toHaveBeenCalledTimes(1);
+    // a wrong password on sign-in keeps its own message
+    await expect(post('/auth/login', {}, { auth: false })).rejects.toMatchObject({ code: 4001 });
+    // other refusals do not sign out
+    global.fetch = serverReply(5000);
+    await expect(post('/patient/list')).rejects.toMatchObject({ code: 5000 });
+    expect(expired).toHaveBeenCalledTimes(1);
+    setSessionEndedHandler(null);
+  });
+
+  test('a 401 on sign-in (no saved login) does not end a session', async () => {
+    const expired = jest.fn();
+    setSessionEndedHandler(expired);
     global.fetch = jest.fn(() =>
       Promise.resolve({ status: 401, json: () => Promise.resolve({ code: 4001, messageKey: 'Invalid Credential' }) }),
     );
     await expect(post('/auth/login', {}, { auth: false })).rejects.toMatchObject({ code: 4001 });
     expect(expired).not.toHaveBeenCalled();
-    setSessionExpiredHandler(null);
+    setSessionEndedHandler(null);
   });
 
   test('network failure becomes an ApiError', async () => {
@@ -126,6 +155,8 @@ describe('api mappers', () => {
     expect(appointmentToApi(ui, 'A1')).toMatchObject({
       ID: 'A1', from: '09:00', to: '3', doctorName: 'Dr M', status: 'Closed',
     });
+    expect(appointmentToApi(ui, 'A1')).not.toHaveProperty('associatedUser');
+    expect(appointmentToApi({ ...ui, associatedUser: 'drm' })).toMatchObject({ associatedUser: 'drm' });
   });
 
   test('appointments made by the old app (Active / Close / Cancel, associatedDoctor) read correctly', () => {
@@ -178,5 +209,103 @@ describe('api mappers', () => {
         { credits: 30, type: 'Used' },
       ]),
     ).toBe(70);
+  });
+
+  test('the real server credit history: newest newCredit is the balance, each change is new minus old', () => {
+    const history = [
+      { oldCredit: 0, newCredit: 100, updatedBy: 'admin', updatedDate: '2026-11-01T09:00:00.000Z' },
+      { oldCredit: 100, newCredit: 90, updatedBy: 'admin', updatedDate: '2026-11-20T09:00:00.000Z' },
+    ];
+    expect(creditBalance(history)).toBe(90);
+    const rows = mapCreditHistory(history);
+    expect(rows.map(r => [creditChangeLabel(r.change), r.date])).toEqual([
+      ['-10 credits', '20 Nov 2026'],
+      ['+100 credits', '1 Nov 2026'],
+    ]);
+    expect(creditBalance([], 25)).toBe(25); // no history yet: the hospital credits from sign-in
+  });
+});
+
+describe('appointment length', () => {
+  test('uses the real start and end, so a half-hour slot is not shown as 1 hr', () => {
+    expect(durationLabel('02:00 PM', '02:30 PM', '1')).toBe('30 min');
+    expect(durationLabel('02:00 PM', '03:00 PM', '1')).toBe('1 hr');
+    expect(durationLabel('11:30 PM', '01:00 AM', '2')).toBe('1 hr 30 min');
+    expect(durationLabel('02:00 PM', '', '2')).toBe('2 hr');
+  });
+});
+
+describe('credit check', () => {
+  afterEach(() => {
+    setSession(null);
+    delete global.fetch;
+  });
+
+  test('a 4020 refusal comes back as a result with the counts, not as an error', async () => {
+    setSession({ token: 'abc', email: 'a@h.com', userName: 'doc' });
+    global.fetch = jest.fn(() =>
+      Promise.resolve(
+        reply({
+          code: 4020,
+          messageKey: 'Insufficient credits to start a new procedure.',
+          data: { sufficient: false, totalCredits: 0, usedCredits: 0, remainingCredits: 0 },
+        }),
+      ),
+    );
+    const data = await checkCredits();
+    expect(global.fetch.mock.calls[0][0]).toMatch(/\/patient\/checkCredits$/);
+    expect(mapCreditCheck(data)).toEqual({ sufficient: false, total: 0, used: 0, remaining: 0 });
+  });
+
+  test('other errors still throw, with the server data kept on the error', async () => {
+    setSession({ token: 'abc', email: 'a@h.com', userName: 'doc' });
+    global.fetch = jest.fn(() =>
+      Promise.resolve(reply({ code: 5000, messageKey: 'Boom', data: { x: 1 } })),
+    );
+    await expect(checkCredits()).rejects.toMatchObject({ code: 5000, data: { x: 1 } });
+  });
+
+  test('mapCreditCheck reads numbers and falls back to remaining > 0', () => {
+    expect(
+      mapCreditCheck({ sufficient: true, totalCredits: '10', usedCredits: 4, remainingCredits: 6 }),
+    ).toEqual({ sufficient: true, total: 10, used: 4, remaining: 6 });
+    expect(mapCreditCheck({ remainingCredits: 2 }).sufficient).toBe(true);
+    expect(mapCreditCheck(null)).toEqual({ sufficient: false, total: 0, used: 0, remaining: 0 });
+  });
+
+  test('creditNotice: none, low, or out', () => {
+    expect(creditNotice(null)).toBeNull();
+    expect(creditNotice({ sufficient: true, remaining: 20 })).toBeNull();
+    expect(creditNotice({ sufficient: true, remaining: 1 })).toEqual({
+      level: 'low',
+      text: 'Only 1 credit left. Ask your admin for more.',
+    });
+    expect(creditNotice({ sufficient: true, remaining: 3 }).text).toMatch(/Only 3 credits left/);
+    expect(creditNotice({ sufficient: false, remaining: 0 })).toEqual({
+      level: 'out',
+      text: 'New procedures paused. No credits left.',
+    });
+  });
+});
+
+describe('work offline in the client', () => {
+  afterEach(() => {
+    setWorkOffline(false);
+    setSession(null);
+    delete global.fetch;
+  });
+
+  test('post sends nothing and fails like a lost connection', async () => {
+    setSession({ token: 'abc', email: 'a@h.com', userName: 'doc' });
+    global.fetch = jest.fn();
+    setWorkOffline(true);
+    await expect(post('/auth/changePassword')).rejects.toMatchObject({
+      network: true,
+      message: 'You are working offline. Go online in the menu to do this.',
+    });
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(isOnline()).toBe(false);
+    setWorkOffline(false);
+    expect(isOnline()).toBe(true);
   });
 });

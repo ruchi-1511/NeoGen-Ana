@@ -1,4 +1,11 @@
-import { fullNameOf, initialsOf, roleLabel, countLabel, firstNameOf } from '../src/utils/names';
+import {
+  fullNameOf,
+  initialsOf,
+  roleLabel,
+  countLabel,
+  firstNameOf,
+  doctorLabel,
+} from '../src/utils/names';
 
 describe('names', () => {
   test('full name from a user record', () => {
@@ -35,4 +42,12 @@ test('first name for the greeting', () => {
   expect(firstNameOf('Admin')).toBe('Admin');
   expect(firstNameOf('')).toBe('');
   expect(firstNameOf(undefined)).toBe('');
+});
+
+test('an e-mail stored as the doctor becomes that user name', () => {
+  const users = [{ email: 'Meera@Hospital.com', firstName: 'Meera', lastName: 'Nair' }];
+  expect(doctorLabel('meera@hospital.com', users)).toBe('Meera Nair');
+  expect(doctorLabel('other@hospital.com', users)).toBe('other@hospital.com');
+  expect(doctorLabel('Dr. Rao', users)).toBe('Dr. Rao');
+  expect(doctorLabel('', users)).toBe('');
 });

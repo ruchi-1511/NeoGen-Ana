@@ -15,12 +15,52 @@ import { font } from '../../utils/typography';
 import { radius, shadow } from '../../utils/theme';
 import { HeaderIconButton } from './AppHeader';
 import { SheetBackdrop } from './SheetHeader';
+import Reanimated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withTiming,
+  cancelAnimation,
+  Easing,
+} from 'react-native-reanimated';
 
 const HEADER_HEIGHT = 58;
 const MARGIN = 12;
 const CARD_WIDTH = 248;
 const ROW_HEIGHT = 46;
 const DOT = 26;
+
+/** Soft halo behind the current stage's ring that slowly grows and shrinks while the menu is open. */
+function BreathingHalo({ color }) {
+  const breath = useSharedValue(0);
+  useEffect(() => {
+    breath.value = withRepeat(
+      withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) }),
+      -1,
+      true,
+    );
+    return () => cancelAnimation(breath);
+  }, [breath]);
+  const halo = useAnimatedStyle(() => ({
+    opacity: 0.9 - 0.4 * breath.value,
+    transform: [{ scale: 1 + 0.4 * breath.value }],
+  }));
+  return (
+    <Reanimated.View
+      pointerEvents="none"
+      style={[
+        {
+          position: 'absolute',
+          width: DOT,
+          height: DOT,
+          borderRadius: DOT / 2,
+          backgroundColor: color,
+        },
+        halo,
+      ]}
+    />
+  );
+}
 
 /**
  * Header button for a procedure case. It opens a narrow card under the button (right aligned,
@@ -124,8 +164,11 @@ export default function StageMenu({
               </Text>
             </View>
 
+            {/* The scroll area clips at its edges: it reaches 8 px into the card padding (and pads its
+                content back) so the current stage's breathing halo is never cut on the left. */}
             <ScrollView
-              style={{ maxHeight: listMax }}
+              style={{ maxHeight: listMax, marginHorizontal: -8 }}
+              contentContainerStyle={{ paddingHorizontal: 8 }}
               showsVerticalScrollIndicator={false}
             >
               {stages.map((stage, index) => {
@@ -185,6 +228,9 @@ export default function StageMenu({
                           }}
                         />
                       )}
+                      {current ? (
+                        <BreathingHalo color={colors.tint(colors.primary, 0.22)} />
+                      ) : null}
                       <View
                         className="items-center justify-center"
                         style={{

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { withRequiredStar } from './labelText';
 import { useScrollToError } from '../layout/ScrollToError';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
@@ -8,10 +8,11 @@ import { radius, shadow, FIELD_BORDER } from '../../utils/theme';
 import { placeholderColor } from '../../utils/colors';
 import { toneColors } from '../../utils/toneColors';
 import { resolveKind } from '../../utils/inputFormat';
+import { ReadOnlyContext, EMPTY_MARK } from './ReadOnlyContext';
 
 export default function ThemedInput({
   label,
-  value,
+  value: rawValue,
   onChangeText,
   format,
   kind,
@@ -37,7 +38,13 @@ export default function ThemedInput({
   large = false,
   ...props
 }) {
+  // Records written by other tools may hold numbers (age 32); a text input shows text only.
+  const value = typeof rawValue === 'number' ? String(rawValue) : rawValue;
   const { colors } = useTheme();
+  const readOnly = useContext(ReadOnlyContext);
+  // In a closed case a long value wraps so all of it can be read (the box cannot be scrolled there).
+  const wraps = Boolean(multiline) || readOnly;
+  const hint = readOnly ? EMPTY_MARK : placeholder;
   const rootRef = useRef(null);
   useScrollToError(error, rootRef);
   const [isFocused, setIsFocused] = useState(false);
@@ -48,9 +55,10 @@ export default function ThemedInput({
   const handleChange = shape
     ? text => onChangeText && onChangeText(shape(text))
     : onChangeText;
-  // The kind's message shows once the field is left; an `error` prop always wins.
-  const kindError =
-    rule && touched && rule.validate ? rule.validate(value, rule) : '';
+  // The kind's message shows once the field is left (a number above its maximum shows at once, while
+  // typing); an `error` prop always wins.
+  const kindCheck = rule && (touched ? rule.validate : rule.live);
+  const kindError = kindCheck ? kindCheck(value, rule) : '';
   const shownError = error || kindError;
   const handleBlur = event => {
     setTouched(true);
@@ -65,9 +73,14 @@ export default function ThemedInput({
       }
     : null;
   // The keyboard's action key moves to the next field (single-line inputs); callers can override.
-  const nextKey = multiline
+  const nextKey = wraps
     ? null
     : { returnKeyType: 'next', submitBehavior: 'submit' };
+
+  // Android leaves a filled box scrolled to the end of a long value ("neral Surgery"): while the box is
+  // not being typed in, keep it at the start.
+  const restProps =
+    !isFocused && !wraps && value ? { selection: { start: 0, end: 0 } } : null;
 
   if (compact) {
     return (
@@ -86,9 +99,9 @@ export default function ThemedInput({
         <TextInput
           value={value}
           onChangeText={handleChange}
-          placeholder={placeholder}
+          placeholder={hint}
           placeholderTextColor={placeholderColor(colors)}
-          multiline={multiline}
+          multiline={wraps}
           accessibilityLabel={label || placeholder}
           style={[
             {
@@ -110,6 +123,7 @@ export default function ThemedInput({
           ]}
           {...nextKey}
           {...kindProps}
+          {...restProps}
           {...props}
           onFocus={event => {
             setIsFocused(true);
@@ -212,18 +226,20 @@ export default function ThemedInput({
         ) : null}
 
         <TextInput
-          multiline={multiline}
+          multiline={wraps}
           value={value}
           onChangeText={handleChange}
-          placeholder={placeholder}
+          placeholder={hint}
           placeholderTextColor={placeholderColor(colors)}
           className="flex-1"
           style={[
             typography.body,
             { color: colors.textPrimary, paddingVertical: multiline ? 10 : 0 },
+            wraps && !multiline ? { textAlignVertical: 'center' } : null,
           ]}
           {...nextKey}
           {...kindProps}
+          {...restProps}
           {...props}
           onFocus={event => {
             setIsFocused(true);

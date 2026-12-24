@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import SafeAreaView from '../../components/layout/SafeArea';
 import {
-  Bell,
+  RefreshCw,
   Users,
   Activity,
   CheckCircle2,
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import AppHeader, { HeaderIconButton } from '../../components/layout/AppHeader';
-import StatCard from '../../components/ui/StatCard';
+import StatCard, { StatRow } from '../../components/ui/StatCard';
 import AppointmentFormModal, {
   EMPTY_APPOINTMENT,
 } from '../../components/appointment/AppointmentFormModal';
@@ -23,11 +23,15 @@ import UpcomingCard from './UpcomingCard';
 import TodoCard from './TodoCard';
 import useDashboardData from '../../hooks/useDashboardData';
 import usePullRefresh from '../../hooks/usePullRefresh';
-import { saveAppointment, addTodo as addTodoApi } from '../../api/endpoints';
+import { saveAppointment } from '../../api/endpoints';
 import { appointmentToApi } from '../../utils/apiMappers';
 import { useToast } from '../../context/ToastContext';
+import { useSync } from '../../context/SyncContext';
 import AppStatusBar from '../../components/layout/AppStatusBar';
 import KeyboardAvoider from '../../components/layout/KeyboardAvoider';
+import PulseDot from '../../components/feedback/PulseDot';
+import NotificationBell from '../../components/ui/NotificationBell';
+import useNotificationCount from '../../hooks/useNotificationCount';
 
 export default function DashboardScreen({ navigation }) {
   // Edit button on an upcoming procedure: the appointment sheet opens right here.
@@ -36,6 +40,10 @@ export default function DashboardScreen({ navigation }) {
   const data = useDashboardData();
   const refreshControl = usePullRefresh(data.reload);
   const toast = useToast();
+  const sync = useSync();
+  const unread = useNotificationCount();
+  // The header sync button opens the sync status; its dot shows only when something waits or needs a decision.
+  const needsAttention = sync.pending + sync.failed + sync.conflicts > 0;
 
   // Load failures surface as a toast (the page keeps whatever did load).
   useEffect(() => {
@@ -65,15 +73,6 @@ export default function DashboardScreen({ navigation }) {
     }
     data.reload();
   };
-  const addTodo = async text => {
-    try {
-      await addTodoApi(text);
-      toast.success('To-do added.');
-    } catch (e) {
-      toast.error(e.message || 'Could not add the to-do.');
-      data.reload();
-    }
-  };
 
   const scrollRef = useRef(null);
   const now = useMemo(() => new Date(), []);
@@ -98,22 +97,29 @@ export default function DashboardScreen({ navigation }) {
         <AppHeader
           title="Dashboard"
           right={
-            <HeaderIconButton accessibilityLabel="Notifications">
-              <Bell size={18} color={colors.textSecondary} strokeWidth={2.2} />
-              <View
-                style={{
-                  position: 'absolute',
-                  top: 8,
-                  right: 9,
-                  width: 7,
-                  height: 7,
-                  borderRadius: 3.5,
-                  backgroundColor: colors.accent,
-                  borderWidth: 1.2,
-                  borderColor: colors.surface,
-                }}
-              />
-            </HeaderIconButton>
+            <View className="flex-row" style={{ gap: 8 }}>
+              {unread === null ? null : (
+                <NotificationBell
+                  count={unread}
+                  onPress={() => navigation.navigate('Notifications')}
+                />
+              )}
+              <HeaderIconButton
+                accessibilityLabel={
+                  needsAttention ? 'Sync status, changes need attention' : 'Sync status'
+                }
+                onPress={() => navigation.navigate('SyncStatus')}
+              >
+                <RefreshCw size={18} color={colors.textSecondary} strokeWidth={2.2} />
+                {needsAttention ? (
+                  <PulseDot
+                    color={colors.accent}
+                    borderColor={colors.surface}
+                    style={{ position: 'absolute', top: 8, right: 9 }}
+                  />
+                ) : null}
+              </HeaderIconButton>
+            </View>
           }
         />
 
@@ -126,51 +132,58 @@ export default function DashboardScreen({ navigation }) {
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
-            <HeroCard now={now} openCount={counts.open} />
+            <HeroCard now={now} openCount={data.loaded ? counts.open : null} />
 
             {/* ── Stats ──────────────────────────────────────────── */}
-            <View
-              className="flex-row"
-              style={{ marginHorizontal: 16, marginTop: 12, gap: 8 }}
+            <StatRow
+              values={
+                data.loaded
+                  ? [counts.total, counts.open, counts.closed, data.credits ?? '–']
+                  : ['–', '–', '–', '–']
+              }
+              style={{ marginHorizontal: 16, marginTop: 12 }}
             >
               <StatCard
-                value={counts.total}
-                label="Procedures"
+                value={data.loaded ? counts.total : '–'}
+                label={'Proce\u00ADdures'}
                 icon={Users}
                 tone="warning"
               />
               <StatCard
-                value={counts.open}
+                value={data.loaded ? counts.open : '–'}
                 label="Open"
                 icon={Activity}
                 tone="info"
               />
               <StatCard
-                value={counts.closed}
+                value={data.loaded ? counts.closed : '–'}
                 label="Closed"
                 icon={CheckCircle2}
                 tone="closed"
               />
               <StatCard
-                value={data.credits}
+                value={data.credits === null ? '–' : data.credits}
                 label="Credits"
                 icon={DollarSign}
-                tone="secondary"
+                tone={data.creditCheck && !data.creditCheck.sufficient ? 'error' : 'secondary'}
               />
-            </View>
+            </StatRow>
 
-            <ProceduresCard navigation={navigation} procedures={data.procedures} />
+            <ProceduresCard
+              navigation={navigation}
+              procedures={data.procedures}
+              loaded={data.loaded}
+              creditCheck={data.creditCheck}
+              onCancelled={data.reload}
+            />
             <UpcomingCard
               navigation={navigation}
               appointments={data.appointments}
+              loaded={data.loaded}
               openAppointmentEditor={setEditing}
               onCancelAppointment={cancelAppointment}
             />
-            <TodoCard
-              scrollRef={scrollRef}
-              initialTodos={data.todos}
-              onAddTodo={addTodo}
-            />
+            <TodoCard scrollRef={scrollRef} />
           </ScrollView>
         </KeyboardAvoider>
 

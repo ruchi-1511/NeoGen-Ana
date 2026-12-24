@@ -1,5 +1,6 @@
 import React from 'react';
-import { TouchableOpacity, Text } from 'react-native';
+import { Text } from 'react-native';
+import PressScale from './PressScale';
 import { useTheme } from '../../context/ThemeContext';
 import { font } from '../../utils/typography';
 import { radius, shadow } from '../../utils/theme';
@@ -15,15 +16,16 @@ export default function FilterChip({
   const { colors } = useTheme();
 
   return (
-    <TouchableOpacity
+    <PressScale
       onPress={onPress}
       activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={`Filter ${label}`}
       hitSlop={{ top: 5, bottom: 5, left: 2, right: 2 }}
-      className="items-center justify-center"
       style={{
+        alignItems: 'center',
+        justifyContent: 'center',
         height,
         paddingHorizontal: 12,
         borderRadius: radius.sm,
@@ -49,6 +51,6 @@ export default function FilterChip({
       >
         {label}
       </Text>
-    </TouchableOpacity>
+    </PressScale>
   );
 }

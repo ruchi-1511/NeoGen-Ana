@@ -3,10 +3,12 @@ import renderer, { act } from 'react-test-renderer';
 import { ThemeProvider } from '../src/context/ThemeContext';
 import SyncScreen, { describeItem, preview } from '../src/screens/sync/SyncScreen';
 import { bannerState } from '../src/components/feedback/SyncBanner';
+import { offlineCardState } from '../src/components/navigation/OfflineCard';
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({}),
   useRoute: () => ({ name: 'SyncStatus' }),
+  useIsFocused: () => true,
 }));
 jest.mock('../src/navigation/flow', () => ({ useHardwareBack: jest.fn() }));
 
@@ -57,9 +59,36 @@ describe('offline banner text', () => {
   test('conflicts and refused changes come first', () => {
     expect(bannerState(state({ online: false, conflicts: 1, failed: 2 }))).toMatchObject({
       tone: 'warning',
-      text: '1 change need your decision',
+      text: '1 change needs your decision',
     });
+    expect(bannerState(state({ conflicts: 2 })).text).toBe('2 changes need your decision');
     expect(bannerState(state({ failed: 2 })).tone).toBe('error');
+  });
+});
+
+describe('work offline wording', () => {
+  test('the banner says the doctor is working offline, with what waits', () => {
+    expect(bannerState(state({ workOffline: true })).text).toBe(
+      'Working offline · changes stay on this phone',
+    );
+    expect(bannerState(state({ workOffline: true, pending: 3 })).text).toBe(
+      'Working offline · 3 changes to upload',
+    );
+  });
+  test('the drawer card: synced, preparing, offline, uploading, attention, no connection', () => {
+    expect(offlineCardState(state())).toMatchObject({ kind: 'synced', title: 'Online · synced' });
+    expect(offlineCardState(state({ preparing: true })).kind).toBe('preparing');
+    expect(offlineCardState(state({ workOffline: true, pending: 3 }))).toMatchObject({
+      kind: 'offline',
+      note: '3 changes saved on this phone',
+      action: 'Go online and upload',
+    });
+    expect(offlineCardState(state({ workOffline: true })).action).toBe('Go online');
+    expect(offlineCardState(state({ pending: 2, syncing: true })).title).toBe('Uploading 2...');
+    expect(offlineCardState(state({ failed: 1 })).title).toBe('1 change needs attention');
+    expect(offlineCardState(state({ online: false, pending: 2 })).title).toBe(
+      'No connection · 2 waiting',
+    );
   });
 });
 

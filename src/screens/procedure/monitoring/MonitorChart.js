@@ -24,7 +24,11 @@ export default function MonitorChart({ item, items, compact = false }) {
       {items.length >= 2 ? (
         <LineChart
           series={buildSeries(item, items)}
-          labels={items.map(r => r.time.slice(0, 5))}
+          labels={items.map((r, i) => {
+            const t = r.time.slice(0, 5);
+            // Two readings in the same minute: show the time once.
+            return i > 0 && items[i - 1].time.slice(0, 5) === t ? '' : t;
+          })}
           height={compact ? 140 : undefined}
         />
       ) : (

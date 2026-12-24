@@ -24,7 +24,7 @@ import { Row, bindText, bindOption, Panel } from '../common/formKit';
 
 const AGE_UNITS = ['Years', 'Months', 'Days'];
 // Largest sensible age for each unit.
-const AGE_MAX = { Years: 120, Months: 60, Days: 365 };
+export const AGE_MAX = { Years: 120, Months: 60, Days: 365 };
 const GENDER = ['Male', 'Female'];
 
 export default function ProfileTab({ data, set, errors = {} }) {

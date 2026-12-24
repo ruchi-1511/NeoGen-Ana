@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
 import {
   NavigationContainer,
   DefaultTheme,
@@ -14,6 +14,7 @@ import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
 import DashboardScreen from '../screens/dashboard/DashboardScreen';
 import ProcedureListScreen from '../screens/dashboard/ProcedureListScreen';
 import SyncScreen from '../screens/sync/SyncScreen';
+import NotificationsScreen from '../screens/notifications/NotificationsScreen';
 import AppointmentScreen from '../screens/appointments/AppointmentScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
 import ChangePasswordScreen from '../screens/profile/ChangePasswordScreen';
@@ -33,8 +34,10 @@ import PreviewScreen from '../screens/procedure/preview/PreviewScreen';
 import AppDrawerContent from '../components/navigation/AppDrawerContent';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
-import { setSessionExpiredHandler, SESSION_EXPIRED_MESSAGE } from '../api/client';
+import { setSessionEndedHandler } from '../api/client';
+import useSessionGuard from '../hooks/useSessionGuard';
+import useReminders from '../hooks/useReminders';
+import usePush from '../hooks/usePush';
 import { getTutorialSeen } from '../utils/onboarding';
 
 export const navigationRef = createNavigationContainerRef();
@@ -66,12 +69,16 @@ function MainDrawerNavigator({ route }) {
         overlayColor: colors.overlay,
         // The menu opens from the menu icon only (no edge swipe).
         swipeEnabled: false,
+        // Screens out of sight do not redraw (opening a case used to redraw every visited stage: 9 s).
+        // They catch up when shown again.
+        freezeOnBlur: true,
       }}
     >
       <Drawer.Screen name="Dashboard" component={DashboardScreen} />
       <Drawer.Screen name="Home" component={DashboardScreen} />
       <Drawer.Screen name="ProcedureList" component={ProcedureListScreen} />
       <Drawer.Screen name="SyncStatus" component={SyncScreen} />
+      <Drawer.Screen name="Notifications" component={NotificationsScreen} />
       <Drawer.Screen name="Appointment" component={AppointmentScreen} />
       <Drawer.Screen name="Profile" component={ProfileScreen} />
       <Drawer.Screen name="ChangePassword" component={ChangePasswordScreen} />
@@ -116,28 +123,53 @@ function MainDrawerNavigator({ route }) {
   );
 }
 
-export default function AppNavigator() {
+export default function AppNavigator({ onShown }) {
   const { colors, isDark } = useTheme();
-  const { user, ready, signOut } = useAuth();
-  const toast = useToast();
+  const { user, ready, signOut, updateUser } = useAuth();
   const [tutorialSeen, setTutorialSeen] = useState(null); // null until read from storage
   useEffect(() => {
     getTutorialSeen().then(setTutorialSeen);
   }, []);
-  // The server rejected the saved login (token expired): sign out and go to Login, once.
+  // Forced sign out (password changed, account off): once, to Login with the reason. Unsaved
+  // entries and changes not uploaded yet stay on the phone.
+  const ending = useRef(false);
+  const token = user ? user.token : null;
   useEffect(() => {
-    let handled = false;
-    setSessionExpiredHandler(() => {
-      if (handled) return;
-      handled = true;
+    if (token) ending.current = false;
+  }, [token]);
+  const endSession = useCallback(
+    reason => {
+      if (ending.current) return;
+      ending.current = true;
       signOut({ keepDrafts: true });
-      toast.error(SESSION_EXPIRED_MESSAGE);
       if (navigationRef.isReady()) {
-        navigationRef.reset({ index: 0, routes: [{ name: 'Login' }] });
+        navigationRef.reset({ index: 0, routes: [{ name: 'Login', params: { reason } }] });
       }
-    });
-    return () => setSessionExpiredHandler(null);
-  }, [signOut, toast, user]);
+    },
+    [signOut],
+  );
+  useEffect(() => {
+    setSessionEndedHandler(endSession);
+    return () => setSessionEndedHandler(null);
+  }, [endSession]);
+  useSessionGuard({
+    user: ready && tutorialSeen !== null ? user : null,
+    updateUser,
+    onEnded: endSession,
+  });
+  // A tapped reminder opens its screen (waits a moment when the tap is what started the app).
+  const openReminder = useCallback(screen => {
+    const go = (tries = 0) => {
+      if (navigationRef.isReady()) {
+        navigationRef.navigate('MainDrawer', { screen });
+      } else if (tries < 20) {
+        setTimeout(() => go(tries + 1), 250);
+      }
+    };
+    go();
+  }, []);
+  useReminders({ ready: ready && tutorialSeen !== null, open: openReminder });
+  usePush({ ready: ready && tutorialSeen !== null, open: openReminder });
   // Screen / card backgrounds follow the palette so nothing flashes white in dark mode.
   const navTheme = {
     ...(isDark ? DarkTheme : DefaultTheme),
@@ -152,10 +184,10 @@ export default function AppNavigator() {
     },
   };
   if (!ready || tutorialSeen === null) {
-    return <View style={{ flex: 1, backgroundColor: colors.surface }} />;
+    return null; // the splash stays on screen
   }
   return (
-    <NavigationContainer ref={navigationRef} theme={navTheme}>
+    <NavigationContainer ref={navigationRef} theme={navTheme} onReady={onShown}>
       <Stack.Navigator
         initialRouteName={user ? 'MainDrawer' : tutorialSeen ? 'Login' : 'Tutorial'}
         screenOptions={{

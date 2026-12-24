@@ -11,6 +11,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { font } from '../../utils/typography';
 import { radius, shadow } from '../../utils/theme';
 import { SheetBackdrop } from '../layout/SheetHeader';
+import KeyboardAvoider from '../layout/KeyboardAvoider';
 
 const ICONS = {
   delete: Trash2,
@@ -20,11 +21,17 @@ const ICONS = {
   question: CircleHelp,
 };
 
+// Only a dialog with an input has to move out of the keyboard's way.
+const Lift = ({ on, children }) =>
+  on ? <KeyboardAvoider style={FULL}>{children}</KeyboardAvoider> : children;
+const FULL = { flex: 1 };
+
 /**
  * "Are you sure?" dialog: centered soft round icon, title, message, then Cancel and a soft confirm
  * button (same look as the Add Appointment button). `tone` is `danger` (red: delete, sign out) or
  * `primary` (blue). `icon` is `delete | signout | lock | warning | question`. Tapping outside or
- * Cancel closes it.
+ * Cancel closes it. `children` (an input, say) sit under the message, and the card then stays
+ * above the keyboard.
  */
 export default function ConfirmDialog({
   visible,
@@ -36,6 +43,7 @@ export default function ConfirmDialog({
   icon,
   onConfirm,
   onCancel,
+  children,
 }) {
   const { colors } = useTheme();
   const danger = tone === 'danger';
@@ -50,6 +58,7 @@ export default function ConfirmDialog({
       animationType="fade"
       onRequestClose={onCancel}
     >
+      <Lift on={Boolean(children)}>
       <View
         className="flex-1 items-center justify-center"
         style={{ backgroundColor: colors.overlay, paddingHorizontal: 28 }}
@@ -105,6 +114,7 @@ export default function ConfirmDialog({
               {message}
             </Text>
           ) : null}
+          {children ? <View style={{ marginTop: 16 }}>{children}</View> : null}
           <View className="flex-row" style={{ gap: 10, marginTop: 22 }}>
             <TouchableOpacity
               onPress={onCancel}
@@ -156,6 +166,7 @@ export default function ConfirmDialog({
           </View>
         </View>
       </View>
+      </Lift>
     </Modal>
   );
 }

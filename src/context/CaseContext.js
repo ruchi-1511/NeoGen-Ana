@@ -10,15 +10,12 @@ import { openPatient, savePatient as savePatientApi } from '../api/endpoints';
 import { finishStage } from '../utils/caseProgress';
 import { nextStageRoute } from '../navigation/flow';
 
-const FIRST_STAGE = 'PreOperative';
-
 // API POA_Type -> the screen's plan of anesthesia.
 const PLAN_FROM_API = { General: 'GA', Regional: 'Regional', MAC: 'MAC' };
 
 const EMPTY = {
   patientName: '',
   doneStages: {},
-  last: FIRST_STAGE, // stage the Procedure drawer row reopens
   patientId: '', // API ID of the saved record ('' until the first save)
   record: {}, // the whole API record (all stages), merged on every save
   caseKey: 0, // changes when a case is started, so forms reload their fields
@@ -26,21 +23,26 @@ const EMPTY = {
   reached: { PreOperative: 0 }, // stage route -> furthest step (tab) reached
   restoredStages: {}, // stage route -> function that throws away its restored draft
   unsavedStages: {}, // stage route -> true while it holds entries that are not saved
+  leaveAccepted: false, // the doctor chose Leave: do not ask again until back on a case screen
   saveFailedStage: '', // route of the stage whose last save failed ('' = none): shows its Retry bar
 };
+
+import { isCancelled } from '../utils/apiMappers';
 
 const CaseContext = createContext({
   ...EMPTY,
   startCase: () => {},
   setPatientName: () => {},
   markStage: () => {},
-  visit: () => {},
   loadPatient: async () => ({}),
   savePatient: async () => {},
   setSaveFailedStage: () => {},
   setStageUnsaved: () => {},
+  acceptLeave: () => {},
+  resumeCase: () => {},
   setRestoredStage: () => {},
   hasUnsaved: false,
+  hasUnkept: false,
   readOnly: false,
   plan: '',
   canOpen: () => true,
@@ -98,8 +100,19 @@ export function CaseProvider({ children }) {
   const setStageUnsaved = useCallback((stage, unsaved) => {
     setState(prev => {
       if (Boolean(prev.unsavedStages[stage]) === unsaved) return prev;
-      return { ...prev, unsavedStages: { ...prev.unsavedStages, [stage]: unsaved } };
+      return {
+        ...prev,
+        unsavedStages: { ...prev.unsavedStages, [stage]: unsaved },
+        // Something new to lose: ask again.
+        leaveAccepted: unsaved ? false : prev.leaveAccepted,
+      };
     });
+  }, []);
+  const acceptLeave = useCallback(() => {
+    setState(prev => ({ ...prev, leaveAccepted: true }));
+  }, []);
+  const resumeCase = useCallback(() => {
+    setState(prev => (prev.leaveAccepted ? { ...prev, leaveAccepted: false } : prev));
   }, []);
   const setRestoredStage = useCallback((stage, discard) => {
     setState(prev => {
@@ -115,9 +128,6 @@ export function CaseProvider({ children }) {
       ...prev,
       doneStages: finishStage(prev.doneStages, route),
     }));
-  }, []);
-  const visit = useCallback(route => {
-    setState(prev => (prev.last === route ? prev : { ...prev, last: route }));
   }, []);
 
   /** Loads the saved record of the current patient. */
@@ -155,14 +165,20 @@ export function CaseProvider({ children }) {
       startCase,
       setPatientName,
       markStage,
-      visit,
       loadPatient,
       savePatient,
       setSaveFailedStage,
       setStageUnsaved,
+      acceptLeave,
+      resumeCase,
       setRestoredStage,
       hasUnsaved: Object.values(state.unsavedStages).some(Boolean),
+      // Unsaved entries that no draft keeps (their key ends in ':lost').
+      hasUnkept: Object.entries(state.unsavedStages).some(
+        ([stage, unsaved]) => unsaved && stage.endsWith(':lost'),
+      ),
       readOnly: Boolean(state.record.procedureCompleted),
+      cancelled: isCancelled(state.record.procedureCompleted),
       plan: PLAN_FROM_API[state.record.POA_Type] || '',
       canOpen,
       advance,
@@ -172,11 +188,12 @@ export function CaseProvider({ children }) {
       startCase,
       setPatientName,
       markStage,
-      visit,
       loadPatient,
       savePatient,
       setSaveFailedStage,
       setStageUnsaved,
+      acceptLeave,
+      resumeCase,
       setRestoredStage,
       canOpen,
       advance,

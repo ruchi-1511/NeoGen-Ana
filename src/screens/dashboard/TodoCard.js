@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import {
   CheckCircle2,
@@ -14,47 +14,68 @@ import SearchBar from '../../components/form/SearchBar';
 import { font } from '../../utils/typography';
 import { radius } from '../../utils/theme';
 import { useConfirm } from '../../components/feedback/ConfirmDialog';
+import useTodos from '../../hooks/useTodos';
+import SkeletonRows from '../../components/feedback/SkeletonRows';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
-/** To-Do card: add, tick and delete. `scrollRef` is the page scroll view, scrolled down when typing starts. */
-export default function TodoCard({ scrollRef, initialTodos, onAddTodo }) {
+/** The tick circle: pops (a quick grow and settle) when it is ticked or unticked, not on first draw. */
+function TodoCheck({ done }) {
   const { colors } = useTheme();
-  // The list comes from the server; ticks and deletes stay on this device (kept here, so a refresh
-  // does not undo them), and a just-added to-do shows at once until the next load brings it back.
-  const [added, setAdded] = useState([]);
-  const [ticks, setTicks] = useState({});
-  const [removed, setRemoved] = useState([]);
+  const scale = useSharedValue(1);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    scale.value = withSequence(
+      withTiming(1.25, { duration: 110 }),
+      withTiming(1, { duration: 150 }),
+    );
+  }, [done, scale]);
+  const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Animated.View style={pop}>
+      {done ? (
+        <CheckCircle2 size={20} color={colors.closed} strokeWidth={2.2} />
+      ) : (
+        <Circle size={20} color={colors.textMuted} strokeWidth={2.2} />
+      )}
+    </Animated.View>
+  );
+}
+
+/**
+ * To-Do card: add, tick and delete, kept on this phone (`useTodos`). `scrollRef` is the page scroll
+ * view, scrolled down when typing starts.
+ */
+export default function TodoCard({ scrollRef }) {
+  const { colors } = useTheme();
+  const { items, loaded, add, toggle, remove } = useTodos();
   const [todoText, setTodoText] = useState('');
   const { confirm, dialog } = useConfirm();
-
-  useEffect(() => {
-    setAdded([]);
-  }, [initialTodos]);
-
-  // Items without text (an empty to-do saved earlier) are not shown.
-  const todos = useMemo(
-    () =>
-      [...added, ...initialTodos]
-        .filter(t => t.text && !removed.includes(t.id))
-        .map(t => (t.id in ticks ? { ...t, done: ticks[t.id] } : t)),
-    [added, initialTodos, ticks, removed],
-  );
+  // Items without text (an empty to-do saved on the server earlier) are not shown.
+  const todos = items.filter(t => t.text);
 
   const addTodo = () => {
     const text = todoText.trim();
     if (!text) return;
-    setAdded(prev => [{ id: `new-${Date.now()}`, text, done: false }, ...prev]);
+    add(text);
     setTodoText('');
-    onAddTodo(text);
   };
-  const toggleTodo = item =>
-    setTicks(prev => ({ ...prev, [item.id]: !item.done }));
+  const toggleTodo = item => toggle(item.id);
   const removeTodo = item =>
     confirm({
       title: 'Delete to-do?',
       message: item.text,
       confirmLabel: 'Delete',
       icon: 'delete',
-      onConfirm: () => setRemoved(prev => [...prev, item.id]),
+      onConfirm: () => remove(item.id),
     });
 
   return (
@@ -94,7 +115,9 @@ export default function TodoCard({ scrollRef, initialTodos, onAddTodo }) {
         </View>
       }
     >
-      {todos.length === 0 ? (
+      {!loaded && todos.length === 0 ? (
+        <SkeletonRows rows={2} label="Loading to-dos" />
+      ) : todos.length === 0 ? (
         <EmptyState message="Nothing to do" />
       ) : (
         todos.map((item, index) => (
@@ -116,21 +139,14 @@ export default function TodoCard({ scrollRef, initialTodos, onAddTodo }) {
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               className="flex-1 flex-row items-center"
             >
-              {item.done ? (
-                <CheckCircle2
-                  size={20}
-                  color={colors.closed}
-                  strokeWidth={2.2}
-                />
-              ) : (
-                <Circle size={20} color={colors.textMuted} strokeWidth={2.2} />
-              )}
+              <TodoCheck done={item.done} />
               <Text
                 style={{
                   ...font(13.5, '500'),
                   flex: 1,
                   marginLeft: 10,
                   color: item.done ? colors.textMuted : colors.textPrimary,
+                  textDecorationLine: item.done ? 'line-through' : 'none',
                 }}
               >
                 {item.text}

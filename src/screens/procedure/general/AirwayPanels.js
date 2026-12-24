@@ -21,6 +21,8 @@ const AIRWAY_FLAGS = [
   'Attempt',
   'Oral Pack',
 ];
+// The saved value keeps the old panel's spelling; only the text on screen is corrected.
+const FLAG_LABELS = { 'Rapid Seque': 'Rapid Sequence' };
 const POSITION_CHECKS = [
   'Eye Protected',
   'Pressure Point Checked',
@@ -78,7 +80,7 @@ export default function AirwayPanels({ data, t, o, chips, toggle }) {
           <Field label="Cuff" placeholder="Cuff" {...t('GA_Cuff')} />
         </Row>
         <View style={{ marginBottom: 12 }}>
-          <ChipGroup options={AIRWAY_FLAGS} severity={{ Difficult: 'bad' }} {...chips('GA_Flags')} />
+          <ChipGroup options={AIRWAY_FLAGS} labels={FLAG_LABELS} severity={{ Difficult: 'bad' }} {...chips('GA_Flags')} />
         </View>
         <Row>
           <Field

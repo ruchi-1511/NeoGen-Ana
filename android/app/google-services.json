@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "701376044033",
+    "project_id": "neogenana-f203a",
+    "storage_bucket": "neogenana-f203a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:701376044033:android:8b3124ecd5f49caf8df400",
+        "android_client_info": {
+          "package_name": "com.neogenana"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDETo_dfQ-2I7jkllsFC0_IdjbTpwIEcno"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

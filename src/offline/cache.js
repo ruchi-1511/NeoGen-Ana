@@ -32,6 +32,25 @@ export const setList = async (name, items) => {
 };
 
 /** A cached case: `{ record, base, dirty, fetchedAt }`. `base` is the last copy known to match the server. */
+/**
+ * Puts a record the server has just accepted into the saved list, so it is still there offline before
+ * the list is next loaded. Without a saved list there is nothing to add to (a list of one would look
+ * like all the others were gone). A storage failure must not undo a successful save.
+ */
+export const keepInList = async (name, record) => {
+  try {
+    const list = await getList(name);
+    if (!list) return;
+    const at = list.findIndex(row => row && String(row.ID) === String(record.ID));
+    const next = list.slice();
+    if (at >= 0) next[at] = { ...list[at], ...record };
+    else next.push(record);
+    await setList(name, next);
+  } catch (e) {
+    // The next online load brings the list up to date anyway.
+  }
+};
+
 export const getCase = async id => {
   const owner = ownerOf();
   if (!owner) return null;
@@ -67,6 +86,17 @@ export const getMeta = async name => {
 export const setMeta = async (name, value) => {
   const owner = ownerOf();
   if (owner) await kvSet(metaKey(owner, name), JSON.stringify(value));
+};
+
+/** Where the doctor's "Work offline" choice is saved (removed with the rest of their cache on sign-out). */
+export const WORK_OFFLINE_META = 'workOffline';
+export const savedWorkOffline = async () => {
+  try {
+    const meta = await getMeta(WORK_OFFLINE_META);
+    return Boolean(meta && meta.on);
+  } catch (e) {
+    return false;
+  }
 };
 
 /** Remembers when the phone last talked to the server successfully ("Last updated 08:10"). */

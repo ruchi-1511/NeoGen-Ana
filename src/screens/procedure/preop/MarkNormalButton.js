@@ -2,6 +2,7 @@ import React from 'react';
 import { CheckCheck } from 'lucide-react-native';
 import ToneButton from '../../../components/ui/ToneButton';
 import { useToast } from '../../../context/ToastContext';
+import { useCase } from '../../../context/CaseContext';
 
 // Normal findings of the General Examination (values as the old panel stored them).
 export const GENERAL_NORMAL = {
@@ -39,6 +40,8 @@ export const SYSTEMIC_NORMAL = {
  */
 export default function MarkNormalButton({ data, set, answers }) {
   const toast = useToast();
+  const { readOnly } = useCase();
+  if (readOnly) return null;
   return (
     <ToneButton
       title="Mark all normal"
