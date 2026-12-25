@@ -1,4 +1,4 @@
-package com.neogenana
+package com.neogeninfotech.neogenana
 
 import android.app.Application
 import com.facebook.react.PackageList

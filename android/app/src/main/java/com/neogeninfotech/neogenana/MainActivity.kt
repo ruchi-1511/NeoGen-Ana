@@ -1,5 +1,6 @@
-package com.neogenana
+package com.neogeninfotech.neogenana
 
+import android.content.Intent
 import android.os.Bundle
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -20,6 +21,15 @@ class MainActivity : ReactActivity() {
    */
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(null)
+  }
+
+  /**
+   * Keeps a tapped notification's intent. When Android had closed the app but kept it in recent
+   * apps, the tap arrives before JavaScript is ready; the Firebase library reads it from here later.
+   */
+  override fun onNewIntent(intent: Intent) {
+    setIntent(intent)
+    super.onNewIntent(intent)
   }
 
   /**
